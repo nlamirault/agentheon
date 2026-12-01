@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/nlamirault/agentheon/compare/v0.5.0...v1.0.0) (2026-12-01)
+
+
+### 🚨 Maintenance
+
+* **deps:** Bump astro from 7.2.8 to 7.4.7 in /web ([#84](https://github.com/nlamirault/agentheon/issues/84)) ([a2b86d5](https://github.com/nlamirault/agentheon/commit/a2b86d5c5297911c5c27f6123cf70d85bbd039c6))
+* **deps:** Bump sharp from 0.35.4 to 0.35.6 in /web ([#88](https://github.com/nlamirault/agentheon/issues/88)) ([704d6bb](https://github.com/nlamirault/agentheon/commit/704d6bb1c32d02a3298095301ed5f5970a8534a6))
+* **deps:** Bump smol-toml from 1.8.0 to 1.9.1 in /web ([#86](https://github.com/nlamirault/agentheon/issues/86)) ([0ee596d](https://github.com/nlamirault/agentheon/commit/0ee596d0a1eeb9ecfb3a1da03bdb857b89b390b7))
+* **deps:** Bump source-map-js from 1.2.1 to 1.3.0 in /web ([#87](https://github.com/nlamirault/agentheon/issues/87)) ([e6b3a49](https://github.com/nlamirault/agentheon/commit/e6b3a493112929228c5f36b82c0ae005e866dd15))
+* **deps:** Bump zod from 4.6.1 to 4.6.7 in /web ([#83](https://github.com/nlamirault/agentheon/issues/83)) ([e89d7d0](https://github.com/nlamirault/agentheon/commit/e89d7d0d101d79fe8c55dbc9f698b23fd6d0ebc6))
+* release 1.0.0 ([0989ef7](https://github.com/nlamirault/agentheon/commit/0989ef78f99f4b523e1da665c71beeac446a5352))
+
 ## [0.5.0](https://github.com/nlamirault/agentheon/compare/v0.4.0...v0.5.0) (2026-10-05)
 
 
