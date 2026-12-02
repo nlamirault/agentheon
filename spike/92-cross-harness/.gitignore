@@ -1,0 +1,3 @@
+# Raw captures hold local paths and account details; only sanitized copies
+# under evidence/ are kept.
+evidence/raw/

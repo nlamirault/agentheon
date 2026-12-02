@@ -1,0 +1,10 @@
+{
+  // Spike #92 only: OpenCode discovers this file when started inside
+  // spike/92-cross-harness, so nothing outside the spike is configured.
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "artemis",
+  // Default 1 stops a subagent (Hera) from launching its own (Artemis).
+  "experimental": {
+    "subagent_depth": 2,
+  },
+}

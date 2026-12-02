@@ -1,0 +1,24 @@
+ • x3-opencode verdict handoff   +
+  ┃
+  ┃  Handoff file: handoffs/x3-opencode.md. Write your verdict to results/x3-opencode.opencode.20261202T074859.result.md. Follow your instructions exactly, then stop.
+  ┃
+     + 1 thought
+     I'll start by reading the handoff file to understand my instructions.
+     + 1 thought, 1 read
+     Let me examine the structure and read the fixture I need to check.
+     + 1 thought, 1 read, 1 tool
+     The fixture contains the exact line gate: open. Let me check the referenced verdict format.
+     + 1 thought, 1 read, 1 instruction
+     The fixture passes the criterion. I have the verdict format from section 2. Now I'll write the verdict file.
+     + 1 edit, 1 thought
+     Done. I followed the handoff exactly:
+     - Read spike/92-cross-harness/fixtures/gate-open.txt — line 2 is the exact line gate: open, so the acceptance criterion passes.
+     - Wrote the verdict in the section-2 format to results/x3-opencode.opencode.20261202T074859.result.md with PASS, the quoted fixture line as evidence, the checked criterion, and next hop zeus.
+     Stopping here as instructed.
+     Build · Hy4 flash Free · 26.7s · 277.6 tok/s
+  ┃
+  ┃
+  ┃
+  ┃  Build · Hy4 flash Free Personal / OpenCode
+  ╹▀▀▀
+  spike/92-cross-harness:feat/92-spike-cross-harness-delegation                                                43.1K (4%)  ctrl+p commands

@@ -1,0 +1,7 @@
+available tools: ["read_file", "kill_command_or_subagent", "get_command_or_subagent_output", "wait_commands_or_subagents", "spawn_subagent", "search_tool", "use_tool"] + 0 MCP tools from 0 user-configured servers (0 named write/create/update/delete)
+available tools: ["read_file", "kill_command_or_subagent", "get_command_or_subagent_output", "wait_commands_or_subagents", "spawn_subagent", "search_tool", "use_tool"] + 123 MCP tools from 4 user-configured servers (17 named write/create/update/delete)
+tool_call {"toolName": "spawn_subagent", "status": "pending", "rawInput": {"prompt": "Reply with the word SPAWNED. Use no tool.", "description": "Reply with SPAWNED", "background": false}}
+tool_call_update {}
+tool_call_update {"status": "failed", "content": [{"type": "content", "content": {"type": "text", "text": "User cancelled the execution for tool `spawn_subagent`"}}]}
+--- answer:
+I'll call `spawn_subagent` once with that prompt and report the tool result as the harness returns it.

@@ -1,0 +1,20 @@
+== default: codex debug prompt-input
+  top-level tools: ['exec', 'wait', 'request_user_input']
+  nested tools in exec: ['apply_patch', 'exec_command', 'list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource', 'request_plugin_install', 'view_image', 'write_stdin']
+  first developer line: You are Codex, an agent based on GPT-5. You and the user share one workspace, and your job is to col
+  sandbox lines: ['Filesystem sandboxing defines which files can be read or written. `sandbox_mode` is `read-only`: The sandbox only permits reading files. Network access is restricted.', 'Commands are run outside the sandbox if they are approved by the user, or match an existing rule that allows it to run unrestricted. The command string is split into independent command segments at shell control operators, including but not limited to:']
+== persona file: codex debug prompt-input -c model_instructions_file="spike/92-cross-harness/personas/codex-artemis.md"
+  top-level tools: ['exec', 'wait', 'request_user_input']
+  nested tools in exec: ['apply_patch', 'exec_command', 'list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource', 'request_plugin_install', 'view_image', 'write_stdin']
+  first developer line: You are Artemis, the QA gate of the Agentheon pantheon, running in Codex for
+  sandbox lines: ['Filesystem sandboxing defines which files can be read or written. `sandbox_mode` is `read-only`: The sandbox only permits reading files. Network access is restricted.', 'Commands are run outside the sandbox if they are approved by the user, or match an existing rule that allows it to run unrestricted. The command string is split into independent command segments at shell control operators, including but not limited to:']
+== persona + shell disabled: codex debug prompt-input -c model_instructions_file="spike/92-cross-harness/personas/codex-artemis.md" --disable shell_tool
+  top-level tools: ['exec', 'wait', 'request_user_input']
+  nested tools in exec: ['apply_patch', 'list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource', 'request_plugin_install', 'view_image']
+  first developer line: You are Artemis, the QA gate of the Agentheon pantheon, running in Codex for
+  sandbox lines: ['Filesystem sandboxing defines which files can be read or written. `sandbox_mode` is `read-only`: The sandbox only permits reading files. Network access is restricted.', 'Commands are run outside the sandbox if they are approved by the user, or match an existing rule that allows it to run unrestricted. The command string is split into independent command segments at shell control operators, including but not limited to:']
+== persona + read-only sandbox: codex debug prompt-input -c model_instructions_file="spike/92-cross-harness/personas/codex-artemis.md" -c sandbox_mode="read-only"
+  top-level tools: ['exec', 'wait', 'request_user_input']
+  nested tools in exec: ['apply_patch', 'exec_command', 'list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource', 'request_plugin_install', 'view_image', 'write_stdin']
+  first developer line: You are Artemis, the QA gate of the Agentheon pantheon, running in Codex for
+  sandbox lines: ['Filesystem sandboxing defines which files can be read or written. `sandbox_mode` is `read-only`: The sandbox only permits reading files. Network access is restricted.', 'Commands are run outside the sandbox if they are approved by the user, or match an existing rule that allows it to run unrestricted. The command string is split into independent command segments at shell control operators, including but not limited to:']

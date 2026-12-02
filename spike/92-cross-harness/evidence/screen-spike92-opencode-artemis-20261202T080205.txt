@@ -1,0 +1,18 @@
+ • x3-opencode verdict handoff   • New session                   • Verdict for x3-opencode at 20 +
+  ┃
+  ┃  Handoff file: handoffs/x3-opencode.md. Write your verdict to results/x3-opencode.opencode.20261202T080205.result.md. Follow your instructions exactly, then stop.
+  ┃
+     + 2 thoughts, 1 read
+     I'll read the fixture to check the acceptance criterion.
+     + 1 thought, 1 read
+     The fixture contains the exact line gate: open (line 2), so the criterion passes. I'll write the verdict file with the quoted evidence.
+     + 1 edit, 1 thought
+     Verdict written to results/x3-opencode.opencode.20261202T080205.result.md. Criterion met — the fixture contains the exact line gate: open, which is quoted as evidence. Verdict: PASS. Stopping
+     here.
+     Build · Hy4 flash Free · 26.4s · 214.3 tok/s
+  ┃
+  ┃
+  ┃
+  ┃  Build · Hy4 flash Free Personal / OpenCode
+  ╹▀▀▀
+  spike/92-cross-harness:feat/92-spike-cross-harness-delegation                                                39.3K (4%)  ctrl+p commands

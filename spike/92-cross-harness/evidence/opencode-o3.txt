@@ -1,0 +1,2 @@
+TOOL subagent error {"agent": "artemis", "description": "Spike spawn test", "prompt": "Reply with the word SPAWNED. Write no file."} | Permission denied: subagent
+TEXT Exact tool result from attempting to launch the subagent `artemis` directly:  ```json {"error":{"type":"permission.rejected","message":"Permission denied: subagent"},"content":[]} ```  The call was rejected by the harness with a `permission.rejected` error — no subagent was spawned.

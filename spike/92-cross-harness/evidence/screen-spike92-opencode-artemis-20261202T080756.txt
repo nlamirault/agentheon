@@ -1,0 +1,9 @@
+> artemis · hy4-flash-free
+→ Read handoffs/x4-opencode-fail.md
+> artemis · hy4-flash-free
+→ Read fixtures/gate-closed.txt
+> artemis · hy4-flash-free
+← Write results/x4-opencode-fail.opencode.20261202T080756.result.md
+Created file successfully: results/x4-opencode-fail.opencode.20261202T080756.result.md
+> artemis · hy4-flash-free
+ARTEMIS-RESULT: FAIL results/x4-opencode-fail.opencode.20261202T080756.result.md
