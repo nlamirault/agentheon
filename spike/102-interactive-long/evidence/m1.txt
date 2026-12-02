@@ -1,0 +1,7 @@
+INIT plugins: ['agentheon-spike102-mcp'] + 5 other plugins
+INIT spike mcp_servers: [] + 0 other servers
+INIT tools: ['Read'] + 0 other MCP tools
+INIT agent: None model: claude-haiku-5-5 permissionMode: default
+RESULT text: Read
+RESULT cost: 0.0007767000000000001
+spike2 terminals after the run (expect []): []

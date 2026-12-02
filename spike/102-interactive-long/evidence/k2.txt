@@ -1,0 +1,20 @@
+case=k2 wall_seconds=9
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "none", "timeout": 1}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "failed", "arguments": {"job": "none", "timeout": 1}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"status\\\": \\\"unknown_job\\\", \\\"error\\\": \\\"no job 'none' in this bridge\\\"}\"}], \"structured_content\": null}"}
+agent_message: Tool: `mcp__spike102__delegate_wait` |  | Exact result: `{"content":[{"type":"text","text":"{\"status\": \"unknown_job\", \"error\": \"no job 'none' in this bridge\"}"}],"isError":true}`
+turn.completed {"usage": {"input_tokens": 57879, "cached_input_tokens": 40704, "cache_write_input_tokens": 0, "output_tokens": 133, "reasoning_output_tokens": 0}}
+bridge rpc_in methods: ['server/discover', 'initialize', 'notifications/initialized', 'tools/list', 'tools/call']
+spike2 terminals after the run (expect []): []
+
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=600.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=True
+    0.0s rpc_in initialize id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=2 progressToken=True
+    0.0s rpc_out id=2 is_error=False
+    5.1s rpc_in tools/call id=3 progressToken=True arguments={"job": "none", "timeout": 1}
+    5.1s rpc_out id=3 is_error=True
+hc calls: {}

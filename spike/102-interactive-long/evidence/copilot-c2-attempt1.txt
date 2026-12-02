@@ -1,0 +1,57 @@
+case=c2 wall_seconds=11 spike2 terminals after (expect []): []
+GitHub Copilot CLI 1.0.117.
+## argv
+env
+COPILOT_AUTO_UPDATE=false
+COPILOT_PLUGIN_DIR_ONLY=true
+SPIKE102_TAG=c2
+SPIKE102_DEADLINE=300
+copilot
+--no-auto-update
+--plugin-dir
+spike/102-interactive-long/plugin-mcp
+--agent
+agentheon-spike102-mcp:zeus-copilot
+--model
+auto
+--max-ai-credits
+30
+--disable-builtin-mcps
+--disable-mcp-server
+<user-server>
+--no-custom-instructions
+--no-ask-user
+--output-format
+json
+--allow-tool
+spike102(delegate)
+-p
+Handoff file: spike/102-interactive-long/handoffs/i1-opencode.md. Route it.
+## events
+session.mcp_server_status_changed {"serverName": "spike102", "status": "pending"}
+session.mcp_server_status_changed {"serverName": "spike102root", "status": "pending"}
+session.mcp_server_status_changed {"serverName": "spike102", "status": "failed", "error": "MCP server process exited before completing the MCP initialize handshake (exit code 2); last stderr: /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file 'spike/102-interactive-long/plugin-mcp/spike/102-interactive-long/bridge/delegate_mcp.py': [Errno 2] No such file or directory", "errorClassification": "process_macos_exited", "configSource": "plugin"}
+subagent.selected {"agentDisplayName": "zeus-copilot", "tools": ["read", "agent", "spike102/delegate"], "agentName": "agentheon-spike102-mcp:zeus-copilot"}
+session.mcp_server_status_changed {"serverName": "spike102root", "status": "connected", "configSource": "plugin"}
+session.mcp_servers_loaded {"spike_servers": [{"name": "spike102", "status": "failed", "source": "plugin", "error": "MCP server process exited before completing the MCP initialize handshake (exit code 2); last stderr: /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file 'spike/102-interactive-long/plugin-mcp/spike/102-interactive-long/bridge/delegate_mcp.py': [Errno 2] No such file or directory", "pluginName": "agentheon-spike102-mcp", "pluginVersion": "0.
+session.tools_updated {"model": "mai-code-2-flash"}
+tool.execution_start {"toolCallId": "call_lQqoB1S1iQrI9Q0Lb8SNuz3I", "toolName": "task", "arguments": {"description": "Route i1 handoff", "prompt": "Read the handoff file spike/102-interactive-long/handoffs/i1-opencode.md and route it according to the file's instructions.", "agent_type": "agentheon-spike102-mcp:zeus", "name": "zeus-i1-route"}, "turnId": "0", "model": "mai-code-2-flash"}
+subagent.started {"toolCallId": "call_lQqoB1S1iQrI9Q0Lb8SNuz3I", "agentName": "agentheon-spike102-mcp:zeus", "agentDisplayName": "zeus", "agentDescription": "Spike 102 dummy orchestrator for Claude Code, using the delegate tool of the MCP server shipped in this plugin's .mcp.json. Never does the work itself.", "model": "mai-code-2-flash", "interactionId": "<uuid>", "taskModelSource": "custom_agent_definition", "modelSelectionSource": "agent_definition_default", "resumable": false, "agentType": "agentheon-spike102-mcp:zeus", "executionMode": "sync"}
+subagent.selected {"agentDisplayName": "zeus", "tools": ["Read", "mcp__plugin_agentheon-spike102-mcp_spike102__delegate"], "agentName": "agentheon-spike102-mcp:zeus"}
+session.error {"errorType": "query", "message": "Execution failed: 400 The requested model is not supported. (Request ID: <id>)", "statusCode": 400, "providerCallId": "<id>", "serviceRequestId": "<uuid>", "errorCode": "model_not_supported", "providerErrorType": "invalid_request_error", "providerErrorParam": "model", "providerErrorCode": "model_not_supported", "originatingMessageId": "<uuid>", "turnId": "0"}
+subagent.failed {"toolCallId": "call_lQqoB1S1iQrI9Q0Lb8SNuz3I", "agentName": "agentheon-spike102-mcp:zeus", "agentDisplayName": "zeus", "error": "400 The requested model is not supported.", "model": "mai-code-2-flash", "interactionId": "<uuid>", "firstDispatchedModel": "mai-code-2-flash", "modelSelectionSource": "agent_definition_default", "totalToolCalls": 0, "durationMs": 364}
+tool.execution_complete {"toolCallId": "call_lQqoB1S1iQrI9Q0Lb8SNuz3I", "model": "mai-code-2-flash", "interactionId": "<uuid>", "turnId": "0", "rte": true, "success": false, "error": {"message": "400 The requested model is not supported.", "code": "failure"}, "toolTelemetry": {"properties": {"agent_type": "custom-agent", "agent_name_hash": "5365e59af43e69b0ed80f33689095c2ed0d9c6dd2a08ba9f1126be5300e6a3eb", "execution_mode": "sync", "resolved_model": "mai-code-2-flash"}, "restrictedProperties": {"agent_name": "agentheon-spike102-mcp:zeus", "agent_id": "<uuid>
+--- answer:
+ZEUS-RESULT: FAIL spike/102-interactive-long/handoffs/i1-opencode.md routing failed: requested model is not supported.
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=300.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=True
+    0.0s rpc_in initialize id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=2 progressToken=True
+    0.0s rpc_out id=2 is_error=False
+    0.0s rpc_in tools/list id=3 progressToken=True
+    0.0s rpc_out id=3 is_error=False
+hc calls: {}

@@ -1,0 +1,6 @@
+{
+  "name": "agentheon-spike102-mcp",
+  "version": "0.0.0",
+  "description": "Throwaway spike for issue #102: ships the delegate MCP server in the plugin's .mcp.json, to record the tool name each harness gives it. Not part of the pantheon.",
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "spike102": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["-I", "spike/102-interactive-long/bridge/delegate_mcp.py"]
+    }
+  }
+}

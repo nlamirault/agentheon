@@ -1,0 +1,6 @@
+{
+  "name": "agentheon-spike102",
+  "version": "0.0.0",
+  "description": "Throwaway spike for issue #102: a dummy Zeus that routes a handoff through the delegate MCP bridge (sync or async contract). Not part of the pantheon.",
+  "license": "Apache-2.0"
+}

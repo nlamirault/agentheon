@@ -1,0 +1,3 @@
+# Raw captures hold local paths, session ids and account details; only
+# sanitized excerpts under evidence/ are kept.
+evidence/raw/

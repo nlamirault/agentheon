@@ -1,0 +1,92 @@
+## summary
+case=i1 mode=sync wall_seconds=19 outcome_logged_at=19 interrupted_at=0
+blocker=none
+spike2 terminals before cleanup: ['spike2-zeus-i1']
+spike2 terminals after cleanup (expect []): []
+result file: spike/102-interactive-long/results/i1-opencode.opencode.20261202T093542-f35be4.result.md
+# Verdict: PASS ✅
+
+## argv (Zeus, one per line)
+env
+SPIKE102_TAG=i1
+SPIKE102_MODE=sync
+SPIKE102_DEADLINE=300
+claude
+--agent
+agentheon-spike102:zeus
+--plugin-dir
+spike/102-interactive-long/plugin
+--model
+haiku
+--setting-sources
+project
+--mcp-config
+spike/102-interactive-long/bridge/mcp.json
+--strict-mcp-config
+--allowedTools
+mcp__spike102__delegate mcp__spike102__delegate_wait
+--session-id
+<uuid>
+--max-budget-usd
+1
+--
+Handoff file: spike/102-interactive-long/handoffs/i1-opencode.md. Route it.
+
+## hc status timeline (seconds since launch, state, status)
+15 live {"app": "claude-code", "msg": "Reading spike/102-interactive-long/handoffs/i1-opencode.md", "state": "working"} None
+19 live {"app": "claude-code", "state": "done"} None
+
+## what Zeus saw (session transcript)
+   0.0s USER Handoff file: spike/102-interactive-long/handoffs/i1-opencode.md. Route it.
+  -0.0s ATTACHMENT {"type": "deferred_tools_delta", "addedNames": [], "addedLines": [], "removedNames": [], "wireHiddenNames": [], "readdedNames": [], "pendingMcpServers": ["spike102"], "failedMcpServers": [], "toolSearchAbsent": true}
+   1.7s TOOL_USE Read {"file_path": "spike/102-interactive-long/handoffs/i1-opencode.md"}
+   1.8s TOOL_RESULT (Read) ok: 1	# Handoff 2	 3	| Field    | Value                          | 4	| -------- | ------------------------------ | 5	| From     | Zeus (Routing & Coordination)  | 6	| To       | Artemis (Testing & QA)         | 7	| Harness  | opencode                       | 8	| T…
+   1.8s ATTACHMENT {"type": "deferred_tools_delta", "addedNames": ["mcp__spike102__delegate", "mcp__spike102__delegate_wait"], "addedLines": ["mcp__spike102__delegate", "mcp__spike102__delegate_wait"], "removedNames": [], "wireHiddenNames": [], "readdedNames": [], "pendingMcpSer…
+   1.8s ATTACHMENT mcp_instructions_delta: spike servers [], other servers 1
+   2.7s TOOL_USE mcp__spike102__delegate {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/i1-opencode.md"}
+  16.9s TOOL_RESULT (mcp__spike102__delegate) ok: [{"type": "text", "text": "{\"job\": \"20261202T093542-f35be4\", \"deity\": \"artemis\", \"harness\": \"opencode\", \"status\": \"done\", \"verdict\": \"PASS\", \"result_file\": \"spike/102-interactive-long/results/i1-opencode.opencode.20261202T093542-f35be4.r…
+  17.7s TEXT ZEUS-RESULT: PASS spike/102-interactive-long/results/i1-opencode.opencode.20261202T093542-f35be4.result.md done
+  17.8s SYSTEM turn_duration
+
+## bridge (MCP server) log
+    0.0s bridge_start mode=sync deadline_s=300.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=server-discover-probe-1 progressToken=False
+    0.0s rpc_out id=server-discover-probe-1 is_error=True
+    0.1s rpc_in initialize id=0 progressToken=False
+    0.1s rpc_out id=0 is_error=False
+    0.2s rpc_in notifications/initialized id=None progressToken=False
+    0.2s rpc_in tools/list id=1 progressToken=False
+    0.2s rpc_out id=1 is_error=False
+    2.9s rpc_in tools/call id=2 progressToken=True arguments={"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/i1-opencode.md"}
+    2.9s job_start artemis on opencode terminal=spike2-opencode-artemis deadline_s=300.0
+    2.9s watchdog_start {"job": "20261202T093542-f35be4", "watchdog_pid": 84184, "fires_after_s": 315.0}
+   17.0s delegate_outcome {"status": "done", "verdict": "PASS", "elapsed_s": 14.2, "elapsed_uptime_s": 14.2, "elapsed_wall_s": 14.2}
+   17.0s rpc_out id=2 is_error=False
+hc calls: {'run': 1, 'wait': 2, 'get': 2, 'read': 1, 'kill': 1, 'rm': 1}
+
+## screen screen-15 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/i1-opencode.md. Route it.
+  Reading 1 file, calling spike102 · 11s…
+  ⎿  spike/102-interactive-long/handoffs/i1-opencode.md
+✢ Elucidating… (14s · ↓ 317 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏵⏵ auto mode on (shift+tab to cycle) · esc to interrupt
+
+## screen screen-final (Zeus terminal)
+  Read 1 file, called spike102
+⏺ ZEUS-RESULT: PASS spike/102-interactive-long/results/i1-opencode.opencode.20261202T093542-f35be4.result.md done
+✻ Cooked for 17s · done 9:35 AM
+───
+  Teach auto mode about your environment?
+  Auto mode works better when it knows your environment. Takes about a minute.
+  ❯ 1. Yes
+    2. Not now
+    3. Don't show again
+  Enter to confirm · Esc to cancel
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏵⏵ auto mode on (shift+tab to cycle)

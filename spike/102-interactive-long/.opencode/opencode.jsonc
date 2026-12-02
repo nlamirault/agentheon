@@ -1,0 +1,6 @@
+{
+  // Spike #102 only: OpenCode discovers this file when started inside
+  // spike/102-interactive-long, so nothing outside the spike is configured.
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "artemis",
+}

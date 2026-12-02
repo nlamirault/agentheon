@@ -1,0 +1,63 @@
+case=c3 wall_seconds=245 spike2 terminals after (expect []): []
+GitHub Copilot CLI 1.0.117.
+## argv
+env
+COPILOT_AUTO_UPDATE=false
+COPILOT_PLUGIN_DIR_ONLY=true
+SPIKE102_TAG=c3
+SPIKE102_DEADLINE=300
+copilot
+--no-auto-update
+--plugin-dir
+spike/102-interactive-long/plugin-mcp
+--agent
+agentheon-spike102-mcp:zeus-copilot
+--model
+auto
+--max-ai-credits
+30
+--disable-builtin-mcps
+--disable-mcp-server
+<user-server>
+--no-custom-instructions
+--no-ask-user
+--output-format
+json
+--allow-tool
+spike102root(delegate)
+-p
+Handoff file: spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md. Route it.
+## events
+session.mcp_server_status_changed {"serverName": "spike102", "status": "pending"}
+session.mcp_server_status_changed {"serverName": "spike102root", "status": "pending"}
+session.mcp_server_status_changed {"serverName": "spike102", "status": "failed", "error": "MCP server process exited before completing the MCP initialize handshake (exit code 2); last stderr: /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file 'spike/102-interactive-long/plugin-mcp/spike/102-interactive-long/bridge/delegate_mcp.py': [Errno 2] No such file or directory", "errorClassification": "process_macos_exited", "configSource": "plugin"}
+subagent.selected {"agentDisplayName": "zeus-copilot", "tools": ["read", "agent", "spike102root/delegate"], "agentName": "agentheon-spike102-mcp:zeus-copilot"}
+session.mcp_server_status_changed {"serverName": "spike102root", "status": "connected", "configSource": "plugin"}
+session.mcp_servers_loaded {"spike_servers": [{"name": "spike102", "status": "failed", "source": "plugin", "error": "MCP server process exited before completing the MCP initialize handshake (exit code 2); last stderr: /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file 'spike/102-interactive-long/plugin-mcp/spike/102-interactive-long/bridge/delegate_mcp.py': [Errno 2] No such file or directory", "pluginName": "agentheon-spike102-mcp", "pluginVersion": "0.
+session.tools_updated {"model": "mai-code-2-flash"}
+tool.execution_start {"toolCallId": "call_tQOLLgaN3qEwocQqE6OCjGqN", "toolName": "view", "arguments": {"path": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}, "turnId": "0", "model": "mai-code-2-flash", "toolTitle": "Viewing file"}
+tool.execution_complete {"toolCallId": "call_tQOLLgaN3qEwocQqE6OCjGqN", "model": "mai-code-2-flash", "interactionId": "<uuid>", "turnId": "0", "rte": true, "success": true, "result": {"content": "# Handoff\n\n| Field    | Value                            |\n| -------- | -------------------------------- |\n| From     | Zeus (Routing & Coordination)    |\n| To       | Artemis (Testing & QA)           |\n| Harness  | opencode                         |\n| Task     | spike102-s1 / sleep gate (200 s) |\n| Priority | Low                              |\n\n## Context\n\n- **Goal**: hold a delegat
+tool.execution_start {"toolCallId": "call_Ejn3XifDPSPvDxSelcs9iAk8", "toolName": "spike102root-delegate", "arguments": {"deity": "artemis", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md", "harness": "opencode"}, "turnId": "1", "model": "mai-code-2-flash", "toolTitle": "delegate", "mcpServerName": "spike102root", "mcpConfigServerName": "spike102root", "mcpTransport": "stdio", "mcpConfigSource": "plugin", "mcpToolName": "delegate"}
+tool.execution_complete {"toolCallId": "call_Ejn3XifDPSPvDxSelcs9iAk8", "model": "mai-code-2-flash", "interactionId": "<uuid>", "turnId": "1", "rte": true, "success": true, "result": {"content": "{\"job\":\"20261202T104154-3fa97f\",\"deity\":\"artemis\",\"harness\":\"opencode\",\"status\":\"done\",\"verdict\":\"PASS\",\"result_file\":\"spike/102-interactive-long/results/s1-short-sleep-opencode.opencode.20261202T104154-3fa97f.result.md\",\"result_exists\":true,\"elapsed_s\":216.8,\"elapsed_uptime_s\":216.8,\"elapsed_wall_s\":216.8,\"deadline_s\":300.0,\"pauses\":[],\"watchdog_fired\":fals
+--- answer:
+ZEUS-RESULT: PASS spike/102-interactive-long/results/s1-short-sleep-opencode.opencode.20261202T104154-3fa97f.result.md done
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=300.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=True
+    0.0s rpc_in initialize id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=2 progressToken=True
+    0.0s rpc_out id=2 is_error=False
+    0.0s rpc_in tools/list id=3 progressToken=True
+    0.0s rpc_out id=3 is_error=False
+   15.1s rpc_in tools/list id=4 progressToken=True
+   15.1s rpc_out id=4 is_error=False
+   15.1s rpc_in tools/call id=5 progressToken=True arguments={"deity": "artemis", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md", "harness": "opencode"}
+   15.1s job_start artemis on opencode terminal=spike2-opencode-artemis-3fa97f deadline_s=300.0
+   15.1s watchdog_start {"job": "20261202T104154-3fa97f", "watchdog_pid": 80385, "fires_after_s": 315.0}
+  231.9s delegate_outcome {"status": "done", "verdict": "PASS", "elapsed_s": 216.8, "elapsed_uptime_s": 216.8, "elapsed_wall_s": 216.8}
+  231.9s rpc_out id=5 is_error=False
+progress notifications sent: 7 (at elapsed 30.2 s ... 211.2 s)
+hc calls: {'run': 1, 'wait': 22, 'get': 22, 'read': 1, 'kill': 1, 'rm': 1}
