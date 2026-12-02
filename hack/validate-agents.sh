@@ -9,8 +9,19 @@ set -euo pipefail
 # are vendored at install time only warn.
 #
 # Checks:
+#   - agentheon.toml is well formed: a known default harness; per harness,
+#     eligible deity tiers, a launch command, models only for known model
+#     tiers, and a native mapping for every capability; Zeus and the executives
+#     only on claude, opencode or hermes (ADR-0007)
 #   - required scalar fields present
-#   - model      in {opus, sonnet}
+#   - model         a model tier from agentheon.toml (deep | standard | fast)
+#   - capabilities  non-empty list of capabilities from agentheon.toml, no
+#                   duplicates; orchestrator and executive: read + delegate only
+#                   (ADR-0001, ADR-0004); the old `tools`/`toolsets` are rejected
+#   - harness       optional; a harness id from agentheon.toml that may host the
+#                   deity's tier, with a model for its tier and native tools for
+#                   each of its capabilities (ADR-0007). Unset resolves to the
+#                   caller's harness at run time, so it is not checked here.
 #   - reasoning  in {high, medium, low}
 #   - order      unique positive integer
 #   - color      #rrggbb hex
@@ -33,6 +44,62 @@ errors=0
 warnings=0
 err()  { echo "🔴 $1"; errors=$((errors + 1)); }
 warn() { echo "🟠 $1"; warnings=$((warnings + 1)); }
+
+# in_list WORD ITEM... -> success if WORD is one of the ITEMs.
+in_list() { local w="$1" i; shift; for i in "$@"; do [[ "$w" == "$i" ]] && return 0; done; return 1; }
+
+DEITY_TIERS=(orchestrator executive specialist)
+# ADR-0007: only these harnesses restrict a deity to read + delegate, so only
+# they may host Zeus (orchestrator) and the executives.
+RESTRICTED_HOSTS=(claude opencode hermes)
+# ADR-0001, ADR-0004: Zeus and the executives delegate and read, nothing else.
+RESTRICTED_CAPS=(delegate read)
+
+# --- pass 0: agentheon.toml ----------------------------------------------
+
+TOML="$(agentheon_toml)"
+[[ -f "$TOML" ]] || { err "agentheon.toml not found at ${TOML}"; exit 1; }
+mapfile -t HARNESSES < <(harness_ids)
+mapfile -t MODEL_TIERS < <(toml_values "" model_tiers)
+mapfile -t CAPS < <(toml_values "" capabilities)
+[[ ${#HARNESSES[@]} -gt 0 ]] || err "agentheon.toml: no [harness.<id>] table"
+[[ ${#MODEL_TIERS[@]} -gt 0 ]] || err "agentheon.toml: model_tiers is empty"
+[[ ${#CAPS[@]} -gt 0 ]] || err "agentheon.toml: capabilities is empty"
+default_harness="$(toml_values "" default_harness)"
+in_list "$default_harness" "${HARNESSES[@]}" \
+  || err "agentheon.toml: default_harness '${default_harness}' is not a [harness.<id>] table"
+
+for h in "${HARNESSES[@]}"; do
+  mapfile -t elig < <(toml_values "harness.${h}" eligible_tiers)
+  [[ ${#elig[@]} -gt 0 ]] || err "agentheon.toml: [harness.${h}] has no eligible_tiers"
+  for t in "${elig[@]}"; do
+    in_list "$t" "${DEITY_TIERS[@]}" \
+      || err "agentheon.toml: [harness.${h}] eligible tier '${t}' not in {${DEITY_TIERS[*]}}"
+    if [[ "$t" != specialist ]] && ! in_list "$h" "${RESTRICTED_HOSTS[@]}"; then
+      err "agentheon.toml: [harness.${h}] cannot host '${t}' — only ${RESTRICTED_HOSTS[*]} restrict a deity to read + delegate (ADR-0007)"
+    fi
+  done
+  [[ -n "$(toml_values "harness.${h}" launch)" ]] || err "agentheon.toml: [harness.${h}] has no launch command"
+  while read -r t; do
+    [[ -z "$t" ]] && continue
+    in_list "$t" "${MODEL_TIERS[@]}" \
+      || err "agentheon.toml: [harness.${h}.models] '${t}' is not a model tier {${MODEL_TIERS[*]}}"
+  done < <(toml_keys "harness.${h}.models")
+  mapfile -t mapped < <(toml_keys "harness.${h}.capabilities")
+  for c in "${CAPS[@]}"; do
+    in_list "$c" "${mapped[@]}" \
+      || err "agentheon.toml: [harness.${h}.capabilities] does not map '${c}' (use [] when the harness has no native tool)"
+  done
+  for c in "${mapped[@]}"; do
+    in_list "$c" "${CAPS[@]}" \
+      || err "agentheon.toml: [harness.${h}.capabilities] '${c}' is not a capability {${CAPS[*]}}"
+  done
+done
+# The Hermes adapter needs a toolset template for every deity tier.
+mapfile -t hermes_tiers < <(toml_keys harness.hermes.toolsets)
+for t in "${DEITY_TIERS[@]}"; do
+  in_list "$t" "${hermes_tiers[@]}" || err "agentheon.toml: [harness.hermes.toolsets] has no '${t}' entry"
+done
 
 declare -A SLUGS ORDERS ALIAS_OWNER
 declare -a ALL_SLUGS
@@ -61,7 +128,8 @@ for file in "${files[@]}"; do
   ALL_SLUGS+=("$slug")
 
   model="$(fm_scalar "$file" model)"
-  case "$model" in opus | sonnet) ;; *) err "${rel}: model '${model}' not in {opus, sonnet}" ;; esac
+  [[ -z "$model" ]] || in_list "$model" "${MODEL_TIERS[@]}" \
+    || err "${rel}: model '${model}' not a model tier {${MODEL_TIERS[*]}}"
 
   reasoning="$(fm_scalar "$file" reasoning)"
   case "$reasoning" in high | medium | low) ;; *) err "${rel}: reasoning '${reasoning}' not in {high, medium, low}" ;; esac
@@ -71,6 +139,45 @@ for file in "${files[@]}"; do
   # specialist) and how the routing matrix and showcase group agents.
   tier="$(fm_scalar "$file" tier)"
   case "$tier" in "" | orchestrator | executive | specialist) ;; *) err "${rel}: tier '${tier}' not in {orchestrator, executive, specialist}" ;; esac
+  tier="${tier:-specialist}"
+
+  # Schema v2 (ADR-0007): abstract capabilities replace Claude tool names
+  # (`tools:`) and Hermes toolsets (`toolsets:`); agentheon.toml maps them.
+  for old in tools toolsets; do
+    fm_has "$file" "$old" && err "${rel}: '${old}:' is replaced by 'capabilities:' (agentheon.toml maps them per harness)"
+  done
+  mapfile -t caps < <(fm_list "$file" capabilities)
+  [[ ${#caps[@]} -gt 0 ]] || err "${rel}: missing required list 'capabilities'"
+  declare -A seen_cap=()
+  for c in "${caps[@]}"; do
+    in_list "$c" "${CAPS[@]}" || { err "${rel}: capability '${c}' not in {${CAPS[*]}}"; continue; }
+    [[ -n "${seen_cap[$c]:-}" ]] && err "${rel}: capability '${c}' listed twice"
+    seen_cap[$c]=1
+    if [[ "$tier" != specialist ]] && ! in_list "$c" "${RESTRICTED_CAPS[@]}"; then
+      err "${rel}: tier '${tier}' may only have {${RESTRICTED_CAPS[*]}}, not '${c}' (ADR-0001, ADR-0004)"
+    fi
+  done
+  unset seen_cap
+
+  # harness is optional: unset resolves to the caller's harness at run time
+  # (ADR-0007), so only an explicit value is checked here.
+  harness="$(fm_scalar "$file" harness)"
+  if [[ -n "$harness" ]]; then
+    if ! in_list "$harness" "${HARNESSES[@]}"; then
+      err "${rel}: harness '${harness}' not in {${HARNESSES[*]}}"
+    else
+      mapfile -t elig < <(toml_values "harness.${harness}" eligible_tiers)
+      in_list "$tier" "${elig[@]}" \
+        || err "${rel}: harness '${harness}' cannot host tier '${tier}' — it hosts {${elig[*]}} (ADR-0007)"
+      [[ -z "$model" || -n "$(harness_model "$harness" "$model")" ]] \
+        || err "${rel}: harness '${harness}' has no model for tier '${model}' in agentheon.toml"
+      for c in "${caps[@]}"; do
+        in_list "$c" "${CAPS[@]}" || continue
+        [[ -n "$(harness_tools "$harness" "$c")" ]] \
+          || err "${rel}: harness '${harness}' has no native tool for capability '${c}' in agentheon.toml"
+      done
+    fi
+  fi
 
   color="$(fm_scalar "$file" color)"
   [[ "$color" =~ ^#[0-9a-fA-F]{6}$ ]] || err "${rel}: color '${color}' is not a #rrggbb hex value"

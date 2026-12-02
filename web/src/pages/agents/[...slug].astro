@@ -34,7 +34,8 @@ const d = agent.data;
     )}
     <div class="meta">
       <span class="pill">model: {d.model}</span>
-      {d.tools.map((t) => <span class="pill">{t}</span>)}
+      {d.harness && <span class="pill">harness: {d.harness}</span>}
+      {d.capabilities.map((c) => <span class="pill">{c}</span>)}
     </div>
     <div class="prose">
       <Content />

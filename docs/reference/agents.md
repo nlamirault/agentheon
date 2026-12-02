@@ -16,66 +16,73 @@ delegates down to its **specialists**, who own one domain each and do the work.
 
 ### Orchestrator & executives
 
-| Agent    | Tier         | Title          | Domain                    | Model  |
-| -------- | ------------ | -------------- | ------------------------- | ------ |
-| Zeus     | orchestrator | The King       | Routing & Coordination    | opus   |
-| Gaia     | executive    | The Foundation | Vision & Company Strategy | opus   |
-| Hyperion | executive    | The Overseer   | Technology Strategy       | opus   |
-| Hera     | executive    | The Sovereign  | Operations & Delivery     | opus   |
-| Hades    | executive    | The Treasurer  | Finance & Capital         | opus   |
-| Peitho   | executive    | The Persuader  | Marketing & Growth        | sonnet |
-| Tyche    | executive    | The Fortune    | Revenue & Sales           | sonnet |
+| Agent    | Tier         | Title          | Domain                    | Model    |
+| -------- | ------------ | -------------- | ------------------------- | -------- |
+| Zeus     | orchestrator | The King       | Routing & Coordination    | deep     |
+| Gaia     | executive    | The Foundation | Vision & Company Strategy | deep     |
+| Hyperion | executive    | The Overseer   | Technology Strategy       | deep     |
+| Hera     | executive    | The Sovereign  | Operations & Delivery     | deep     |
+| Hades    | executive    | The Treasurer  | Finance & Capital         | deep     |
+| Peitho   | executive    | The Persuader  | Marketing & Growth        | standard |
+| Tyche    | executive    | The Fortune    | Revenue & Sales           | standard |
 
 ### Specialists
 
 Each specialist is delegated to by the executive that owns its domain.
 
-| Agent      | Title           | Domain                         | Model  | Executive     |
-| ---------- | --------------- | ------------------------------ | ------ | ------------- |
-| Kairos     | The Opportune   | Product & Prioritization       | opus   | Gaia / Tyche  |
-| Athena     | The Strategist  | Architecture & Planning        | opus   | Hyperion      |
-| Hephaestus | The Builder     | Implementation                 | sonnet | Hyperion      |
-| Artemis    | The Hunter      | Testing & QA                   | sonnet | Hyperion      |
-| Argus      | The Watcher     | Security & Review              | opus   | Hyperion      |
-| Asclepius  | The Healer      | Debugging & Incident Response  | opus   | Hyperion      |
-| Themis     | The Arbiter     | Compliance & Governance        | sonnet | Hera          |
-| Prometheus | The Forethinker | AI & ML Engineering            | opus   | Hyperion      |
-| Demeter    | The Cultivator  | Data & Database Engineering    | sonnet | Hyperion      |
-| Helios     | The All-Seeing  | Observability & SRE            | sonnet | Hera          |
-| Hestia     | The Keeper      | DevOps & Infrastructure        | sonnet | Hyperion      |
-| Hygieia    | The Purifier    | Code Health & Refactoring      | sonnet | Hyperion      |
-| Aphrodite  | The Aesthete    | Frontend & UX                  | sonnet | Peitho        |
-| Aglaea     | The Adornment   | Design & Design Systems        | sonnet | Peitho        |
-| Apollo     | The Chronicler  | Documentation & Knowledge      | sonnet | Hera          |
-| Iris       | The Messenger   | Open Source & Community        | sonnet | Hera          |
-| Plutus     | The Provider    | FinOps & Cost Engineering      | sonnet | Hades         |
-| Poseidon   | The Navigator   | Networking & Connectivity      | sonnet | Hyperion      |
-| Atlas      | The Bearer      | Performance Engineering        | sonnet | Hyperion      |
-| Nemesis    | The Enforcer    | Release & Supply Chain         | sonnet | Hera          |
-| Daedalus   | The Artificer   | Developer Experience & Tooling | sonnet | Hyperion      |
+| Agent      | Title           | Domain                         | Model    | Executive     |
+| ---------- | --------------- | ------------------------------ | -------- | ------------- |
+| Kairos     | The Opportune   | Product & Prioritization       | deep     | Gaia / Tyche  |
+| Athena     | The Strategist  | Architecture & Planning        | deep     | Hyperion      |
+| Hephaestus | The Builder     | Implementation                 | standard | Hyperion      |
+| Artemis    | The Hunter      | Testing & QA                   | standard | Hyperion      |
+| Argus      | The Watcher     | Security & Review              | deep     | Hyperion      |
+| Asclepius  | The Healer      | Debugging & Incident Response  | deep     | Hyperion      |
+| Themis     | The Arbiter     | Compliance & Governance        | standard | Hera          |
+| Prometheus | The Forethinker | AI & ML Engineering            | deep     | Hyperion      |
+| Demeter    | The Cultivator  | Data & Database Engineering    | standard | Hyperion      |
+| Helios     | The All-Seeing  | Observability & SRE            | standard | Hera          |
+| Hestia     | The Keeper      | DevOps & Infrastructure        | standard | Hyperion      |
+| Hygieia    | The Purifier    | Code Health & Refactoring      | standard | Hyperion      |
+| Aphrodite  | The Aesthete    | Frontend & UX                  | standard | Peitho        |
+| Aglaea     | The Adornment   | Design & Design Systems        | standard | Peitho        |
+| Apollo     | The Chronicler  | Documentation & Knowledge      | standard | Hera          |
+| Iris       | The Messenger   | Open Source & Community        | standard | Hera          |
+| Plutus     | The Provider    | FinOps & Cost Engineering      | standard | Hades         |
+| Poseidon   | The Navigator   | Networking & Connectivity      | standard | Hyperion      |
+| Atlas      | The Bearer      | Performance Engineering        | standard | Hyperion      |
+| Nemesis    | The Enforcer    | Release & Supply Chain         | standard | Hera          |
+| Daedalus   | The Artificer   | Developer Experience & Tooling | standard | Hyperion      |
 
 ## Profile frontmatter schema
 
 Every `agents/<name>/README.md` opens with YAML frontmatter:
 
-| Field       | Type   | Description                                                                   |
-| ----------- | ------ | ----------------------------------------------------------------------------- |
-| `name`      | string | Deity display name (e.g. `Athena`).                                           |
-| `title`     | string | Epithet / role (e.g. `The Strategist`).                                       |
-| `domain`    | string | The single domain this agent owns.                                            |
-| `tier`      | enum   | `orchestrator` / `executive` / `specialist` (optional; default `specialist`). |
-| `emoji`     | string | Glyph used in the showcase and profile.                                       |
-| `color`     | hex    | Accent color for the showcase card.                                           |
-| `model`     | enum   | `opus` or `sonnet` — mapped to a concrete id at gen time.                     |
-| `tools`     | list   | Tools the agent may use (e.g. `Read`, `Grep`, `Task`).                        |
-| `tagline`   | string | The deity's myth mapped to the domain.                                        |
-| `order`     | int    | Sort order in the showcase.                                                   |
-| `reasoning` | enum   | `high` / `medium` / `low`.                                                    |
-| `tone`      | string | How the agent communicates.                                                   |
-| `handoffs`  | list   | Agents this one may route work to (routing edges).                            |
-| `does`      | list   | Concrete in-scope capabilities.                                               |
-| `does_not`  | list   | Explicit out-of-scope boundaries.                                             |
-| `skills`    | list   | Named skills the agent draws on.                                              |
+| Field          | Type   | Description                                                                                                                                                                                                 |
+| -------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | string | Deity display name (e.g. `Athena`).                                                                                                                                                                         |
+| `title`        | string | Epithet / role (e.g. `The Strategist`).                                                                                                                                                                     |
+| `domain`       | string | The single domain this agent owns.                                                                                                                                                                          |
+| `tier`         | enum   | `orchestrator` / `executive` / `specialist` (optional; default `specialist`).                                                                                                                               |
+| `emoji`        | string | Glyph used in the showcase and profile.                                                                                                                                                                     |
+| `color`        | hex    | Accent color for the showcase card.                                                                                                                                                                         |
+| `model`        | enum   | Model tier: `deep`, `standard` or `fast`. `agentheon.toml` maps it to a model per harness.                                                                                                                  |
+| `capabilities` | list   | `delegate`, `read`, `write`, `shell`, `web`. `agentheon.toml` maps each to the harness's native tools. Orchestrator and executive: `delegate` and `read` only.                                              |
+| `harness`      | enum   | Optional: `claude`, `codex`, `copilot`, `grok`, `opencode` or `hermes`. Unset resolves to the caller's harness at run time; orchestrator and executive only on `claude`, `opencode` or `hermes` (ADR-0007). |
+| `tagline`      | string | The deity's myth mapped to the domain.                                                                                                                                                                      |
+| `order`        | int    | Sort order in the showcase.                                                                                                                                                                                 |
+| `reasoning`    | enum   | `high` / `medium` / `low`.                                                                                                                                                                                  |
+| `tone`         | string | How the agent communicates.                                                                                                                                                                                 |
+| `handoffs`     | list   | Agents this one may route work to (routing edges).                                                                                                                                                          |
+| `does`         | list   | Concrete in-scope tasks.                                                                                                                                                                                    |
+| `does_not`     | list   | Explicit out-of-scope boundaries.                                                                                                                                                                           |
+| `skills`       | list   | Named skills the agent draws on.                                                                                                                                                                            |
+
+`hack/validate-agents.sh` checks `model`, `capabilities` and `harness` against
+[`agentheon.toml`](../../agentheon.toml). That file holds, per harness, the model
+for each tier, the native tools for each capability, the deity tiers the harness
+may host and its launch command, plus the default harness (`hermes`). See
+[ADR-0007](../decisions/0007-harness-agnostic-pantheon.md).
 
 ## Team files
 
@@ -90,11 +97,18 @@ Every `agents/<name>/README.md` opens with YAML frontmatter:
 
 `hack/gen-hermes-profiles.sh` turns each `agents/*/README.md` into a Hermes profile.
 
-| Env var        | Default                          | Purpose                          |
-| -------------- | -------------------------------- | -------------------------------- |
-| `HERMES_HOME`  | `~/.hermes`                      | Profiles root parent.            |
-| `MODEL_OPUS`   | `openrouter/meta/muse-spark-1.3` | Concrete id for `model: opus`.   |
-| `MODEL_SONNET` | `openrouter/meta/muse-spark-1.3` | Concrete id for `model: sonnet`. |
+| Env var                       | Default                                    | Purpose                                          |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------------ |
+| `HERMES_HOME`                 | `~/.hermes`                                | Profiles root parent.                            |
+| `MODEL_DEEP`                  | `agentheon.toml` `[harness.hermes.models]` | Concrete id for `model: deep`.                   |
+| `MODEL_STANDARD`              | `agentheon.toml` `[harness.hermes.models]` | Concrete id for `model: standard`.               |
+| `MODEL_FAST`                  | `agentheon.toml` `[harness.hermes.models]` | Concrete id for `model: fast`.                   |
+| `MODEL_OPUS` / `MODEL_SONNET` | *(unset)*                                  | Older names for `MODEL_DEEP` / `MODEL_STANDARD`. |
+
+The generator derives each profile's Hermes toolsets from its `capabilities`
+through `[harness.hermes.capabilities]`, framed per tier by
+`[harness.hermes.toolsets]`: a specialist also gets `hermes-cli` and `memory`,
+while Zeus and the executives get only `orchestration` and `files`.
 
 Outputs: `$HERMES_HOME/profiles/<name>/SOUL.md` (managed block + preserved
 custom additions) and `$HERMES_HOME/team/company/` (seeded shared context and

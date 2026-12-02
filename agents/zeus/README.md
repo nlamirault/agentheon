@@ -8,18 +8,14 @@ domain: Routing & Coordination
 tier: orchestrator
 emoji: "⚡"
 color: "#d4a533"
-model: opus
-tools:
-  - Task
-  - Read
-# Least-privilege override: Zeus may ONLY delegate (orchestration) and read the
-# routing matrix + handoff template (files). No hermes-cli/shell — so Zeus is
-# structurally incapable of running git/gh, merging PRs, or doing specialist
-# work itself. Every action must go through a Task delegation. Bypasses the
-# generator's forced hermes-cli injection; see map_toolsets in agentheon.sh.
-toolsets:
-  - orchestration
-  - files
+model: deep
+# Least privilege: Zeus may ONLY delegate and read (the routing matrix and the
+# handoff template). No write, no shell, so Zeus is structurally incapable of
+# running git/gh, merging PRs, or doing specialist work itself: every action
+# is a delegation. validate-agents.sh holds the orchestrator tier to these two.
+capabilities:
+  - delegate
+  - read
 tagline: King of the gods. Routes work to the right agent.
 archetype: "Decisive.Regal.Sparse"
 big_five: "O70 C90 E65 A40 N15"

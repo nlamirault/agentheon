@@ -50,7 +50,7 @@ repos:
     entry: ./hack/validate-agents.sh
     language: script
     pass_filenames: false
-    files: ^(agents/[^/]+/README\.md|hack/(validate-agents|lib-frontmatter)\.sh)$
+    files: ^(agents/[^/]+/README\.md|agentheon\.toml|hack/(validate-agents|lib-frontmatter)\.sh)$
     stages: [pre-commit]
   - id: agents-routing
     name: "🏛️ agentheon / Routing matrix in sync"

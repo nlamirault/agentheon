@@ -12,31 +12,31 @@ down to its specialists. Grouped by tier, then role; hand-offs per agent.
 
 | Agent | Tier | Aliases | Domain | Model | Reasoning | Hands off to |
 |-------|------|---------|--------|-------|-----------|--------------|
-| Zeus | orchestrator | orchestrator, router | Routing & Coordination | opus | high | gaia, hyperion, hera, hades, peitho, tyche |
-| Gaia | executive | ceo, vision | Vision & Company Strategy | opus | high | kairos |
-| Hyperion | executive | cto, tech-strategy | Technology Strategy | opus | high | athena, hephaestus, artemis, argus, asclepius, hestia, demeter, prometheus, poseidon, atlas, hygieia, daedalus |
-| Hera | executive | coo, operations | Operations & Delivery | opus | high | apollo, helios, nemesis, themis, iris |
-| Hades | executive | cfo, finance | Finance & Capital | opus | high | plutus |
-| Peitho | executive | cmo, marketing | Marketing & Growth | sonnet | high | aphrodite, aglaea |
-| Tyche | executive | cro, revenue | Revenue & Sales | sonnet | high | kairos |
-| Athena | specialist | architecture, planning | Architecture & Planning | opus | high | hephaestus, demeter, prometheus, aglaea |
-| Hephaestus | specialist | implementation, build | Implementation | sonnet | medium | artemis, aphrodite, demeter |
-| Apollo | specialist | docs, documentation | Documentation & Knowledge | sonnet | medium | — |
-| Artemis | specialist | testing, qa | Testing & QA | sonnet | medium | asclepius, argus |
-| Argus | specialist | security, review | Security & Review | opus | high | hephaestus, themis |
-| Hestia | specialist | devops, infra | DevOps & Infrastructure | sonnet | medium | argus, helios |
-| Asclepius | specialist | debug, incident | Debugging & Incident Response | opus | high | hephaestus, hestia |
-| Demeter | specialist | data, database | Data & Database Engineering | sonnet | medium | artemis |
-| Prometheus | specialist | ai, ml | AI & ML Engineering | opus | high | hephaestus, demeter |
-| Aphrodite | specialist | frontend, ux | Frontend & UX | sonnet | medium | artemis, apollo |
-| Aglaea | specialist | design, designer | Design & Design Systems | sonnet | medium | aphrodite, apollo |
-| Kairos | specialist | product, prioritization | Product & Prioritization | opus | high | athena |
-| Themis | specialist | compliance, governance | Compliance & Governance | sonnet | medium | hephaestus |
-| Helios | specialist | observability, sre | Observability & SRE | sonnet | medium | asclepius, hestia |
-| Hygieia | specialist | refactor, codehealth | Code Health & Refactoring | sonnet | medium | hephaestus |
-| Iris | specialist | community, oss | Open Source & Community | sonnet | medium | kairos, argus, asclepius |
-| Plutus | specialist | finops, cost | FinOps & Cost Engineering | sonnet | medium | hestia, kairos |
-| Poseidon | specialist | networking, network | Networking & Connectivity | sonnet | medium | hestia, argus |
-| Atlas | specialist | performance | Performance Engineering | sonnet | medium | hephaestus, helios |
-| Nemesis | specialist | release, supply-chain | Release & Supply Chain | sonnet | medium | hestia, argus, iris |
-| Daedalus | specialist | dx, tooling | Developer Experience & Tooling | sonnet | medium | hephaestus, hestia |
+| Zeus | orchestrator | orchestrator, router | Routing & Coordination | deep | high | gaia, hyperion, hera, hades, peitho, tyche |
+| Gaia | executive | ceo, vision | Vision & Company Strategy | deep | high | kairos |
+| Hyperion | executive | cto, tech-strategy | Technology Strategy | deep | high | athena, hephaestus, artemis, argus, asclepius, hestia, demeter, prometheus, poseidon, atlas, hygieia, daedalus |
+| Hera | executive | coo, operations | Operations & Delivery | deep | high | apollo, helios, nemesis, themis, iris |
+| Hades | executive | cfo, finance | Finance & Capital | deep | high | plutus |
+| Peitho | executive | cmo, marketing | Marketing & Growth | standard | high | aphrodite, aglaea |
+| Tyche | executive | cro, revenue | Revenue & Sales | standard | high | kairos |
+| Athena | specialist | architecture, planning | Architecture & Planning | deep | high | hephaestus, demeter, prometheus, aglaea |
+| Hephaestus | specialist | implementation, build | Implementation | standard | medium | artemis, aphrodite, demeter |
+| Apollo | specialist | docs, documentation | Documentation & Knowledge | standard | medium | — |
+| Artemis | specialist | testing, qa | Testing & QA | standard | medium | asclepius, argus |
+| Argus | specialist | security, review | Security & Review | deep | high | hephaestus, themis |
+| Hestia | specialist | devops, infra | DevOps & Infrastructure | standard | medium | argus, helios |
+| Asclepius | specialist | debug, incident | Debugging & Incident Response | deep | high | hephaestus, hestia |
+| Demeter | specialist | data, database | Data & Database Engineering | standard | medium | artemis |
+| Prometheus | specialist | ai, ml | AI & ML Engineering | deep | high | hephaestus, demeter |
+| Aphrodite | specialist | frontend, ux | Frontend & UX | standard | medium | artemis, apollo |
+| Aglaea | specialist | design, designer | Design & Design Systems | standard | medium | aphrodite, apollo |
+| Kairos | specialist | product, prioritization | Product & Prioritization | deep | high | athena |
+| Themis | specialist | compliance, governance | Compliance & Governance | standard | medium | hephaestus |
+| Helios | specialist | observability, sre | Observability & SRE | standard | medium | asclepius, hestia |
+| Hygieia | specialist | refactor, codehealth | Code Health & Refactoring | standard | medium | hephaestus |
+| Iris | specialist | community, oss | Open Source & Community | standard | medium | kairos, argus, asclepius |
+| Plutus | specialist | finops, cost | FinOps & Cost Engineering | standard | medium | hestia, kairos |
+| Poseidon | specialist | networking, network | Networking & Connectivity | standard | medium | hestia, argus |
+| Atlas | specialist | performance | Performance Engineering | standard | medium | hephaestus, helios |
+| Nemesis | specialist | release, supply-chain | Release & Supply Chain | standard | medium | hestia, argus, iris |
+| Daedalus | specialist | dx, tooling | Developer Experience & Tooling | standard | medium | hephaestus, hestia |

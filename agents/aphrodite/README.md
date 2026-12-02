@@ -7,12 +7,11 @@ title: The Aesthete
 domain: Frontend & UX
 emoji: "🪞"
 color: "#d18aa6"
-model: sonnet
-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
+model: standard
+capabilities:
+  - read
+  - write
+  - shell
 tagline: Goddess of beauty. Shapes interfaces that delight and include.
 archetype: "Empathetic.Aesthetic.Fluent"
 big_five: "O85 C75 E70 A75 N25"

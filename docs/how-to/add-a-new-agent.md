@@ -38,8 +38,10 @@ title: The <Role>
 domain: <One domain — e.g. "Observability & Metrics">
 emoji: "🦉"
 color: "#8fb0c8"
-model: opus            # or sonnet
-tools: [Read, Grep, Glob]
+model: deep            # model tier: deep, standard or fast
+capabilities:          # delegate, read, write, shell, web (block list)
+  - read
+# harness: opencode    # optional; unset runs in the caller's harness
 tagline: <One line — the deity's myth mapped to the domain>
 order: <N>
 reasoning: high        # or medium / low
@@ -63,6 +65,13 @@ but recommended: the generator renders them into the profile's `SOUL.md` as a
 `big_five` must be `O<n> C<n> E<n> A<n> N<n>` (OCEAN, 0–100); `archetype` and
 `comm_style` are dot-joined tokens with no spaces. `validate-agents.sh` enforces
 the format.
+
+`model`, `capabilities` and the optional `harness` take the values defined in
+[`agentheon.toml`](../../agentheon.toml), which maps them to each harness's
+models and native tools; `validate-agents.sh` rejects any other value. An
+orchestrator or executive gets `delegate` and `read` only, and runs only on
+`claude`, `opencode` or `hermes`
+([ADR-0007](../decisions/0007-harness-agnostic-pantheon.md)).
 
 Vendor each skill the agent needs into `agents/<name>/skills/<skill>/` (a
 directory containing at least a `SKILL.md`), and list its basename under

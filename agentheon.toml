@@ -1,0 +1,174 @@
+# SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+# agentheon.toml — maps the abstract fields of the agent frontmatter
+# (agents/<slug>/README.md) to each harness: the model for each model tier,
+# the native tools for each capability, the deity tiers the harness may host,
+# and the command that launches a deity in it. ADR-0007 is the authority.
+#
+# Read by hack/lib-frontmatter.sh with a small awk reader, so keep to this
+# subset: [tables], key = "string", key = ["array", "of", "strings"] (on one
+# line or several), and # comments. No inline tables, no multi-line strings.
+
+# Harness of a deity that nothing else resolves: one with no caller (Zeus
+# launched with no harness chosen). An unset `harness:` resolves to the
+# caller's harness at run time (ADR-0007). Hermes is the harness the pantheon
+# runs on today.
+default_harness = "hermes"
+
+# Values the frontmatter may use; validate-agents.sh rejects anything else.
+# `model:` takes a model tier: deep replaces opus, standard replaces sonnet,
+# fast is the cheapest model.
+model_tiers = ["deep", "standard", "fast"]
+# `capabilities:` takes these. The order is canonical: generators emit native
+# tools in this order, whatever order a README lists them in.
+capabilities = ["delegate", "read", "write", "shell", "web"]
+
+# One [harness.<id>] table per harness; the ids are the values `harness:` takes.
+#   eligible_tiers  deity tiers (frontmatter `tier:`) the harness may host.
+#                   Orchestrator and executive only where the harness itself
+#                   restricts a deity to read + delegate (ADR-0007).
+#   launch          argv the launcher (#97) runs; {slug} is the deity slug,
+#                   {plugin} the plugin name (#94), {persona} the persona file
+#                   rendered for the harness (#95).
+#   launch_env      KEY=VALUE pairs set for the launch.
+#   [.models]       model id per model tier. A tier left out is unverified.
+#   [.capabilities] native tools per capability; an empty list means the
+#                   harness has no native tool for it.
+
+[harness.claude]
+eligible_tiers = ["orchestrator", "executive", "specialist"]
+# The launcher also passes --permission-mode explicitly (ADR-0007, #102 i1).
+launch = ["claude", "--agent", "{plugin}:{slug}"]
+
+# Model aliases of Claude Code 2.1.331 (`claude --help`, model-config docs).
+[harness.claude.models]
+deep = "opus"
+standard = "sonnet"
+fast = "haiku"
+
+# Tool names from the Claude Code tools reference. `Agent` is the subagent
+# tool that the old `Task` name refers to (#92 c1).
+[harness.claude.capabilities]
+delegate = ["Agent"]
+read = ["Read", "Grep", "Glob"]
+write = ["Write", "Edit"]
+shell = ["Bash"]
+web = ["WebFetch", "WebSearch"]
+
+[harness.codex]
+# Codex cannot remove its shell or apply_patch (#92 AC4): specialists only.
+eligible_tiers = ["specialist"]
+launch = ["codex", "exec", "--ephemeral", "-c", "model_instructions_file={persona}"]
+
+# `codex debug models --bundled`, codex-cli 0.173.0.
+[harness.codex.models]
+deep = "gpt-6.2-astra"
+standard = "gpt-6.2-sol"
+fast = "gpt-6-luna"
+
+# Codex has no tool allowlist: reading goes through the shell (#92 AC4), and
+# web_search comes with `codex --search`. No native subagent tool: delegation
+# goes through the delegate MCP server (#96).
+[harness.codex.capabilities]
+delegate = []
+read = ["exec_command"]
+write = ["apply_patch"]
+shell = ["exec_command"]
+web = ["web_search"]
+
+[harness.copilot]
+# Copilot's `agent` tool reaches the built-in, shell-capable `explore` agent
+# (#102 c1): specialists only.
+eligible_tiers = ["specialist"]
+launch = ["copilot", "--no-auto-update", "--agent", "{plugin}:{slug}"]
+launch_env = ["COPILOT_AUTO_UPDATE=false"]
+
+# `copilot help config`, GitHub Copilot CLI 1.0.117. The bare alias `haiku`
+# does not resolve in Copilot (#92 p1).
+[harness.copilot.models]
+deep = "claude-opus-5.5"
+standard = "claude-sonnet-5.5"
+fast = "claude-haiku-5.5"
+
+# Tool aliases of a Copilot custom agent (GitHub docs, custom agents
+# configuration).
+[harness.copilot.capabilities]
+delegate = ["agent"]
+read = ["read", "search"]
+write = ["edit"]
+shell = ["execute"]
+web = ["web"]
+
+[harness.grok]
+# Connected MCP servers add tools past the allowlist (#92 g1, g2): specialists
+# only.
+eligible_tiers = ["specialist"]
+# Grok silently ignores a missing --agent file (#92 AC4): the launcher checks
+# that it exists first.
+launch = ["grok", "--agent", "{persona}"]
+
+# `grok models`, grok 1.0.97, lists grok-4.7 only, as the default.
+# fast: unverified, no fast model is listed or documented.
+[harness.grok.models]
+deep = "grok-4.7"
+standard = "grok-4.7"
+
+# Built-in tools seen live (#92 g1, g2) or documented by grok 1.0.97. `bash`
+# is the documented shell tool, internally run_terminal_cmd; its live name is
+# unverified.
+[harness.grok.capabilities]
+delegate = ["spawn_subagent"]
+read = ["read_file", "list_dir", "grep"]
+write = ["search_replace", "write"]
+shell = ["bash"]
+web = ["web_search", "web_fetch"]
+
+[harness.opencode]
+eligible_tiers = ["orchestrator", "executive", "specialist"]
+# The TUI has no --agent flag (#92 AC3).
+launch = ["opencode", "run", "--agent", "{slug}"]
+
+# OpenCode Zen ids listed by `opencode models`, opencode 2.4.1.
+[harness.opencode.models]
+deep = "opencode/claude-opus-5-5"
+standard = "opencode/claude-sonnet-5-5"
+fast = "opencode/claude-haiku-5-5"
+
+# Permission actions of opencode 2.4.1 (`opencode debug agents`). The shell
+# action is `shell`, not `bash` (#102 l1).
+[harness.opencode.capabilities]
+delegate = ["subagent"]
+read = ["read", "grep", "glob"]
+write = ["edit"]
+shell = ["shell"]
+web = ["webfetch", "websearch"]
+
+[harness.hermes]
+eligible_tiers = ["orchestrator", "executive", "specialist"]
+launch = ["hermes", "-p", "{slug}", "chat"]
+
+# provider/model ids on OpenRouter. Every tier uses the model the installer
+# has always defaulted to; MODEL_DEEP, MODEL_STANDARD and MODEL_FAST override
+# one tier (MODEL_OPUS and MODEL_SONNET still work for deep and standard).
+[harness.hermes.models]
+deep = "openrouter/meta/muse-spark-1.3"
+standard = "openrouter/meta/muse-spark-1.3"
+fast = "openrouter/meta/muse-spark-1.3"
+
+# Hermes toolsets. read and write both map to `files`.
+[harness.hermes.capabilities]
+delegate = ["orchestration"]
+read = ["files"]
+write = ["files"]
+shell = ["shell"]
+web = ["web"]
+
+# The toolsets a profile gets, per deity tier; {capabilities} expands to the
+# toolsets its capabilities map to, deduplicated. A specialist also gets the
+# Hermes CLI toolset and memory; Zeus and the executives get only their
+# capabilities, so no shell (ADR-0001, ADR-0004).
+[harness.hermes.toolsets]
+orchestrator = ["{capabilities}"]
+executive = ["{capabilities}"]
+specialist = ["hermes-cli", "{capabilities}", "memory"]

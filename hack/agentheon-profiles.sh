@@ -8,8 +8,8 @@ set -euo pipefail
 # (slug, title, domain, aliases) come from the source of truth
 # (agents/*/README.md); the MODEL column reports the concrete model resolved in
 # each installed profile's config.yaml
-# ($HERMES_HOME/profiles/<slug>/config.yaml), falling back to the README tier
-# (opus/sonnet) when a profile is not installed yet. `hermes profile list` only
+# ($HERMES_HOME/profiles/<slug>/config.yaml), falling back to the README model
+# tier (deep/standard/fast) when a profile is not installed yet. `hermes profile list` only
 # prints aliases; this describes a single profile the way the site does
 # (https://agentheon.lamirault.xyz/agents/<slug>/).
 #
@@ -81,7 +81,7 @@ cmd_list() {
       title="$(fm_scalar "$f" title)"
       domain="$(fm_scalar "$f" domain)"
       # Concrete model from the installed config.yaml; fall back to the README
-      # tier (opus/sonnet) when the profile is not installed yet.
+      # model tier (deep/standard/fast) when the profile is not installed yet.
       model="$(cfg_model "$slug")"; model="${model:-$(fm_scalar "$f" model)}"
       aliases="$(fm_list "$f" aliases | paste -sd, - 2>/dev/null)"
       printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
@@ -123,7 +123,12 @@ cmd_describe() {
   [[ -n "$tagline" ]] && printf '%s"%s"%s\n\n' "$YEL" "$tagline" "$R"
 
   printf '  %s%-11s%s %s\n' "$B" "slug" "$R" "$slug"
-  field "$f" model       "tier"
+  local tier; tier="$(fm_scalar "$f" tier)"
+  printf '  %s%-11s%s %s\n' "$B" "tier" "$R" "${tier:-specialist}"
+  local harness; harness="$(fm_scalar "$f" harness)"
+  [[ -n "$harness" ]] || harness="unset (the caller's harness)"
+  printf '  %s%-11s%s %s\n' "$B" "harness" "$R" "$harness"
+  field "$f" model       "model tier"
   local installed; installed="$(cfg_model "$slug")"
   [[ -n "$installed" ]] && printf '  %s%-11s%s %s\n' "$B" "model" "$R" "$installed"
   field "$f" reasoning   "reasoning"
@@ -136,7 +141,7 @@ cmd_describe() {
   local aliases; aliases="$(fm_list "$f" aliases | paste -sd', ' - 2>/dev/null)"
   [[ -n "$aliases" ]] && printf '  %s%-11s%s %s\n' "$B" "aliases" "$R" "$aliases"
 
-  listsec "$f" tools     "Tools"
+  listsec "$f" capabilities "Capabilities"
   listsec "$f" does      "Does"
   listsec "$f" does_not  "Does not"
   listsec "$f" handoffs  "Hands off to"

@@ -84,10 +84,12 @@ HOME_DIR="${HERMES_HOME:-${HOME}/.hermes}"
 COMPANY_DIR="${HOME_DIR}/team/company"
 PROFILES_DIR="${HOME_DIR}/profiles"
 
-MODEL_OPUS="${MODEL_OPUS:-openrouter/meta/muse-spark-1.3}"
-MODEL_SONNET="${MODEL_SONNET:-openrouter/meta/muse-spark-1.3}"
+# Each agent's `model:` tier (deep | standard | fast) resolves to a
+# provider/model through agentheon.toml [harness.hermes.models]; MODEL_DEEP,
+# MODEL_STANDARD and MODEL_FAST override one tier (MODEL_OPUS and MODEL_SONNET
+# still work for deep and standard). See hermes_model in hack/lib-frontmatter.sh.
 # OpenAI-compatible endpoint for the provider above. Emitted verbatim into every
-# config.yaml as model.base_url. Defaults to OpenRouter to match MODEL_*.
+# config.yaml as model.base_url. Defaults to OpenRouter to match the models.
 MODEL_BASE_URL="${MODEL_BASE_URL:-https://openrouter.ai/api/v1}"
 # Upper bound on tokens per request, emitted as model.max_tokens. Providers that
 # reserve credits up-front (e.g. OpenRouter) charge against this ceiling, so a
@@ -96,10 +98,10 @@ MODEL_BASE_URL="${MODEL_BASE_URL:-https://openrouter.ai/api/v1}"
 MODEL_MAX_TOKENS="${MODEL_MAX_TOKENS:-32768}"
 
 # Global model override (shares the hack/set-model.sh contract). When set, these
-# override the per-agent opus/sonnet tier for EVERY profile — use them to point
-# the whole pantheon at one model without editing frontmatter. Empty (default)
-# keeps the tiered behavior: model resolves from each agent's `model:` frontmatter
-# via MODEL_OPUS/MODEL_SONNET. Each key is independent: MODEL_ID is emitted
+# override the per-agent model tier for EVERY profile — use them to point the
+# whole pantheon at one model without editing frontmatter. Empty (default) keeps
+# the tiered behavior: model resolves from each agent's `model:` tier through
+# agentheon.toml (see above). Each key is independent: MODEL_ID is emitted
 # verbatim as model.model (slashes kept, never split), provider comes from
 # MODEL_PROVIDER, and reasoning from MODEL_REASONING_EFFORT (else per-agent).
 MODEL_PROVIDER="${MODEL_PROVIDER:-}"
@@ -170,11 +172,13 @@ Options:
 
 Env overrides (flags above take precedence):
   HERMES_HOME     profiles root parent               (default: ~/.hermes)
-  MODEL_OPUS      provider/model for `model: opus`    (default: openrouter/meta/muse-spark-1.3)
-  MODEL_SONNET    provider/model for `model: sonnet`  (default: openrouter/meta/muse-spark-1.3)
+  MODEL_DEEP      provider/model for `model: deep`     (default: agentheon.toml [harness.hermes.models])
+  MODEL_STANDARD  provider/model for `model: standard` (default: agentheon.toml [harness.hermes.models])
+  MODEL_FAST      provider/model for `model: fast`     (default: agentheon.toml [harness.hermes.models])
+  MODEL_OPUS / MODEL_SONNET  older names for MODEL_DEEP / MODEL_STANDARD
   MODEL_BASE_URL  OpenAI-compatible endpoint (model.base_url) (default: https://openrouter.ai/api/v1)
   MODEL_MAX_TOKENS per-request token ceiling (model.max_tokens) (default: 32768)
-  MODEL_PROVIDER  global override for model.provider (unset: use opus/sonnet tier)
+  MODEL_PROVIDER  global override for model.provider (unset: use the model tier)
   MODEL_ID        global override for model.model, verbatim (unset: use tier)
   MODEL_DEFAULT   global override for model.default  (unset: falls back to MODEL_ID)
   MODEL_REASONING_EFFORT  global override for model.reasoning_effort (unset: per-agent)
@@ -240,6 +244,7 @@ run() { # echo + execute unless dry-run
 }
 
 [[ -d "$AGENTS_DIR" ]] || { echo "${KO} agents/ not found under ${ROOT}"; exit 1; }
+[[ -f "$(agentheon_toml)" ]] || { echo "${KO} $(agentheon_toml) not found — it maps model tiers and capabilities to Hermes"; exit 1; }
 
 # --- --cli path: hand off to the imperative generator ---------------------
 
@@ -251,28 +256,9 @@ if [[ "$MODE" == "cli" ]]; then
 fi
 
 # --- frontmatter helpers (file-drop path) ---------------------------------
-# fm_scalar/fm_list/fm_tools/agent_body come from hack/lib-frontmatter.sh
-# (sourced above). map_toolsets stays here: the file-drop path uses a
-# space-separated toolset list, distinct from the CLI path's comma-separated one.
-
-# Claude Code tool names -> Hermes toolsets (deduped, hermes-cli always first).
-map_toolsets() {
-  local t hs; declare -A seen=([hermes-cli]=1); local out="hermes-cli"
-  while read -r t; do
-    [[ -z "$t" ]] && continue
-    case "$t" in
-      Read|Write|Edit|Glob|Grep) hs="files" ;;
-      Bash)                       hs="shell" ;;
-      Task)                       hs="orchestration" ;;
-      Web*|WebFetch|WebSearch)    hs="web" ;;
-      *)                          hs="files" ;;
-    esac
-    [[ -n "${seen[$hs]:-}" ]] && continue
-    seen[$hs]=1; out+=" ${hs}"
-  done
-  [[ -n "${seen[memory]:-}" ]] || out+=" memory"
-  printf '%s' "$out"
-}
+# fm_scalar/fm_list/agent_body, and the Hermes adapter helpers hermes_model and
+# hermes_toolsets, come from hack/lib-frontmatter.sh (sourced above), shared
+# with the CLI path. The file-drop path joins toolsets with spaces.
 
 split_model() { # "provider/model" -> "provider" "model"
   printf '%s %s' "${1%%/*}" "${1#*/}"
@@ -439,6 +425,7 @@ for file in "${AGENTS_DIR}"/*/README.md; do
   ALIASES[$s]="$(fm_list "$file" aliases | paste -sd, - | sed 's/,/, /g')"
 done
 
+# The Model column shows each agent's model tier (deep | standard | fast).
 build_routing() {
   echo "<!-- Generated by agentheon.sh — do not edit; regenerated on every run. -->"
   echo "# Agentheon — Routing Matrix"
@@ -546,11 +533,9 @@ for file in "${AGENTS_DIR}"/*/README.md; do
 
   slug="$(echo "$name" | tr '[:upper:]' '[:lower:]')"
 
-  case "$(fm_scalar "$file" model)" in
-    opus)   model_id="$MODEL_OPUS" ;;
-    sonnet) model_id="$MODEL_SONNET" ;;
-    *)      model_id="$(fm_scalar "$file" model)" ;;
-  esac
+  model_tier="$(fm_scalar "$file" model)"
+  model_id="$(hermes_model "$model_tier")"
+  [[ -n "$model_id" ]] || { echo "${KO} ${slug}: no Hermes model for model tier '${model_tier}' — set it in agentheon.toml [harness.hermes.models] or MODEL_${model_tier^^}"; exit 1; }
   read -r provider model <<<"$(split_model "$model_id")"
 
   # Global override (MODEL_PROVIDER/MODEL_ID/MODEL_DEFAULT/MODEL_REASONING_EFFORT):
@@ -571,17 +556,12 @@ for file in "${AGENTS_DIR}"/*/README.md; do
   default="$(fm_scalar "$file" default)"
   reasoning="$(fm_scalar "$file" reasoning)"; reasoning="${reasoning:-medium}"
   [[ -n "$MODEL_REASONING_EFFORT" ]] && reasoning="$MODEL_REASONING_EFFORT"
-  # An explicit `toolsets:` frontmatter list is honored verbatim and bypasses
-  # map_toolsets (which force-injects hermes-cli + memory). Use it to build a
-  # least-privilege profile — e.g. an orchestrator that must ONLY delegate and
-  # read, never run CLI/git. Absent the override, derive from `tools:` as before.
-  mapfile -t toolset_override < <(fm_list "$file" toolsets)
-  if [[ ${#toolset_override[@]} -gt 0 ]]; then
-    toolsets="${toolset_override[*]}"
-  else
-    mapfile -t toolset_arr < <(fm_list "$file" tools)
-    toolsets="$(printf '%s\n' "${toolset_arr[@]}" | map_toolsets)"
-  fi
+  # Toolsets come from the agent's `capabilities:` through agentheon.toml: a
+  # specialist gets hermes-cli + its capabilities + memory, while Zeus and the
+  # executives get only their capabilities (delegate + read → orchestration +
+  # files), so they can never run the CLI or git (ADR-0001, ADR-0004).
+  mapfile -t toolset_arr < <(hermes_toolsets "$file")
+  toolsets="${toolset_arr[*]}"
   mapfile -t does      < <(fm_list "$file" does)
   mapfile -t does_not  < <(fm_list "$file" does_not)
   mapfile -t handoffs  < <(fm_list "$file" handoffs)

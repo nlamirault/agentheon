@@ -26,9 +26,9 @@ SPDX-License-Identifier: Apache-2.0
 
 Every request enters through **Zeus**, the orchestrator. Zeus never does
 specialist work — it reads the request and routes it. Open
-[`agents/zeus/README.md`](../../agents/zeus/README.md) and note its `domain` and `tools`.
+[`agents/zeus/README.md`](../../agents/zeus/README.md) and note its `domain` and `capabilities`.
 
-*You should see:* a routing-only agent with `Task`, `Read`, and `Grep`.
+*You should see:* a routing-only agent with the `delegate` and `read` capabilities.
 
 ## Step 2 — Follow the main loop
 

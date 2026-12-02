@@ -29,8 +29,10 @@ set -euo pipefail
 #
 # Env overrides:
 #   HERMES_HOME       profiles root parent (default: ~/.hermes)
-#   MODEL_OPUS        concrete id for `model: opus`   (default: openrouter/meta/muse-spark-1.3)
-#   MODEL_SONNET      concrete id for `model: sonnet` (default: openrouter/meta/muse-spark-1.3)
+#   MODEL_DEEP        concrete id for `model: deep`     (default: agentheon.toml [harness.hermes.models])
+#   MODEL_STANDARD    concrete id for `model: standard` (default: agentheon.toml [harness.hermes.models])
+#   MODEL_FAST        concrete id for `model: fast`     (default: agentheon.toml [harness.hermes.models])
+#   MODEL_OPUS / MODEL_SONNET  older names for MODEL_DEEP / MODEL_STANDARD
 #   MODEL_BASE_URL    OpenAI-compatible endpoint       (default: https://openrouter.ai/api/v1)
 #   NO_ALIAS=1        pass --no-alias (skip ~/.local/bin wrapper scripts)
 
@@ -42,34 +44,15 @@ COMPANY_DIR="${HOME_DIR}/team/company"
 # shellcheck source=hack/lib-frontmatter.sh
 . "${ROOT}/hack/lib-frontmatter.sh"
 
-MODEL_OPUS="${MODEL_OPUS:-openrouter/meta/muse-spark-1.3}"
-MODEL_SONNET="${MODEL_SONNET:-openrouter/meta/muse-spark-1.3}"
 MODEL_BASE_URL="${MODEL_BASE_URL:-https://openrouter.ai/api/v1}"
 
 command -v hermes >/dev/null 2>&1 || { echo "✗ hermes CLI not found — install Hermes Agent first"; exit 1; }
+[[ -f "$(agentheon_toml)" ]] || { echo "✗ $(agentheon_toml) not found — it maps model tiers and capabilities to Hermes"; exit 1; }
 
 # --- frontmatter helpers --------------------------------------------------
-# fm_scalar/fm_list/fm_tools/agent_body come from hack/lib-frontmatter.sh
-# (sourced above). map_toolsets stays here: the CLI path uses a comma-separated
-# toolset list, distinct from the file-drop path's space-separated one.
-
-# Claude Code tool names -> Hermes toolsets (deduped, hermes-cli always first).
-map_toolsets() {
-  local t hs; declare -A seen=([hermes-cli]=1); local out="hermes-cli"
-  while read -r t; do
-    case "$t" in
-      Read|Write|Edit|Glob|Grep) hs="files" ;;
-      Bash)                       hs="shell" ;;
-      Task)                       hs="orchestration" ;;
-      Web*|WebFetch|WebSearch)    hs="web" ;;
-      *)                          hs="files" ;;
-    esac
-    [[ -n "${seen[$hs]:-}" ]] && continue
-    seen[$hs]=1; out+=",${hs}"
-  done
-  [[ -n "${seen[memory]:-}" ]] || out+=",memory"
-  printf '%s' "$out"
-}
+# fm_scalar/fm_list/agent_body, and the Hermes adapter helpers hermes_model and
+# hermes_toolsets, come from hack/lib-frontmatter.sh (sourced above), shared
+# with the file-drop path (agentheon.sh).
 
 profile_exists() { hermes profile list 2>/dev/null | grep -qw "$1"; }
 
@@ -162,11 +145,9 @@ for file in "${AGENTS_DIR}"/*/README.md; do
 
   slug="$(echo "$name" | tr '[:upper:]' '[:lower:]')"
 
-  case "$(fm_scalar "$file" model)" in
-    opus)   model="$MODEL_OPUS" ;;
-    sonnet) model="$MODEL_SONNET" ;;
-    *)      model="$(fm_scalar "$file" model)" ;;
-  esac
+  model_tier="$(fm_scalar "$file" model)"
+  model="$(hermes_model "$model_tier")"
+  [[ -n "$model" ]] || { echo "✗ ${slug}: no Hermes model for model tier '${model_tier}' — set it in agentheon.toml [harness.hermes.models] or MODEL_${model_tier^^}"; exit 1; }
 
   title="$(fm_scalar "$file" title)"
   domain="$(fm_scalar "$file" domain)"
@@ -177,16 +158,19 @@ for file in "${AGENTS_DIR}"/*/README.md; do
   comm_style="$(fm_scalar "$file" comm_style)"
   default="$(fm_scalar "$file" default)"
   reasoning="$(fm_scalar "$file" reasoning)"
-  # An explicit `toolsets:` frontmatter list is honored verbatim and bypasses
-  # map_toolsets (which force-injects hermes-cli). Use it to build a
-  # least-privilege profile — e.g. Zeus or an executive that must ONLY delegate
-  # and read, never run the CLI/git. Absent the override, derive from `tools:`.
-  mapfile -t toolset_override < <(fm_list "$file" toolsets)
-  if [[ ${#toolset_override[@]} -gt 0 ]]; then
-    toolsets="${toolset_override[*]}"
-  else
-    toolsets="$(fm_tools "$file" | map_toolsets)"
-  fi
+  # Toolsets come from the agent's `capabilities:` through agentheon.toml: a
+  # specialist gets hermes-cli + its capabilities + memory, while Zeus and the
+  # executives get only their capabilities (delegate + read → orchestration +
+  # files), so they can never run the CLI or git (ADR-0001, ADR-0004).
+  # A specialist's list is comma-joined, as before. Zeus and the executives keep
+  # the space-joined form their old explicit `toolsets:` list produced, so the
+  # `hermes config set toolsets` call stays byte-identical; whether Hermes reads
+  # both forms alike is not verified here (live Hermes check: #98).
+  mapfile -t toolset_arr < <(hermes_toolsets "$file")
+  case "$(fm_scalar "$file" tier)" in
+    orchestrator | executive) toolsets="${toolset_arr[*]}" ;;
+    *)                        toolsets="$(IFS=,; echo "${toolset_arr[*]}")" ;;
+  esac
   mapfile -t does      < <(fm_list "$file" does)
   mapfile -t does_not  < <(fm_list "$file" does_not)
   mapfile -t handoffs  < <(fm_list "$file" handoffs)

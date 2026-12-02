@@ -8,6 +8,8 @@
 # (archetype, big_five, comm_style) into SOUL.md prose and behavioral sections;
 # they are the single source of truth for both generators (agentheon.sh file-drop
 # path and hack/gen-hermes-profiles.sh CLI path), so a change lands in one place.
+# The same goes for the agentheon.toml reader and the Hermes adapter helpers
+# (hermes_model, hermes_toolsets) that map the abstract frontmatter fields.
 
 # fm_scalar FILE KEY -> first scalar value for KEY, surrounding quotes stripped.
 fm_scalar() {
@@ -25,11 +27,142 @@ fm_list() {
     c==1 && inlist && /^[ \t]*-[ \t]*/ { sub(/^[ \t]*-[ \t]*/, ""); gsub(/^"|"$/, ""); print }' "$1"
 }
 
-# fm_tools FILE -> the `tools:` list, one per line.
-fm_tools() { fm_list "$1" tools; }
+# fm_has FILE KEY -> success if the frontmatter declares KEY at all.
+fm_has() {
+  awk -v k="$2" '
+    /^---$/ { c++; next }
+    c==1 && $0 ~ "^"k":" { found=1; exit }
+    END { exit !found }' "$1"
+}
 
 # agent_body FILE -> everything after the frontmatter block (the prose body).
 agent_body() { awk '/^---$/ { c++; next } c>=2 { print }' "$1"; }
+
+# --- agentheon.toml: per-harness mapping of the abstract fields ------------
+# The frontmatter names a model tier (`model:`), abstract `capabilities:` and
+# an optional `harness:`; agentheon.toml maps them to each harness (ADR-0007).
+# The reader below covers the subset that file keeps to: [tables],
+# key = "string", key = ["array", "of", "strings"] on one line or several, and
+# # comments. Strings carry no escapes. awk only, so the installer still runs on
+# a host with no TOML tool.
+
+# agentheon_toml -> path of the config: $AGENTHEON_TOML, else the repo root's.
+agentheon_toml() { printf '%s' "${AGENTHEON_TOML:-${ROOT:-.}/agentheon.toml}"; }
+
+# toml_values TABLE KEY -> the value of KEY in [TABLE], one item per line: a
+# string prints once, an array prints each of its strings. TABLE "" is the root
+# table. Prints nothing when the key is absent or the array is empty.
+toml_values() {
+  awk -v want="$1" -v key="$2" '
+    # Drop a trailing comment, leaving a # inside a string alone.
+    function strip(s,   i, c, q, out) {
+      q = 0; out = ""
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (c == "\"") q = !q
+        else if (c == "#" && !q) break
+        out = out c
+      }
+      return out
+    }
+    function emit(s) {
+      while (match(s, /"[^"]*"/)) {
+        print substr(s, RSTART + 1, RLENGTH - 2)
+        s = substr(s, RSTART + RLENGTH)
+      }
+    }
+    BEGIN { table = "" }
+    inarr { s = strip($0); emit(s); if (s ~ /\]/) exit; next }
+    /^[ \t]*\[/ {
+      t = strip($0); sub(/^[ \t]*\[/, "", t); sub(/\][ \t]*$/, "", t); gsub(/[ \t]/, "", t)
+      table = t; next
+    }
+    table != want { next }
+    {
+      s = strip($0)
+      if (s !~ /=/) next
+      k = s; sub(/[ \t]*=.*$/, "", k); gsub(/^[ \t]+/, "", k)
+      if (k != key) next
+      v = s; sub(/^[^=]*=[ \t]*/, "", v)
+      if (v ~ /^\[/) { emit(v); if (v ~ /\]/) exit; inarr = 1; next }
+      if (v ~ /^"/) { emit(v); exit }
+      gsub(/[ \t]+$/, "", v); print v; exit
+    }' "$(agentheon_toml)"
+}
+
+# toml_keys TABLE -> every key set in [TABLE], one per line, in file order.
+toml_keys() {
+  awk -v want="$1" '
+    /^[ \t]*#/ { next }
+    /^[ \t]*\[/ {
+      t = $0; sub(/^[ \t]*\[/, "", t); sub(/\].*$/, "", t); gsub(/[ \t]/, "", t)
+      table = t; next
+    }
+    table == want && /^[ \t]*[A-Za-z0-9_-]+[ \t]*=/ {
+      k = $0; sub(/[ \t]*=.*$/, "", k); gsub(/^[ \t]+/, "", k); print k
+    }' "$(agentheon_toml)"
+}
+
+# harness_ids -> every harness id: the <id> of each [harness.<id>] table.
+harness_ids() {
+  awk '
+    /^[ \t]*\[harness\.[A-Za-z0-9_-]+/ {
+      t = $0; sub(/^[ \t]*\[harness\./, "", t); sub(/[^A-Za-z0-9_-].*$/, "", t)
+      if (!(t in seen)) { seen[t] = 1; print t }
+    }' "$(agentheon_toml)"
+}
+
+# harness_model HARNESS TIER -> the model id of TIER in HARNESS (empty if unset).
+harness_model() { toml_values "harness.$1.models" "$2"; }
+
+# harness_tools HARNESS CAPABILITY -> the native tools of CAPABILITY, one per line.
+harness_tools() { toml_values "harness.$1.capabilities" "$2"; }
+
+# --- Hermes adapter: shared by agentheon.sh and hack/gen-hermes-profiles.sh ---
+
+# hermes_model TIER -> provider/model for a model tier. An env override wins:
+# MODEL_DEEP, MODEL_STANDARD or MODEL_FAST, and for deep and standard the older
+# MODEL_OPUS and MODEL_SONNET; else agentheon.toml [harness.hermes.models].
+hermes_model() {
+  local v=""
+  case "$1" in
+    deep)     v="${MODEL_DEEP:-${MODEL_OPUS:-}}" ;;
+    standard) v="${MODEL_STANDARD:-${MODEL_SONNET:-}}" ;;
+    fast)     v="${MODEL_FAST:-}" ;;
+  esac
+  [[ -n "$v" ]] || v="$(harness_model hermes "$1")"
+  printf '%s' "$v"
+}
+
+# hermes_toolsets FILE -> the Hermes toolsets of an agent, one per line. The
+# tier's template in [harness.hermes.toolsets] sets the frame; its
+# {capabilities} entry expands to the toolsets the agent's capabilities map to,
+# in the canonical capability order. Duplicates are dropped, first one wins.
+hermes_toolsets() {
+  local file="$1" tier entry cap t
+  local -a tmpl=() out=()
+  local -A have=() seen=()
+  tier="$(fm_scalar "$file" tier)"; tier="${tier:-specialist}"
+  while IFS= read -r cap; do
+    [[ -n "$cap" ]] && have[$cap]=1
+  done < <(fm_list "$file" capabilities)
+  mapfile -t tmpl < <(toml_values harness.hermes.toolsets "$tier")
+  for entry in "${tmpl[@]}"; do
+    if [[ "$entry" == "{capabilities}" ]]; then
+      while IFS= read -r cap; do
+        [[ -n "${have[$cap]:-}" ]] || continue
+        while IFS= read -r t; do
+          [[ -z "$t" || -n "${seen[$t]:-}" ]] && continue
+          seen[$t]=1; out+=("$t")
+        done < <(harness_tools hermes "$cap")
+      done < <(toml_values "" capabilities)
+    elif [[ -z "${seen[$entry]:-}" ]]; then
+      seen[$entry]=1; out+=("$entry")
+    fi
+  done
+  [[ ${#out[@]} -gt 0 ]] && printf '%s\n' "${out[@]}"
+  return 0
+}
 
 # --- persona derivation: frontmatter traits -> SOUL voice -----------------
 # SOUL.md is identity: who the agent is, how it speaks, what it avoids (Hermes
