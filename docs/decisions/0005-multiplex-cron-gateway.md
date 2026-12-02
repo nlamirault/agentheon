@@ -10,6 +10,10 @@ spdx-license: Apache-2.0
 
 # ADR-0005: One Multiplex Gateway on the Default Profile Serves Every Deity's Crons
 
+> **Scope: the Hermes harness** ([ADR-0007](0007-harness-agnostic-pantheon.md),
+> 2026-12-02). Hermes is now one harness among others, and it keeps the crons
+> and the multiplex gateway this ADR describes.
+
 ## Context
 
 Agentheon derives one Hermes profile per deity and installs each under

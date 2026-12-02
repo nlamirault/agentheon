@@ -10,6 +10,11 @@ spdx-license: Apache-2.0
 
 # ADR-0001: Zeus as the Sole Orchestrator
 
+> **Amended by [ADR-0007](0007-harness-agnostic-pantheon.md) (2026-12-02).**
+> Zeus still has no shell, but the `delegate` MCP tool lets it start a deity's
+> process through Herdr, limited to roster slugs, to the targets in the
+> caller's `handoffs` and to the harnesses in the launch table.
+
 ## Context
 
 Agentheon is a pantheon of single-domain agents — each deity owns exactly one
