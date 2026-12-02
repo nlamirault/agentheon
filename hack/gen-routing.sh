@@ -7,7 +7,7 @@ set -euo pipefail
 # gen-routing.sh — compile team/routing.md from each agent's frontmatter.
 #
 # The routing matrix is Zeus' machine-readable map: domain -> agent, with
-# aliases, model, reasoning, and hand-off edges. It is generated from the single
+# aliases, model tier, reasoning, and hand-off edges. It is generated from the single
 # source of truth (agents/*/README.md) and committed so humans, reviewers, and
 # CI see the same map the installer feeds to Hermes. No hermes CLI required.
 #

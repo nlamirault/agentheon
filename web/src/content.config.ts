@@ -19,8 +19,12 @@ const agents = defineCollection({
     domain: z.string(),
     emoji: z.string(),
     color: z.string(),
+    // Abstract fields of schema v2 (ADR-0007): a model tier, capabilities and
+    // an optional harness. hack/validate-agents.sh checks their values against
+    // agentheon.toml, which maps them to each harness.
     model: z.string(),
-    tools: z.array(z.string()),
+    capabilities: z.array(z.string()),
+    harness: z.string().optional(),
     tagline: z.string(),
     order: z.number().default(99),
     reasoning: z.enum(['low', 'medium', 'high']).optional(),

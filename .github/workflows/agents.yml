@@ -14,6 +14,7 @@ on: # yamllint disable-line rule:truthy
     - 'agents/**'
     - 'team/**'
     - 'hack/**'
+    - 'agentheon.toml'
     - '.github/workflows/agents.yml'
 
 permissions: read-all

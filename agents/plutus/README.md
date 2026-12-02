@@ -7,12 +7,10 @@ title: The Provider
 domain: FinOps & Cost Engineering
 emoji: "💰"
 color: "#4c9a5a"
-model: sonnet
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
+model: standard
+capabilities:
+  - read
+  - shell
 tagline: God of wealth. Guards the treasury — every dollar of spend is deliberate.
 archetype: "Frugal.Analytical.Pragmatic"
 big_five: "O65 C88 E45 A50 N20"

@@ -29,7 +29,7 @@ const agents = (await getCollection('agents')).sort(
   <section class="wrap section" id="agents">
     <img class="section-mark" src={withBase('pantheon.svg')} alt="" aria-hidden="true" width="72" height="72" />
     <h2>The Pantheon</h2>
-    <p class="sub">Each agent is one markdown profile — a role, a domain, its tools, and a system prompt. Drop them into your agent runtime.</p>
+    <p class="sub">Each agent is one markdown profile — a role, a domain, its capabilities, and a system prompt. Drop them into your agent runtime.</p>
     <div class="grid">
       {agents.map((a) => (
         <a class="card" href={withBase(`agents/${a.id}/`)} style={`--agent:${a.data.color}`}>
