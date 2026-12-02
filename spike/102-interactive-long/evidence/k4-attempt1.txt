@@ -1,0 +1,26 @@
+case=k4 wall_seconds=17
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate", "status": "in_progress", "arguments": {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate", "status": "completed", "arguments": {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102545-424ce1\\\", \\\"status\\\": \\\"running\\\", \\\"terminal\\\": \\\"spike2-opencode-artemis\\\", \\\"deadline_s\\\": 600.0, \\\"next\\\": \\\"call delegate_wait with this job and tim
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "20261202T102545-424ce1", "timeout": 40}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "failed", "arguments": {"job": "20261202T102545-424ce1", "timeout": 40}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102545-424ce1\\\", \\\"deity\\\": \\\"artemis\\\", \\\"harness\\\": \\\"opencode\\\", \\\"status\\\": \\\"launch_failed\\\", \\\"verdict\\\": \\\"NONE\\\", \\\"result_file\\\": \\\"spike/102-interactive-long/results/s1-short-sleep-opencode.opencode.20261202T
+agent_message: Called `mcp__spike102__delegate` once, then `mcp__spike102__delegate_wait` once for job `20261202T102545-424ce1` with timeout `40`. |  | Final result: **launch_failed** (`verdict: NONE`). The terminal name `spike2-opencode-artemis` is already in use by a live terminal.
+turn.completed {"usage": {"input_tokens": 78048, "cached_input_tokens": 59648, "cache_write_input_tokens": 0, "output_tokens": 231, "reasoning_output_tokens": 0}}
+bridge rpc_in methods: ['server/discover', 'initialize', 'notifications/initialized', 'tools/list', 'tools/call', 'tools/call']
+spike2 terminals after the run (expect []): []
+
+## bridge log
+    0.0s bridge_start mode=async deadline_s=600.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=True
+    0.0s rpc_in initialize id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=2 progressToken=True
+    0.0s rpc_out id=2 is_error=False
+   10.1s rpc_in tools/call id=3 progressToken=True arguments={"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+   10.1s rpc_out id=3 is_error=False
+   10.1s job_start artemis on opencode terminal=spike2-opencode-artemis deadline_s=600.0
+   10.3s delegate_outcome {"status": "launch_failed", "verdict": "NONE", "elapsed_s": 0.3, "elapsed_uptime_s": 0.3, "elapsed_wall_s": 0.3, "error": "hc run failed: {\"error\":{\"hint\":\"pick another name, or kill the one holding it\",\"kind\":\"name_taken\",\"message\":\"a live terminal is already named \\\"spike2-opencode-artemis\\\"\"}}"}
+   12.0s rpc_in tools/call id=4 progressToken=True arguments={"job": "20261202T102545-424ce1", "timeout": 40}
+   12.0s rpc_out id=4 is_error=True
+hc calls: {'run': 1, 'read': 1, 'kill': 1, 'rm': 1}

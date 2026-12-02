@@ -1,0 +1,17 @@
+bridge pid=66999 deadline=120s pause=30s
+t=5 kill -STOP; state=TN
+t=35 before kill -CONT; state=TN; spike2 terminals: ['spike2-opencode-artemis-6b7881']
+watchdog markers written during this run:
+t=35 kill -CONT
+t=35 bridge exited rc=0
+spike2 terminals after the run (expect []): []
+{"status": "done", "verdict": "PASS", "elapsed_s": 35.2, "elapsed_uptime_s": 35.2, "elapsed_wall_s": 35.2, "deadline_s": 120.0, "watchdog_fired": false, "pauses": [{"at_mono": 819535.3, "mono_gap_s": 31.1, "uptime_gap_s": 31.1, "kind": "process_stalled"}]}
+
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=120.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s job_start artemis on opencode terminal=spike2-opencode-artemis-6b7881 deadline_s=120.0
+    0.0s watchdog_start {"job": "20261202T104100-6b7881", "watchdog_pid": 67005, "fires_after_s": 130.0}
+   35.1s pause {"at_mono": 819535.3, "mono_gap_s": 31.1, "uptime_gap_s": 31.1, "kind": "process_stalled"}
+   35.1s hc_timeout {"args": ["wait", "t1hv", "--timeout", "10", "--json"], "timeout": 30}
+   35.2s delegate_outcome {"status": "done", "verdict": "PASS", "elapsed_s": 35.2, "elapsed_uptime_s": 35.2, "elapsed_wall_s": 35.2, "pauses": [{"at_mono": 819535.3, "mono_gap_s": 31.1, "uptime_gap_s": 31.1, "kind": "process_stalled"}]}
+hc calls: {'run': 1, 'get': 1, 'read': 1, 'kill': 1, 'rm': 1}

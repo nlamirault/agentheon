@@ -1,0 +1,8 @@
+tool names mentioning spike102/delegate: []
+mcp-style name: mcp__spike102
+context: child's controls; prepare only can_upda...\n- mcp__codex_apps__search_service: Tool for accessing the internet.\n- mcp__spike102\n- multi_agent_v1: Tools for spawning and managing sub-agents.\n</tools>"       },       {         "type": "input_text"
+bridge: bridge_start None
+bridge: rpc_in server/discover
+bridge: rpc_in initialize
+bridge: rpc_in notifications/initialized
+bridge: rpc_in tools/list
