@@ -10,6 +10,10 @@ spdx-license: Apache-2.0
 
 # ADR-0006: Zeus as the Sole Outbound Messenger
 
+> **Scope: the Hermes harness** ([ADR-0007](0007-harness-agnostic-pantheon.md),
+> 2026-12-02). Hermes is now one harness among others, and it keeps the
+> gateway, Slack delivery and the platform-secret scoping this ADR describes.
+
 ## Context
 
 Every deity is a fully independent Hermes profile that loads only its own
