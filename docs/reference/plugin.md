@@ -266,10 +266,18 @@ the tools from `[harness.<id>.capabilities]`.
     permission actions, last match winning. `delegate` allows the deity's
     direct `handoffs` only, as `subagent` rules: OpenCode enforces them at
     every level, so the two-tier rule of ADR-0004 holds there. Each vendored
-    skill is allowed by name. Reading `*.env` and `*.env.*` is denied again
-    after `read`, `*.env.example` allowed, as OpenCode's own defaults guard
-    them. `shell` allows any command: the frontmatter lists no command to
-    narrow it to `<command> *`.
+    skill is allowed by name. `shell` allows any command: the frontmatter
+    lists no command to narrow it to `<command> *`.
+  - `.env` files: after each read and write action (`read`, `grep`, `glob`,
+    `edit`), `*.env` and `*.env.*` are denied and `*.env.example` allowed, as
+    OpenCode's own defaults do for `read`. A rule matches the path a tool
+    targets, so it keeps `read` and `edit` off a `.env` file and stops a
+    `grep` or `glob` aimed at one. It does not stop a `grep` over a directory
+    that holds one: in opencode 2.4.1 such a grep returned a `.env` line, and
+    still did with `.env` gitignored when it passed `include: ".*"`. A deity
+    with `shell` can read any file. Keeping secrets out of reach in OpenCode
+    rests on the baseline contract and on the working directory, not on these
+    rules.
   - Zeus is `mode: primary`; every other deity is `mode: all`, so the bridge
     can start it with `opencode run --agent` and a caller can spawn it.
 

@@ -11,12 +11,6 @@ permissions:
   - action: "read"
     resource: "*"
     effect: allow
-  - action: "grep"
-    resource: "*"
-    effect: allow
-  - action: "glob"
-    resource: "*"
-    effect: allow
   - action: "read"
     resource: "*.env"
     effect: deny
@@ -26,8 +20,41 @@ permissions:
   - action: "read"
     resource: "*.env.example"
     effect: allow
+  - action: "grep"
+    resource: "*"
+    effect: allow
+  - action: "grep"
+    resource: "*.env"
+    effect: deny
+  - action: "grep"
+    resource: "*.env.*"
+    effect: deny
+  - action: "grep"
+    resource: "*.env.example"
+    effect: allow
+  - action: "glob"
+    resource: "*"
+    effect: allow
+  - action: "glob"
+    resource: "*.env"
+    effect: deny
+  - action: "glob"
+    resource: "*.env.*"
+    effect: deny
+  - action: "glob"
+    resource: "*.env.example"
+    effect: allow
   - action: "edit"
     resource: "*"
+    effect: allow
+  - action: "edit"
+    resource: "*.env"
+    effect: deny
+  - action: "edit"
+    resource: "*.env.*"
+    effect: deny
+  - action: "edit"
+    resource: "*.env.example"
     effect: allow
   - action: "skill"
     resource: "product-strategy"

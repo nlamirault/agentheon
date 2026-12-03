@@ -262,9 +262,11 @@ render_grok() {
 # OpenCode agent: an ordered permission list, last match wins. Everything is
 # denied, then each capability's permission actions are allowed; delegate
 # allows the direct handoffs only (OpenCode enforces the list at every level,
-# #92 o1-o3), and each vendored skill is allowed by name. Reading .env files
-# stays denied, as OpenCode's own defaults guard them. Shell is allowed for
-# any command: the frontmatter lists none to narrow it to "<command> *".
+# #92 o1-o3), and each vendored skill is allowed by name. Every read and write
+# action denies .env files again, as OpenCode's own defaults do for read; that
+# guards a .env path, not a grep over its directory (see below). Shell is
+# allowed for any command, so it can read any file: the frontmatter lists none
+# to narrow it to "<command> *".
 render_opencode() {
   local slug="$1" prompt="$2" cap a h sk mode="all"
   local -a handoffs=() actions=()
@@ -287,11 +289,15 @@ render_opencode() {
         for h in "${handoffs[@]}"; do rule "$a" "$h" allow; done
       else
         rule "$a" '*' allow
+        # Every file action, not only read. A rule matches the path a tool
+        # targets: it keeps read and edit off a .env file and stops a grep or
+        # glob aimed at one, but not a grep over a directory that holds one,
+        # even a gitignored one with `include` (#95 smoke test, opencode 2.4.1).
+        if [[ "$cap" == read || "$cap" == write ]]; then
+          rule "$a" '*.env' deny; rule "$a" '*.env.*' deny; rule "$a" '*.env.example' allow
+        fi
       fi
     done
-    if [[ "$cap" == read ]]; then
-      rule read '*.env' deny; rule read '*.env.*' deny; rule read '*.env.example' allow
-    fi
   done < <(toml_values "" capabilities)
   while IFS= read -r sk; do rule skill "$sk" allow; done < <(vendored_skills "$slug")
   echo "---"
