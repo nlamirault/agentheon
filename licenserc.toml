@@ -12,7 +12,8 @@ includes = ["*.yml", "*.yaml", "*.toml", "*.sh", "*.rs", "Makefile"]
 
 # agents/*/skills/** are vendored third-party skill packages — keep their upstream
 # license/headers intact; never stamp our SPDX header on them. plugins/*/skills/**
-# are their generated copies (hack/gen-plugin.sh), kept byte-identical.
+# are their generated copies (hack/gen-plugin.sh), kept byte-identical, and
+# plugins/*/opencode/skills is a link to them (hack/gen-manifests.sh).
 excludes = [
   "hack/header.txt",
   "*.json",
@@ -23,4 +24,6 @@ excludes = [
   ".git/*",
   "agents/*/skills/**",
   "plugins/*/skills/**",
+  "plugins/*/opencode/skills",
+  "plugins/*/opencode/skills/**",
 ]

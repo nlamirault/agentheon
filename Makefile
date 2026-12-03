@@ -84,16 +84,26 @@ agents-eval: ## Run the Zeus routing eval golden set (static; --live for LLM)
 	@./hack/eval-routing.sh
 
 .PHONY: plugin
-plugin: ## Regenerate the canonical Agent Plugin (plugins/agentheon/) from agents/
+plugin: ## Regenerate the canonical Agent Plugin (plugins/agentheon/) and its per-runtime files from agents/
 	@echo -e "$(INFO)$(INFO_COLOR)[Agents] Generating plugin $(NO_COLOR)"
 	@./hack/gen-plugin.sh
+	@./hack/gen-manifests.sh
 
 .PHONY: plugin-check
 plugin-check: ## Fail if plugins/agentheon/ is out of sync with agents/ (a hand edit included)
 	@./hack/gen-plugin.sh --check
 
+.PHONY: manifests
+manifests: ## Regenerate the per-runtime manifests, marketplaces and persona adapters from agents/
+	@echo -e "$(INFO)$(INFO_COLOR)[Agents] Generating per-runtime manifests $(NO_COLOR)"
+	@./hack/gen-manifests.sh
+
+.PHONY: manifests-check
+manifests-check: ## Fail if the per-runtime manifests or persona adapters are out of sync with agents/
+	@./hack/gen-manifests.sh --check
+
 .PHONY: agents-check
-agents-check: agents-validate agents-routing-check agents-roster-check agents-eval plugin-check ## Run all agent checks (validate + routing/roster/plugin sync + evals)
+agents-check: agents-validate agents-routing-check agents-roster-check agents-eval plugin-check manifests-check ## Run all agent checks (validate + routing/roster/plugin/manifests sync + evals)
 
 ##@ Crons
 

@@ -31,6 +31,9 @@ exclude = [
   # (hack/gen-plugin.sh), byte-identical to them — same policy. The plugin's
   # agents/*.md are generated lint-clean and stay linted.
   "plugins/*/skills/**",
+  # plugins/*/opencode/skills links to those copies (hack/gen-manifests.sh); the
+  # persona adapters beside it are generated lint-clean and stay linted.
+  "plugins/*/opencode/skills/**",
 ]
 # Globally disable specific rules
 disable = ["MD033"]

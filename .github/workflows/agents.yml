@@ -15,6 +15,10 @@ on: # yamllint disable-line rule:truthy
     - 'team/**'
     - 'hack/**'
     - 'plugins/**'
+    - '.claude-plugin/**'
+    - '.agents/plugins/**'
+    - '.github/plugin/**'
+    - '.grok-plugin/**'
     - 'agentheon.toml'
     - '.github/workflows/agents.yml'
 
@@ -39,6 +43,9 @@ jobs:
 
     - name: Plugin in sync
       run: ./hack/gen-plugin.sh --check
+
+    - name: Manifests in sync
+      run: ./hack/gen-manifests.sh --check
 
     - name: Validate crons
       run: ./hack/validate-crons.sh

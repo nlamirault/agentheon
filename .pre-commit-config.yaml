@@ -4,8 +4,9 @@
 # Vendored third-party skill packages under agents/*/skills/ are excluded from
 # every hook — they keep their upstream formatting, licensing, and headers. So
 # are their copies in the generated plugin (plugins/agentheon/skills/), which
-# must stay byte-identical to agents/*/skills/ for the plugin drift check.
-exclude: ^(agents/[^/]+/skills/|plugins/agentheon/skills/)
+# must stay byte-identical to agents/*/skills/ for the plugin drift check, and
+# the OpenCode link to them (plugins/agentheon/opencode/skills).
+exclude: ^(agents/[^/]+/skills/|plugins/agentheon/skills/|plugins/agentheon/opencode/skills)
 
 repos:
 # Core
@@ -67,6 +68,13 @@ repos:
     language: script
     pass_filenames: false
     files: ^(agents/[^/]+/README\.md|agentheon\.toml|team/baseline-contract\.md|plugins/agentheon/.+|hack/(gen-plugin|lib-frontmatter)\.sh)$
+    stages: [pre-commit]
+  - id: agents-manifests
+    name: "🏛️ agentheon / Manifests in sync"
+    entry: ./hack/gen-manifests.sh --check
+    language: script
+    pass_filenames: false
+    files: ^(agents/[^/]+/README\.md|agentheon\.toml|team/baseline-contract\.md|plugins/agentheon/.+|\.claude-plugin/.+|\.agents/plugins/.+|\.github/plugin/.+|\.grok-plugin/.+|hack/(gen-manifests|lib-frontmatter)\.sh)$
     stages: [pre-commit]
   - id: agents-eval
     name: "🏛️ agentheon / Routing evals (static)"

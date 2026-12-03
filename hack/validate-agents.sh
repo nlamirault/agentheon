@@ -9,8 +9,9 @@ set -euo pipefail
 # are vendored at install time only warn.
 #
 # Checks:
-#   - agentheon.toml is well formed: a known default harness; per harness,
-#     eligible deity tiers, a launch command, models only for known model
+#   - agentheon.toml is well formed: a known default harness and a plugin
+#     name; per harness, eligible deity tiers, a launch command, a task with
+#     {task} and a persona with {slug} when set, models only for known model
 #     tiers, and a native mapping for every capability; Zeus and the executives
 #     only on claude, opencode or hermes (ADR-0007)
 #   - required scalar fields present
@@ -68,6 +69,7 @@ mapfile -t CAPS < <(toml_values "" capabilities)
 default_harness="$(toml_values "" default_harness)"
 in_list "$default_harness" "${HARNESSES[@]}" \
   || err "agentheon.toml: default_harness '${default_harness}' is not a [harness.<id>] table"
+[[ -n "$(toml_values "" plugin)" ]] || err "agentheon.toml: plugin (the plugin name, {plugin}) is not set"
 
 for h in "${HARNESSES[@]}"; do
   mapfile -t elig < <(toml_values "harness.${h}" eligible_tiers)
@@ -80,6 +82,26 @@ for h in "${HARNESSES[@]}"; do
     fi
   done
   [[ -n "$(toml_values "harness.${h}" launch)" ]] || err "agentheon.toml: [harness.${h}] has no launch command"
+  # A task is free text: it must follow "--" or be bound to its option
+  # ("--opt={task}"), so that a task starting with "-" is never read as a flag.
+  mapfile -t task < <(toml_values "harness.${h}" task)
+  if [[ ${#task[@]} -gt 0 ]]; then
+    task_ok=0 task_n=0
+    for i in "${!task[@]}"; do
+      [[ "${task[$i]}" == *"{task}"* ]] || continue
+      task_n=$((task_n + 1))
+      if [[ "${task[$i]}" == "{task}" && $i -gt 0 && "${task[$((i - 1))]}" == "--" ]]; then
+        task_ok=1
+      elif [[ "${task[$i]}" =~ ^--[A-Za-z0-9-]+=\{task\}$ ]]; then
+        task_ok=1
+      fi
+    done
+    [[ $task_n -eq 1 ]] || task_ok=0
+    [[ $task_ok -eq 1 ]] \
+      || err "agentheon.toml: [harness.${h}] task must hold {task} once, after \"--\" or as \"--<option>={task}\""
+  fi
+  persona="$(toml_values "harness.${h}" persona)"
+  [[ -z "$persona" || "$persona" == *"{slug}"* ]] || err "agentheon.toml: [harness.${h}] persona has no {slug} placeholder"
   while read -r t; do
     [[ -z "$t" ]] && continue
     in_list "$t" "${MODEL_TIERS[@]}" \

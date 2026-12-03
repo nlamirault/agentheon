@@ -7,9 +7,11 @@
 # nesting). The persona helpers turn the machine-readable persona fields
 # (archetype, big_five, comm_style) into SOUL.md prose and behavioral sections;
 # they are the single source of truth for every generator (agentheon.sh file-drop
-# path, hack/gen-hermes-profiles.sh CLI path and hack/gen-plugin.sh), so a change
-# lands in one place. soul_block and operating_guide render the whole prompt
-# text of a deity from those helpers.
+# path, hack/gen-hermes-profiles.sh CLI path, hack/gen-plugin.sh and
+# hack/gen-manifests.sh), so a change lands in one place. soul_block and
+# operating_guide render the whole prompt text of a deity from those helpers,
+# and agent_prompt turns them into the Markdown prompt of the plugin's agent
+# files and persona adapters.
 # The same goes for the agentheon.toml reader and the Hermes adapter helpers
 # (hermes_model, hermes_toolsets) that map the abstract frontmatter fields.
 
@@ -411,4 +413,92 @@ operating_guide() {
   echo "---"
   echo
   agent_body "$file"
+}
+
+# --- generated plugin: shared by hack/gen-plugin.sh and hack/gen-manifests.sh ---
+# Both generators render the same prompt for a deity, whatever the harness, and
+# split plugins/<plugin>/ between them: gen-plugin.sh owns plugin.json, agents/
+# and skills/; gen-manifests.sh owns the per-runtime manifests and persona
+# adapters listed by manifest_plugin_paths, plus the marketplace files at the
+# repository root listed by manifest_root_paths.
+
+# json_str S -> S as a JSON string literal.
+json_str() {
+  local s="$1"
+  s="${s//\\/\\\\}"; s="${s//\"/\\\"}"
+  printf '"%s"' "$s"
+}
+
+# md_tidy [demote] -> reflow the Hermes layout of soul_block / operating_guide
+# into lint-clean Markdown without changing a word: one blank line between
+# blocks (heading, paragraph, list, quote), runs of blank lines collapsed,
+# paragraph and list lines wrapped at 80 columns. With "demote", an H1 becomes
+# an H2. Input is generated prose only: no code fences, no indented lines.
+md_tidy() {
+  awk -v demote="${1:-}" -v width=80 '
+    function kind(l) {
+      if (l ~ /^#/) return "h"
+      if (l ~ /^- /) return "li"
+      if (l ~ /^> /) return "bq"
+      return "p"
+    }
+    function wrap(text, first, rest,   n, w, i, line, pre) {
+      n = split(text, w, " ")
+      line = ""; pre = first
+      for (i = 1; i <= n; i++) {
+        if (w[i] == "") continue
+        if (line != "" && length(pre line " " w[i]) > width) {
+          print pre line; line = w[i]; pre = rest
+        } else {
+          line = (line == "") ? w[i] : line " " w[i]
+        }
+      }
+      if (line != "") print pre line
+    }
+    /^[ \t]*$/ { blank = 1; next }
+    {
+      k = kind($0)
+      if (started && (blank || k != prev || k == "h")) print ""
+      started = 1; blank = 0; prev = k
+      if (k == "h") { if (demote && $0 ~ /^# /) print "#" $0; else print; next }
+      if (k == "li") { wrap(substr($0, 3), "- ", "  "); next }
+      if (k == "bq") { wrap(substr($0, 3), "> ", "> "); next }
+      wrap($0, "", "")
+    }'
+}
+
+# strip_blank_edges -> stdin without its leading and trailing blank lines.
+strip_blank_edges() { awk 'NF { for (; b > 0; b--) print ""; print; started = 1; next } started { b++ }'; }
+
+# agent_prompt FILE SHARED CONTRACT -> the prompt of a deity as lint-clean
+# Markdown, the same text in every harness: SOUL (soul_block), the baseline
+# contract verbatim, the operating guide (operating_guide, its H1 as an H2),
+# then the README body as written. SHARED is passed to operating_guide, which
+# reads the caller's NAME, DOMAIN and TAGLINE maps.
+agent_prompt() {
+  local file="$1" shared="$2" contract="$3" guide
+  guide="$(operating_guide "$file" "$shared")"
+  soul_block "$file" | md_tidy
+  echo
+  printf '%s\n' "$contract" | strip_blank_edges
+  echo
+  # The guide's own text up to its "---" separator is generated prose; the
+  # README body after it is already lint-clean Markdown and is kept as is.
+  printf '%s\n' "$guide" | awk '/^---$/ { exit } { print }' | md_tidy demote
+  echo
+  echo "---"
+  echo
+  printf '%s\n' "$guide" | awk 'f { print } /^---$/ { f = 1 }' | strip_blank_edges
+}
+
+# manifest_plugin_paths -> the top-level entries of plugins/<plugin>/ that
+# hack/gen-manifests.sh writes, one per line. hack/gen-plugin.sh leaves them
+# alone: its drift check skips them and a rewrite keeps them.
+manifest_plugin_paths() { printf '%s\n' .claude-plugin com.github.copilot codex grok opencode; }
+
+# manifest_root_paths -> the marketplace files hack/gen-manifests.sh writes at
+# the repository root, one per line.
+manifest_root_paths() {
+  printf '%s\n' .claude-plugin/marketplace.json .agents/plugins/marketplace.json \
+    .github/plugin/marketplace.json .grok-plugin/marketplace.json
 }

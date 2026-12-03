@@ -8,16 +8,17 @@ SPDX-License-Identifier: Apache-2.0
 > **Reference** — factual and comprehensive. The canonical source is each
 > script's own header comment (`./<script> --help` or `help`). This page
 > documents the three operator-facing entry points: `agentheon.sh`,
-> `hack/set-model.sh`, and `hack/gateway.sh`, and the generator of the canonical
-> Agent Plugin, `hack/gen-plugin.sh`.
+> `hack/set-model.sh`, and `hack/gateway.sh`, the generator of the canonical
+> Agent Plugin, `hack/gen-plugin.sh`, and the generator of its per-runtime
+> files, `hack/gen-manifests.sh`.
 
 Agentheon derives every Hermes profile from a single source of truth —
 `agents/<slug>/README.md` frontmatter. The three operator scripts read that
 source and act on a Hermes home (`$HERMES_HOME`, default `~/.hermes`). All
 three are pure Bash, `set -euo pipefail`, colourised (auto-off when stdout is
 not a TTY or `NO_COLOR=1`), and expose their header comment via `--help` /
-`help`. `hack/gen-plugin.sh` reads the same source and writes into the
-repository instead.
+`help`. `hack/gen-plugin.sh` and `hack/gen-manifests.sh` read the same source
+and write into the repository instead.
 
 ## `agentheon.sh` — install the pantheon
 
@@ -266,7 +267,10 @@ generators use (`soul_block`, `operating_guide` and `baseline_contract` in
 | `plugins/agentheon/skills/<name>/`   | Copy of `agents/<slug>/skills/<name>/`, once per skill name.                               |
 
 A run replaces the whole `plugins/agentheon/` directory, so a deleted agent or
-skill disappears from the plugin too.
+skill disappears from the plugin too. The paths that
+[`hack/gen-manifests.sh`](#hackgen-manifestssh--generate-the-per-runtime-manifests-and-persona-adapters)
+owns there (`manifest_plugin_paths` in `hack/lib-frontmatter.sh`) are kept on
+a rewrite and skipped by `--check`.
 
 ### When it fails
 
@@ -283,15 +287,83 @@ skill disappears from the plugin too.
 
 | Command             | Runs                                                   |
 | ------------------- | ------------------------------------------------------ |
-| `make plugin`       | `./hack/gen-plugin.sh`                                 |
+| `make plugin`       | `./hack/gen-plugin.sh`, then `./hack/gen-manifests.sh` |
 | `make plugin-check` | `./hack/gen-plugin.sh --check`, in `make agents-check` |
 
 The `Agents` workflow and the `agents-plugin` pre-commit hook run the same
 check.
 
+## `hack/gen-manifests.sh` — generate the per-runtime manifests and persona adapters
+
+Generates what each harness needs beside the canonical plugin (ADR-0007,
+[#95](https://github.com/nlamirault/agentheon/issues/95)): the marketplace
+files at the repository root, the Claude Code manifest, and a persona per
+deity for Codex, GitHub Copilot, Grok Build and OpenCode. The output is
+committed; see [Per-runtime files](plugin.md#per-runtime-files) for each format.
+
+### Usage
+
+```bash
+hack/gen-manifests.sh            # regenerate the per-runtime files
+hack/gen-manifests.sh --check    # fail if they differ from a fresh render
+hack/gen-manifests.sh --help
+```
+
+It needs Bash 4.4 or later and no harness CLI. It reads
+`plugins/agentheon/plugin.json` (run `make plugin` first), `agents/*/README.md`,
+`agentheon.toml` (root `plugin`, and per harness `eligible_tiers`, `persona`,
+`[.models]` and `[.capabilities]`) and `team/baseline-contract.md`. The prompt
+is the one `hack/gen-plugin.sh` renders (`agent_prompt` in
+`hack/lib-frontmatter.sh`).
+
+### What it writes
+
+| Path                                                          | Content                                                                 |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `.claude-plugin/marketplace.json`                             | Claude Code marketplace; Codex, Copilot and Grok read it as a fallback. |
+| `.agents/plugins/marketplace.json`                            | Codex marketplace.                                                      |
+| `.github/plugin/marketplace.json`                             | GitHub Copilot CLI marketplace.                                         |
+| `.grok-plugin/marketplace.json`                               | Grok Build marketplace.                                                 |
+| `plugins/agentheon/.claude-plugin/plugin.json`                | Claude Code plugin manifest.                                            |
+| `plugins/agentheon/com.github.copilot/agents/<slug>.agent.md` | Copilot custom agent, specialists only.                                 |
+| `plugins/agentheon/codex/<slug>.md`                           | Codex persona (`model_instructions_file`), specialists only.            |
+| `plugins/agentheon/grok/<slug>.md`                            | Grok persona (`grok --agent <file>`), specialists only.                 |
+| `plugins/agentheon/opencode/`                                 | OpenCode config dir: `opencode.json`, `agents/<slug>.md`, `skills`.     |
+
+A run replaces each of these paths, so a deleted deity loses its personas too.
+A persona path comes from `persona` in `agentheon.toml`; a deity gets one only
+when the harness may host its tier (`eligible_tiers`).
+
+### When it fails
+
+- `agentheon.toml` has no root `plugin`, or a harness this script renders has
+  no `persona` under one of the paths it owns, or a `persona` without `{slug}`.
+- `plugins/agentheon/plugin.json` is missing or unreadable, or names another
+  plugin than `agentheon.toml`.
+- A prompt lacks the baseline contract, verbatim.
+- An OpenCode deity has the `delegate` capability but no `handoffs`.
+- With `--check`: any difference with the committed files (a changed, extra or
+  missing file, a changed `opencode/skills` link, or an executable bit).
+
+A harness with no model for a deity's tier is a warning: the persona leaves
+`model` out and the harness default applies.
+
+### Make targets
+
+| Command                | Runs                                                      |
+| ---------------------- | --------------------------------------------------------- |
+| `make manifests`       | `./hack/gen-manifests.sh`                                 |
+| `make manifests-check` | `./hack/gen-manifests.sh --check`, in `make agents-check` |
+
+The `Agents` workflow (`Manifests in sync`) and the `agents-manifests`
+pre-commit hook run the same check.
+
 ## See also
 
-- [Canonical Agent Plugin](plugin.md) — the generated package and its format.
+- [Canonical Agent Plugin](plugin.md) — the generated package, its per-runtime
+  files and their formats.
+- [Smoke-test the plugin in each harness](../how-to/smoke-test-each-harness.md)
+  — install and launch checks per harness.
 - [Cron catalog and schedule schema](crons.md) — what the gateway fires.
 - [Agent catalog and profile schema](agents.md) — the frontmatter these scripts read.
 - [Install the pantheon](../how-to/install-the-pantheon.md) — task-oriented walkthrough.

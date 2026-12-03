@@ -1,0 +1,19 @@
+{
+  "name": "agentheon",
+  "interface": {
+    "displayName": "Agentheon"
+  },
+  "plugins": [
+    {
+      "name": "agentheon",
+      "source": {
+        "source": "local",
+        "path": "./plugins/agentheon"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      }
+    }
+  ]
+}
