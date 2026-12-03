@@ -8,7 +8,7 @@ path = "hack/header.txt"
 keywords = ["SPDX-License-Identifier"]
 
 [files]
-includes = ["*.yml", "*.yaml", "*.toml", "*.sh", "Makefile"]
+includes = ["*.yml", "*.yaml", "*.toml", "*.sh", "*.rs", "Makefile"]
 
 # agents/*/skills/** are vendored third-party skill packages — keep their upstream
 # license/headers intact; never stamp our SPDX header on them. plugins/*/skills/**

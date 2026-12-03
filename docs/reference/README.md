@@ -15,6 +15,7 @@ field, or a convention.
 - [Cron catalog and schedule schema](crons.md)
 - [Scripts reference (agentheon.sh, set-model.sh, gateway.sh, gen-plugin.sh)](scripts.md)
 - [Canonical Agent Plugin (plugins/agentheon/)](plugin.md)
+- [Bridge reference (the delegate() MCP server)](bridge.md)
 
 ## What's Reference Documentation?
 

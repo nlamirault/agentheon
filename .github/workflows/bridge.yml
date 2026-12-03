@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Bridge
+
+on: # yamllint disable-line rule:truthy
+  workflow_dispatch:
+  push:
+    branches:
+    - main
+  pull_request:
+    paths:
+    - 'bridge/**'
+    # The bridge's tests read the repository's own roster and launch table.
+    - 'agents/*/README.md'
+    - 'agentheon.toml'
+    - '.github/workflows/bridge.yml'
+
+permissions: read-all
+
+jobs:
+  check:
+    name: Format, lint and test the delegate() bridge
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bridge
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+
+    - name: Rust toolchain
+      run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+
+    - name: Format
+      run: cargo fmt --check
+
+    - name: Clippy
+      run: cargo clippy --locked --all-targets -- -D warnings
+
+    - name: Tests
+      run: cargo test --locked
