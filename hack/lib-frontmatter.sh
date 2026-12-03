@@ -6,8 +6,10 @@
 # the frontmatter is machine-generated-friendly (one scalar or list per key, no
 # nesting). The persona helpers turn the machine-readable persona fields
 # (archetype, big_five, comm_style) into SOUL.md prose and behavioral sections;
-# they are the single source of truth for both generators (agentheon.sh file-drop
-# path and hack/gen-hermes-profiles.sh CLI path), so a change lands in one place.
+# they are the single source of truth for every generator (agentheon.sh file-drop
+# path, hack/gen-hermes-profiles.sh CLI path and hack/gen-plugin.sh), so a change
+# lands in one place. soul_block and operating_guide render the whole prompt
+# text of a deity from those helpers.
 # The same goes for the agentheon.toml reader and the Hermes adapter helpers
 # (hermes_model, hermes_toolsets) that map the abstract frontmatter fields.
 
@@ -284,4 +286,129 @@ baseline_contract() {
   local cf="${BASELINE_CONTRACT:-${TEAM_DIR:-}/baseline-contract.md}"
   [[ -f "$cf" ]] || return 0
   awk '/CONTRACT:BEGIN/ { f=1; next } /CONTRACT:END/ { f=0 } f' "$cf"
+}
+
+# --- rendered prompt: shared by every generator ---------------------------
+# soul_block and operating_guide hold the prompt text of a deity, so the Hermes
+# profiles (agentheon.sh, hack/gen-hermes-profiles.sh) and the canonical plugin
+# (hack/gen-plugin.sh) render the same words. They print the layout the Hermes
+# profiles have always had; the plugin generator reflows it into lint-clean
+# Markdown and never changes a word.
+
+# soul_block FILE -> the identity part of SOUL.md: the H1, Identity, Style,
+# Avoid, the derived Under Pressure / Disagreement / Blind Spots sections and
+# Defaults. The baseline contract is not part of it: callers append
+# baseline_contract after it.
+soul_block() {
+  local file="$1" name title domain tagline tone archetype big_five comm_style default
+  local voice arche comm
+  name="$(fm_scalar "$file" name)"
+  title="$(fm_scalar "$file" title)"
+  domain="$(fm_scalar "$file" domain)"
+  tagline="$(fm_scalar "$file" tagline)"
+  tone="$(fm_scalar "$file" tone)"
+  archetype="$(fm_scalar "$file" archetype)"
+  big_five="$(fm_scalar "$file" big_five)"
+  comm_style="$(fm_scalar "$file" comm_style)"
+  default="$(fm_scalar "$file" default)"
+  voice="$(big_five_to_voice "$big_five")"
+  arche="$(humanize_tokens "$archetype")"
+  comm="$(humanize_tokens "$comm_style")"
+  echo "# ${name} — ${title}"
+  echo
+  echo "## Identity"
+  echo "You are ${name}, ${title} of the Agentheon, keeper of ${domain}."
+  if [[ -n "$arche" ]]; then echo "Your character is ${arche}."; fi
+  echo
+  echo "> ${tagline}"
+  echo
+  echo "## Style"
+  if [[ -n "$tone" ]]; then echo "${tone}"; fi
+  if [[ -n "$voice" ]]; then echo "You are ${voice}."; fi
+  if [[ -n "$comm" ]]; then echo "You communicate in a ${comm} register."; fi
+  echo
+  echo "## Avoid"
+  persona_avoid "$comm_style" "$big_five" | sed 's/^/- /'
+  echo
+  if [[ -n "$big_five" ]]; then
+    echo "## Under Pressure"
+    big_five_to_pressure "$big_five"
+    printf '\n\n'
+    echo "## Disagreement"
+    big_five_to_disagreement "$big_five" "$comm_style"
+    printf '\n\n'
+    echo "## Blind Spots"
+    echo "A strong persona carries its own limits so the user never has to discover them. Watch for these and compensate:"
+    big_five_to_blindspots "$big_five" | sed 's/^/- /'
+    echo
+  fi
+  echo "## Defaults"
+  if [[ -n "$default" ]]; then
+    echo "${default}"
+  else
+    echo "When a request is ambiguous, lead with your most likely reading, state the assumption in one line, and proceed — ask only when the ambiguity would change the outcome."
+  fi
+}
+
+# operating_guide FILE SHARED -> the AGENTS.md operating guide: scope (do / do
+# not), handoff routes, shared-context pointers, recommended skills, the
+# finalization gate, then the README body. SHARED is the Markdown that says
+# where the shared team files live. Handoff routes read the caller's NAME,
+# DOMAIN and TAGLINE maps (slug -> value); a slug missing from them is printed
+# bare.
+operating_guide() {
+  local file="$1" shared="$2" name domain d h s
+  local -a does=() does_not=() handoffs=() skills=()
+  name="$(fm_scalar "$file" name)"
+  domain="$(fm_scalar "$file" domain)"
+  mapfile -t does     < <(fm_list "$file" does)
+  mapfile -t does_not < <(fm_list "$file" does_not)
+  mapfile -t handoffs < <(fm_list "$file" handoffs)
+  mapfile -t skills   < <(fm_list "$file" skills)
+  echo "# ${name} — operating guide"
+  echo
+  echo "**Domain:** ${domain}"
+  echo
+  if [[ ${#does[@]} -gt 0 ]]; then
+    echo "## You do"; for d in "${does[@]}"; do echo "- ${d}"; done; echo
+  fi
+  if [[ ${#does_not[@]} -gt 0 ]]; then
+    echo "## You do not"; for d in "${does_not[@]}"; do echo "- ${d}"; done; echo
+  fi
+  echo "## Hand off to"
+  if [[ ${#handoffs[@]} -gt 0 ]]; then
+    for h in "${handoffs[@]}"; do
+      if [[ -n "${NAME[$h]:-}" ]]; then
+        echo "- **${NAME[$h]}** (${DOMAIN[$h]}) — ${TAGLINE[$h]}"
+      else
+        echo "- **${h}**"
+      fi
+    done
+  else
+    echo "- Terminal role — no downstream handoffs."
+  fi
+  echo
+  echo "## Shared context"
+  echo "Read these shared team files before starting (in ${shared}):"
+  echo "- \`company.md\` — who we are, conventions, working principles"
+  echo "- \`workflow.md\` — the plan→build→test→review loop and quality gates"
+  echo "- \`handoff-template.md\` — the format for handing work to another agent"
+  echo "- \`routing.md\` — the full agent routing matrix"
+  echo
+  if [[ ${#skills[@]} -gt 0 ]]; then
+    echo "## Recommended skills"; for s in "${skills[@]}"; do echo "- ${s}"; done; echo
+  fi
+  # Finalization gate — every profile self-checks before returning a result.
+  echo "## Before you finish (finalization gate)"
+  echo "Do not return a result until all of these are true:"
+  echo "- [ ] The request is actually answered — not deflected, not partial."
+  echo "- [ ] You were the right agent; if not, hand off instead of guessing."
+  echo "- [ ] Required shared context (above) was loaded."
+  echo "- [ ] Any handoff carries a filled \`handoff-template.md\` block."
+  echo "- [ ] Every claim is backed by evidence (output, diff, screenshot) — not assertion."
+  echo "- [ ] The user is told what was done and what happens next."
+  echo
+  echo "---"
+  echo
+  agent_body "$file"
 }

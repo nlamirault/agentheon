@@ -57,11 +57,13 @@ command -v hermes >/dev/null 2>&1 || { echo "✗ hermes CLI not found — instal
 profile_exists() { hermes profile list 2>/dev/null | grep -qw "$1"; }
 
 # --- persona derivation: frontmatter traits -> SOUL voice -----------------
+# soul_block and operating_guide render the SOUL.md and AGENTS.md text from
 # humanize_tokens, big_five_to_voice, persona_avoid, big_five_to_pressure,
-# big_five_to_disagreement, big_five_to_blindspots, and baseline_contract come
-# from hack/lib-frontmatter.sh (sourced above) — the single source of truth
-# shared with the file-drop path (agentheon.sh). baseline_contract resolves the
-# contract path from $TEAM_DIR at call time.
+# big_five_to_disagreement and big_five_to_blindspots; with baseline_contract
+# they come from hack/lib-frontmatter.sh (sourced above) — the single source of
+# truth shared with the file-drop path (agentheon.sh) and the plugin generator
+# (hack/gen-plugin.sh). baseline_contract resolves the contract path from
+# $TEAM_DIR at call time.
 
 # --- pass 1: build the sibling lookup used to render handoff routes --------
 
@@ -149,14 +151,8 @@ for file in "${AGENTS_DIR}"/*/README.md; do
   model="$(hermes_model "$model_tier")"
   [[ -n "$model" ]] || { echo "✗ ${slug}: no Hermes model for model tier '${model_tier}' — set it in agentheon.toml [harness.hermes.models] or MODEL_${model_tier^^}"; exit 1; }
 
-  title="$(fm_scalar "$file" title)"
   domain="$(fm_scalar "$file" domain)"
   tagline="$(fm_scalar "$file" tagline)"
-  tone="$(fm_scalar "$file" tone)"
-  archetype="$(fm_scalar "$file" archetype)"
-  big_five="$(fm_scalar "$file" big_five)"
-  comm_style="$(fm_scalar "$file" comm_style)"
-  default="$(fm_scalar "$file" default)"
   reasoning="$(fm_scalar "$file" reasoning)"
   # Toolsets come from the agent's `capabilities:` through agentheon.toml: a
   # specialist gets hermes-cli + its capabilities + memory, while Zeus and the
@@ -171,9 +167,6 @@ for file in "${AGENTS_DIR}"/*/README.md; do
     orchestrator | executive) toolsets="${toolset_arr[*]}" ;;
     *)                        toolsets="$(IFS=,; echo "${toolset_arr[*]}")" ;;
   esac
-  mapfile -t does      < <(fm_list "$file" does)
-  mapfile -t does_not  < <(fm_list "$file" does_not)
-  mapfile -t handoffs  < <(fm_list "$file" handoffs)
   mapfile -t skills    < <(fm_list "$file" skills)
   mapfile -t aliases   < <(fm_list "$file" aliases)
 
@@ -207,48 +200,12 @@ for file in "${AGENTS_DIR}"/*/README.md; do
   pdir="$(dirname "$(hermes -p "$slug" config path 2>/dev/null)")"
 
   # SOUL.md — identity only (Identity / Style / Avoid / Defaults), per the Hermes
-  # SOUL guide. Persona frontmatter is translated into prose voice; project
-  # mechanics go to AGENTS.md below.
-  voice="$(big_five_to_voice "$big_five")"
-  arche="$(humanize_tokens "$archetype")"
-  comm="$(humanize_tokens "$comm_style")"
+  # SOUL guide. soul_block (hack/lib-frontmatter.sh) translates the persona
+  # frontmatter into prose voice; project mechanics go to AGENTS.md below.
   gen="$(mktemp)"
   {
     echo "<!-- AGENTHEON:BEGIN — generated from agents/${slug}/README.md by hack/gen-hermes-profiles.sh; do not edit inside this block, it is overwritten. -->"
-    echo "# ${name} — ${title}"
-    echo
-    echo "## Identity"
-    echo "You are ${name}, ${title} of the Agentheon, keeper of ${domain}."
-    [[ -n "$arche" ]] && echo "Your character is ${arche}."
-    echo
-    echo "> ${tagline}"
-    echo
-    echo "## Style"
-    [[ -n "$tone" ]]  && echo "${tone}"
-    [[ -n "$voice" ]] && echo "You are ${voice}."
-    [[ -n "$comm" ]]  && echo "You communicate in a ${comm} register."
-    echo
-    echo "## Avoid"
-    persona_avoid "$comm_style" "$big_five" | sed 's/^/- /'
-    echo
-    if [[ -n "$big_five" ]]; then
-      echo "## Under Pressure"
-      big_five_to_pressure "$big_five"
-      printf '\n\n'
-      echo "## Disagreement"
-      big_five_to_disagreement "$big_five" "$comm_style"
-      printf '\n\n'
-      echo "## Blind Spots"
-      echo "A strong persona carries its own limits so the user never has to discover them. Watch for these and compensate:"
-      big_five_to_blindspots "$big_five" | sed 's/^/- /'
-      echo
-    fi
-    echo "## Defaults"
-    if [[ -n "$default" ]]; then
-      echo "${default}"
-    else
-      echo "When a request is ambiguous, lead with your most likely reading, state the assumption in one line, and proceed — ask only when the ambiguity would change the outcome."
-    fi
+    soul_block "$file"
     contract="$(baseline_contract)"
     if [[ -n "$contract" ]]; then
       echo
@@ -260,52 +217,13 @@ for file in "${AGENTS_DIR}"/*/README.md; do
   rm -f "$gen"
 
   # AGENTS.md — project operating guide. Everything the Hermes SOUL guide says to
-  # keep OUT of SOUL.md (scope, handoffs, file paths, skills, workflow) lives here.
+  # keep OUT of SOUL.md (scope, handoffs, file paths, skills, workflow) lives
+  # here; operating_guide (hack/lib-frontmatter.sh) renders it, finalization
+  # gate included.
   agen="$(mktemp)"
   {
     echo "<!-- AGENTHEON:BEGIN — generated from agents/${slug}/README.md by hack/gen-hermes-profiles.sh; do not edit inside this block, it is overwritten. -->"
-    echo "# ${name} — operating guide"
-    echo
-    echo "**Domain:** ${domain}"
-    echo
-    if [[ ${#does[@]} -gt 0 ]]; then
-      echo "## You do"; for d in "${does[@]}"; do echo "- ${d}"; done; echo
-    fi
-    if [[ ${#does_not[@]} -gt 0 ]]; then
-      echo "## You do not"; for d in "${does_not[@]}"; do echo "- ${d}"; done; echo
-    fi
-    echo "## Hand off to"
-    if [[ ${#handoffs[@]} -gt 0 ]]; then
-      for h in "${handoffs[@]}"; do
-        [[ -n "${NAME[$h]:-}" ]] && echo "- **${NAME[$h]}** (${DOMAIN[$h]}) — ${TAGLINE[$h]}" || echo "- **${h}**"
-      done
-    else
-      echo "- Terminal role — no downstream handoffs."
-    fi
-    echo
-    echo "## Shared context"
-    echo "Read these shared team files before starting (in \`${COMPANY_DIR}/\`):"
-    echo "- \`company.md\` — who we are, conventions, working principles"
-    echo "- \`workflow.md\` — the plan→build→test→review loop and quality gates"
-    echo "- \`handoff-template.md\` — the format for handing work to another agent"
-    echo "- \`routing.md\` — the full agent routing matrix"
-    echo
-    if [[ ${#skills[@]} -gt 0 ]]; then
-      echo "## Recommended skills"; for s in "${skills[@]}"; do echo "- ${s}"; done; echo
-    fi
-    # Finalization gate — every profile self-checks before returning a result.
-    echo "## Before you finish (finalization gate)"
-    echo "Do not return a result until all of these are true:"
-    echo "- [ ] The request is actually answered — not deflected, not partial."
-    echo "- [ ] You were the right agent; if not, hand off instead of guessing."
-    echo "- [ ] Required shared context (above) was loaded."
-    echo "- [ ] Any handoff carries a filled \`handoff-template.md\` block."
-    echo "- [ ] Every claim is backed by evidence (output, diff, screenshot) — not assertion."
-    echo "- [ ] The user is told what was done and what happens next."
-    echo
-    echo "---"
-    echo
-    agent_body "$file"
+    operating_guide "$file" "\`${COMPANY_DIR}/\`"
     echo "<!-- AGENTHEON:END -->"
   } > "$agen"
   write_agents "$pdir" "$agen"
