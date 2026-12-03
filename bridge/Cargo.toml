@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+# agentheon-bridge — the `delegate()` MCP server of ADR-0007 (#96). It starts a
+# deity in another harness through Herdr Core (`hc`) and returns the verdict
+# read from the deity's result file. See docs/reference/bridge.md.
+
+[package]
+name = "agentheon-bridge"
+version = "0.1.0"
+edition = "2024"
+description = "delegate() MCP server: cross-harness delegation for the Agentheon pantheon, backed by Herdr Core"
+license = "Apache-2.0"
+repository = "https://github.com/nlamirault/agentheon"
+publish = false
+
+[[bin]]
+name = "agentheon-bridge"
+path = "src/main.rs"
+
+# Every dependency is pinned to the exact version checked on crates.io.
+[dependencies]
+clap = { version = "=4.6.10", features = ["derive"] }
+# The official MCP Rust SDK. `server` brings the handler traits, `transport-io`
+# the stdio transport.
+rmcp = { version = "=3.12.0", default-features = false, features = ["server", "transport-io"] }
+# clock_gettime on an explicit clock (CLOCK_MONOTONIC, CLOCK_BOOTTIME), and
+# process liveness checks.
+rustix = { version = "=1.1.6", features = ["time", "process"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+thiserror = "=2.0.21"
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "process", "time", "sync"] }
+toml = "=1.2.3"
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "std"] }
+
+[dev-dependencies]
+tempfile = "=3.27.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+# No unwrap or expect outside tests (clippy.toml allows them in tests).
+unwrap_used = "deny"
+expect_used = "deny"
+# stdout is the MCP stream: nothing may print to it.
+print_stdout = "deny"

@@ -177,3 +177,17 @@ web-clean: ## Remove website build artifacts (dist, .astro, .wrangler)
 .PHONY: clean
 clean: web-clean ## Clean project
 	@echo -e "$(INFO)$(INFO_COLOR)[Clean] Processing $(NO_COLOR)"
+
+##@ Bridge
+
+BRIDGE_DIR = bridge
+
+.PHONY: bridge-build
+bridge-build: check-cargo ## Build the delegate() MCP bridge (bridge/)
+	@echo -e "$(INFO)$(INFO_COLOR)[Bridge] Building $(NO_COLOR)"
+	@cd $(BRIDGE_DIR) && cargo build --release --locked
+
+.PHONY: bridge-check
+bridge-check: check-cargo ## Run the bridge checks (cargo fmt, clippy, tests)
+	@echo -e "$(INFO)$(INFO_COLOR)[Bridge] Checking $(NO_COLOR)"
+	@cd $(BRIDGE_DIR) && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
