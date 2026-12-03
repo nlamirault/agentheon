@@ -16,10 +16,12 @@ use std::time::Duration;
 use agentheon_bridge::clock::{self, Stamp};
 use agentheon_bridge::config::LaunchTable;
 use agentheon_bridge::error::Error;
-use agentheon_bridge::guard::CallerEnv;
+use agentheon_bridge::guard::{CallerEnv, ENV_PLUGIN_ROOT, ENV_ROOT, ENV_WORKDIR};
 use agentheon_bridge::job::{HerdrScope, is_terminal_prefix};
 use agentheon_bridge::roster::Roster;
-use agentheon_bridge::runner::{Manager, ManagerSettings, MonitorOptions, WatchdogSpawn};
+use agentheon_bridge::runner::{
+    Manager, ManagerSettings, MonitorOptions, WatchdogSpawn, Workspace,
+};
 use agentheon_bridge::server::{Bridge, ServeSettings};
 use agentheon_bridge::template::HandoffTemplate;
 use agentheon_bridge::transport::Hc;
@@ -49,10 +51,12 @@ enum Command {
 
 #[derive(Args)]
 struct ServeArgs {
-    /// Agentheon checkout: agents/*/README.md and agentheon.toml are read from it.
+    /// Agentheon checkout: agents/*/README.md, agentheon.toml and team/ are read
+    /// from it [default: $AGENTHEON_ROOT; with neither, every delegation is refused].
     #[arg(long)]
-    root: PathBuf,
-    /// Working directory of the delegated deities [default: the current directory].
+    root: Option<PathBuf>,
+    /// Working directory of the delegated deities [default: $AGENTHEON_WORKDIR, else
+    /// the current directory unless it lies inside $PLUGIN_ROOT].
     #[arg(long)]
     workdir: Option<PathBuf>,
     /// Directory of the job files [default: <workdir>/.agentheon/jobs].
@@ -105,6 +109,13 @@ fn absolute(path: &Path) -> Result<PathBuf, Error> {
     std::path::absolute(path).map_err(|source| Error::io("resolve", path, source))
 }
 
+/// A path from the environment; empty means unset.
+fn env_path(key: &str) -> Option<PathBuf> {
+    std::env::var_os(key)
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+}
+
 fn serve(args: ServeArgs) -> Result<(), Error> {
     tracing_subscriber::fmt()
         .with_writer(std::io::stderr)
@@ -121,34 +132,56 @@ fn serve(args: ServeArgs) -> Result<(), Error> {
             "--terminal-prefix must be 1 to 12 of a-z 0-9 - _".into(),
         ));
     }
-    let root = absolute(&args.root)?;
-    let workdir = match &args.workdir {
-        Some(dir) => absolute(dir)?,
-        None => std::env::current_dir().map_err(|source| Error::io("read", ".", source))?,
+    // --root wins over AGENTHEON_ROOT: the launcher passes --root, a plugin's
+    // mcp.json cannot (an installed plugin has no checkout above it).
+    let root = match args.root.or_else(|| env_path(ENV_ROOT)) {
+        Some(dir) => Some(absolute(&dir)?),
+        None => None,
+    };
+    let workdir = match args.workdir.or_else(|| env_path(ENV_WORKDIR)) {
+        Some(dir) => Some(absolute(&dir)?),
+        None => None,
     };
     let state_dir = match &args.state_dir {
-        Some(dir) => absolute(dir)?,
-        None => workdir.join(".agentheon").join("jobs"),
+        Some(dir) => Some(absolute(dir)?),
+        None => None,
     };
+    let cwd = std::env::current_dir().map_err(|source| Error::io("read", ".", source))?;
+    let plugin_root = env_path(ENV_PLUGIN_ROOT);
+    let workspace = Workspace::resolve(workdir, cwd, plugin_root.as_deref(), state_dir);
 
     // Fail fast on a checkout the bridge cannot read; every call reads it
     // again, so edits apply without a restart.
-    LaunchTable::load(&root)?;
-    HandoffTemplate::load(&root)?;
-    let roster = Roster::load(&root)?;
+    let deities = match &root {
+        Some(root) => {
+            LaunchTable::load(root)?;
+            HandoffTemplate::load(root)?;
+            Some(Roster::load(root)?.len())
+        }
+        None => None,
+    };
     let caller = CallerEnv::from_env();
     let scope = HerdrScope::from_env(args.allow_default_herdr_scope);
     tracing::info!(
-        root = %root.display(),
-        workdir = %workdir.display(),
-        state_dir = %state_dir.display(),
-        deities = roster.len(),
+        root = ?root,
+        workdir = ?workspace.as_ref().map(|w| &w.workdir),
+        state_dir = ?workspace.as_ref().map(|w| &w.state_dir),
+        deities = ?deities,
         caller = ?caller.slug,
         caller_harness = ?caller.harness,
         herdr_scope = ?scope.as_ref().map(|s| s.source),
         deadline_clock = clock::DEADLINE_CLOCK_NAME,
         "agentheon bridge starting"
     );
+    if root.is_none() {
+        tracing::warn!("neither --root nor {ENV_ROOT} is set: every delegation will be refused");
+    }
+    if workspace.is_none() {
+        tracing::warn!(
+            plugin_root = ?plugin_root,
+            "started inside an installed plugin with neither --workdir nor {ENV_WORKDIR}: every delegation will be refused"
+        );
+    }
     if caller.slug.is_none() {
         tracing::warn!("AGENTHEON_CALLER is not set: every delegation will be refused");
     }
@@ -164,8 +197,7 @@ fn serve(args: ServeArgs) -> Result<(), Error> {
     let manager = Arc::new(Manager::new(
         Hc::new(args.hc.clone()),
         ManagerSettings {
-            workdir,
-            state_dir,
+            workspace,
             terminal_prefix: args.terminal_prefix,
             grace: Duration::from_secs(args.grace),
             scope,

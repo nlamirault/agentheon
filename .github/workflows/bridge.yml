@@ -12,9 +12,11 @@ on: # yamllint disable-line rule:truthy
   pull_request:
     paths:
     - 'bridge/**'
-    # The bridge's tests read the repository's own roster and launch table.
+    # The bridge's tests read the repository's own roster, launch table and
+    # persona files.
     - 'agents/*/README.md'
     - 'agentheon.toml'
+    - 'plugins/agentheon/**'
     - '.github/workflows/bridge.yml'
 
 permissions: read-all

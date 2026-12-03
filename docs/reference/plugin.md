@@ -22,6 +22,7 @@ only hand-edited source. Never edit `plugins/agentheon/` by hand: run
 ```text
 plugins/agentheon/
 ├── plugin.json         # Agent Plugins 1.0.0 manifest
+├── mcp.json            # Agent Plugins 1.0.0 MCP configuration: the delegate() bridge
 ├── agents/
 │   └── <slug>.md       # one Claude Code subagent per deity
 ├── skills/
@@ -34,15 +35,16 @@ plugins/agentheon/
 └── opencode/           # OpenCode config dir
 ```
 
-`hack/gen-plugin.sh` owns `plugin.json`, `agents/` and `skills/`;
+`hack/gen-plugin.sh` owns `plugin.json`, `mcp.json`, `agents/` and `skills/`;
 `hack/gen-manifests.sh` owns the per-runtime files and the marketplaces at the
 repository root ([Per-runtime files](#per-runtime-files)).
 
-| Path          | Format                                                         | Read by                                                          |
-| ------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `plugin.json` | [Agent Plugins](https://agent-plugins.org/) 1.0.0 manifest     | Agent Plugins clients, such as GitHub Copilot CLI                |
-| `skills/`     | [Agent Skills](https://agentskills.io/specification)           | Agent Plugins clients; Claude Code (its default `skills/`)       |
-| `agents/`     | Claude Code subagent files, outside the Agent Plugins 1.0 core | Claude Code (its default `agents/`), with no manifest of its own |
+| Path          | Format                                                         | Read by                                                           |
+| ------------- | -------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `plugin.json` | [Agent Plugins](https://agent-plugins.org/) 1.0.0 manifest     | Agent Plugins clients, such as GitHub Copilot CLI                 |
+| `mcp.json`    | Agent Plugins 1.0.0 MCP configuration                          | Agent Plugins clients: GitHub Copilot CLI, Codex; not Claude Code |
+| `skills/`     | [Agent Skills](https://agentskills.io/specification)           | Agent Plugins clients; Claude Code (its default `skills/`)        |
+| `agents/`     | Claude Code subagent files, outside the Agent Plugins 1.0 core | Claude Code (its default `agents/`), with no manifest of its own  |
 
 - **Agent Plugins 1.0.0** (specification tag `v1.0.0` of
   `agentplugins/agent-plugins-spec`) defines two portable components,
@@ -77,9 +79,20 @@ The Agent Plugins manifest schema is closed: only `$schema`, `name`, `version`,
 | `keywords`    | Discovery tags.                                                |
 
 There is no `version`: release-please versions the repository, and a version in
-the manifest would drift on every release. There is no `mcp.json` yet: the
-`delegate()` bridge ([#96](https://github.com/nlamirault/agentheon/issues/96))
-adds its server through `emit_mcp_config` in the generator.
+the manifest would drift on every release.
+
+## MCP configuration
+
+`mcp.json` declares the `delegate()` bridge
+([#96](https://github.com/nlamirault/agentheon/issues/96)) as the stdio server
+`agentheon`: command `agentheon-bridge` (on `PATH`, `make bridge-install`),
+arguments `serve`. Its `$schema` is
+`https://agent-plugins.org/schemas/1.0.0/mcp.schema.json`, the version of
+`plugin.json`, as the specification requires. An installed plugin has no
+checkout above it, so the bridge reads the checkout from `AGENTHEON_ROOT` and
+the deities' working directory from `AGENTHEON_WORKDIR`; which harness loads
+the file, and its limits, are in
+[Plugin MCP entry](bridge.md#plugin-mcp-entry).
 
 ## Agent files
 
@@ -124,8 +137,9 @@ tools: Agent(agentheon:gaia, agentheon:hades, …), mcp__agentheon__delegate, Re
 - `mcp__agentheon__delegate` is the `delegate` tool of the bridge
   ([#96](https://github.com/nlamirault/agentheon/issues/96)) when the launcher
   ([#97](https://github.com/nlamirault/agentheon/issues/97)) passes its server
-  as `agentheon` with `--mcp-config`. A server shipped in the plugin would be
-  named after the plugin as well; ADR-0007 records that name as unverified.
+  as `agentheon` with `--mcp-config`. Claude Code 2.1.331 does not load the
+  plugin's `mcp.json` (it reads a plugin's `.mcp.json`), so the plugin adds no
+  second server, under another tool name, in Claude.
 
 ### Skills
 
@@ -179,10 +193,10 @@ is skipped.
 | CI         | `Plugin in sync` step of the `Agents` workflow (runs on `plugins/**`)    |
 | pre-commit | `agents-plugin` hook                                                     |
 
-The agent files and `plugin.json` pass the repository's hooks. The skill copies
-under `plugins/agentheon/skills/` are excluded from pre-commit, `hawkeye`,
-`taplo` and `rumdl`, like `agents/*/skills/`: they are vendored third-party
-content and must stay byte-identical to their source.
+The agent files, `plugin.json` and `mcp.json` pass the repository's hooks. The
+skill copies under `plugins/agentheon/skills/` are excluded from pre-commit,
+`hawkeye`, `taplo` and `rumdl`, like `agents/*/skills/`: they are vendored
+third-party content and must stay byte-identical to their source.
 
 ## Per-runtime files
 
@@ -308,15 +322,17 @@ only. ADR-0007 records the gap in its guarantee table.
 | `task`        | per harness | Argv appended to `launch` for a headless task; `{task}` is the task, as one argument, after `--` or bound as `--<option>={task}`, so a task starting with `-` is never a flag (`validate-agents.sh` enforces it). |
 | `[.models]`   | per harness | `{model}` (Codex's launch), from the deity's tier.                                                                                                                                                                |
 
-The bridge today fills `{slug}` only and appends the task as the last argument
-([bridge reference](bridge.md#harnesses-today)); reading these keys is its
-follow-up.
+The bridge reads every one of them, on each call
+([Launch argv](bridge.md#launch-argv)), and refuses a deity whose `persona`
+file is missing before anything starts. The OpenCode `launch` passes
+`--standalone`: a running OpenCode background service keeps its own config and
+ignores `OPENCODE_CONFIG_DIR`.
 
 ## Not in this plugin
 
-- The `delegate()` MCP server entry:
-  [#96](https://github.com/nlamirault/agentheon/issues/96).
 - The launcher: [#97](https://github.com/nlamirault/agentheon/issues/97).
+- The bridge binary: `make bridge-install` puts it on `PATH`
+  ([bridge reference](bridge.md#usage)).
 
 ## See also
 

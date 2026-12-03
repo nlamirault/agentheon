@@ -40,12 +40,18 @@ case "$cmd" in
 esac
 "#;
 
+/// The launch table, with the keys and argv shapes of the repository's
+/// agentheon.toml, and fake models.
 const TOML: &str = r#"
 default_harness = "opencode"
+plugin = "agentheon"
 
 [harness.opencode]
 eligible_tiers = ["orchestrator", "executive", "specialist"]
-launch = ["opencode", "run", "--agent", "{slug}"]
+launch = ["opencode", "run", "--standalone", "--agent", "{slug}"]
+task = ["--", "{task}"]
+persona = "plugins/agentheon/opencode/agents/{slug}.md"
+persona_env = ["OPENCODE_CONFIG_DIR={root}/plugins/agentheon/opencode"]
 
 [harness.opencode.models]
 deep = "fake/deep"
@@ -53,16 +59,57 @@ standard = "fake/standard"
 
 [harness.codex]
 eligible_tiers = ["specialist"]
-launch = ["codex", "exec", "-c", "model_instructions_file={persona}"]
+launch = ["codex", "exec", "--ephemeral", "-m", "{model}", "-c", "model_instructions_file={persona}"]
+task = ["--", "{task}"]
+persona = "plugins/agentheon/codex/{slug}.md"
 
 [harness.codex.models]
 deep = "fake/deep"
+standard = "fake/codex-standard"
 
 [harness.claude]
 eligible_tiers = ["orchestrator", "executive", "specialist"]
 launch = ["claude", "--agent", "{plugin}:{slug}"]
+task = ["-p", "--", "{task}"]
+persona = "plugins/agentheon/agents/{slug}.md"
 
 [harness.claude.models]
+standard = "fake/standard"
+
+[harness.copilot]
+eligible_tiers = ["specialist"]
+launch = ["copilot", "--no-auto-update", "--agent", "{plugin}:{slug}"]
+launch_env = ["COPILOT_AUTO_UPDATE=false"]
+task = ["--prompt={task}"]
+persona = "plugins/agentheon/com.github.copilot/agents/{slug}.agent.md"
+
+[harness.copilot.models]
+standard = "fake/standard"
+
+[harness.grok]
+eligible_tiers = ["specialist"]
+launch = ["grok", "--agent", "{persona}"]
+task = ["--single={task}"]
+persona = "plugins/agentheon/grok/{slug}.md"
+
+[harness.grok.models]
+standard = "fake/standard"
+
+[harness.hermes]
+eligible_tiers = ["orchestrator", "executive", "specialist"]
+launch = ["hermes", "-p", "{slug}", "chat"]
+task = ["--oneshot", "--query={task}"]
+
+[harness.hermes.models]
+standard = "fake/standard"
+
+# A launch with a placeholder the bridge does not know.
+[harness.broken]
+eligible_tiers = ["specialist"]
+launch = ["broken", "{nope}"]
+task = ["--", "{task}"]
+
+[harness.broken.models]
 standard = "fake/standard"
 "#;
 
@@ -106,7 +153,8 @@ fn fixture() -> Fixture {
     deity(
         &root,
         "zeus",
-        "name: Zeus\ntier: orchestrator\nmodel: deep\nhandoffs:\n  - hera\n  - artemis\n  - argus\n  - themis\n",
+        "name: Zeus\ntier: orchestrator\nmodel: deep\ncapabilities:\n  - delegate\n  - read\nhandoffs:\n  - hera\n  - artemis\n  - argus\n  - themis\n  \
+         - kairos\n  - iris\n  - helios\n  - hestia\n  - nemesis\n  - poseidon\n",
     );
     // Declares codex, which may host specialists only.
     deity(
@@ -119,11 +167,42 @@ fn fixture() -> Fixture {
         "artemis",
         "name: Artemis\nmodel: standard\nharness: opencode\n",
     );
-    // Claude launches with {plugin}, which the bridge cannot fill yet.
+    // One specialist per harness, each with its persona file.
+    for (slug, harness, persona) in [
+        ("artemis", "opencode", "opencode/agents/artemis.md"),
+        ("argus", "claude", "agents/argus.md"),
+        ("kairos", "codex", "codex/kairos.md"),
+        ("iris", "copilot", "com.github.copilot/agents/iris.agent.md"),
+        ("helios", "grok", "grok/helios.md"),
+    ] {
+        let name = format!("{}{}", slug[..1].to_uppercase(), &slug[1..]);
+        if slug != "artemis" {
+            deity(
+                &root,
+                slug,
+                &format!("name: {name}\nmodel: standard\nharness: {harness}\n"),
+            );
+        }
+        let path = root.join("plugins/agentheon").join(persona);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, format!("{name} on {harness}\n")).unwrap();
+    }
+    // Hermes has no persona file: its profile lives in the Hermes home.
     deity(
         &root,
-        "argus",
-        "name: Argus\nmodel: standard\nharness: claude\n",
+        "hestia",
+        "name: Hestia\nmodel: standard\nharness: hermes\n",
+    );
+    // Grok, with no persona file rendered: Grok would ignore the missing file.
+    deity(
+        &root,
+        "nemesis",
+        "name: Nemesis\nmodel: standard\nharness: grok\n",
+    );
+    deity(
+        &root,
+        "poseidon",
+        "name: Poseidon\nmodel: standard\nharness: broken\n",
     );
     deity(
         &root,
@@ -197,6 +276,32 @@ impl Fixture {
     }
 }
 
+/// The server's command line and environment, without `--root` and
+/// `--workdir`.
+fn base_command(fx: &Fixture) -> Command {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_agentheon-bridge"));
+    cmd.arg("serve")
+        .args([
+            "--deadline",
+            "60",
+            "--grace",
+            "1",
+            "--progress-every",
+            "1",
+            "--status-every",
+            "1",
+        ])
+        .args(["--log-level", "warn"])
+        .env_clear()
+        .env("PATH", format!("{}:/usr/bin:/bin", fx.bin.display()))
+        .env("FAKE_HC_DIR", &fx.fake)
+        .env("AGENTHEON_CALLER", "zeus")
+        .env("AGENTHEON_HARNESS", "opencode")
+        .env("HC_SESSION", "fake-session")
+        .env("HC_SOCKET", "/nonexistent/fake.sock");
+    cmd
+}
+
 struct Server {
     child: Child,
     stdin: ChildStdin,
@@ -207,34 +312,24 @@ struct Server {
 }
 
 impl Server {
+    /// Start with `--root` and `--workdir`; without a fake Herdr scope.
     fn start(fx: &Fixture, extra_env: &[(&str, &str)]) -> Self {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_agentheon-bridge"));
-        cmd.args(["serve", "--root"])
+        let mut cmd = base_command(fx);
+        cmd.env_remove("HC_SESSION").env_remove("HC_SOCKET");
+        cmd.arg("--root")
             .arg(&fx.root)
             .arg("--workdir")
-            .arg(&fx.work)
-            .args([
-                "--deadline",
-                "60",
-                "--grace",
-                "1",
-                "--progress-every",
-                "1",
-                "--status-every",
-                "1",
-            ])
-            .args(["--log-level", "warn"])
-            .env_clear()
-            .env("PATH", format!("{}:/usr/bin:/bin", fx.bin.display()))
-            .env("FAKE_HC_DIR", &fx.fake)
-            .env("AGENTHEON_CALLER", "zeus")
-            .env("AGENTHEON_HARNESS", "opencode")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::inherit());
+            .arg(&fx.work);
         for (key, value) in extra_env {
             cmd.env(key, value);
         }
+        Self::spawn(cmd)
+    }
+
+    fn spawn(mut cmd: Command) -> Self {
+        cmd.stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit());
         let mut child = cmd.spawn().unwrap();
         let stdin = child.stdin.take().unwrap();
         let stdout = child.stdout.take().unwrap();
@@ -420,7 +515,8 @@ fn refusals_start_no_process() {
         ("hades", HANDOFF, "not_in_handoffs"),
         ("themis", HANDOFF, "unknown_harness"),
         ("hera", HANDOFF, "ineligible_tier"),
-        ("argus", HANDOFF, "unsupported_launch"),
+        ("poseidon", HANDOFF, "unsupported_launch"),
+        ("nemesis", HANDOFF, "missing_persona"),
         ("artemis", "please test things", "invalid_handoff"),
     ];
     for (deity, handoff, code) in cases {
@@ -438,6 +534,28 @@ fn refusals_start_no_process() {
         json!({ "deity": "hades", "handoff": HANDOFF, "caller": "hades" }),
     );
     assert_eq!(structured(&result)["code"], "not_in_handoffs");
+    assert!(fx.calls().is_empty(), "hc was called: {:?}", fx.calls());
+}
+
+#[test]
+fn a_specialist_caller_cannot_delegate() {
+    let fx = fixture();
+    // Argus is a specialist: no delegate capability.
+    let mut server = Server::start(
+        &fx,
+        &[
+            ("AGENTHEON_CALLER", "argus"),
+            ("AGENTHEON_HARNESS", "claude"),
+            ("HC_SESSION", "fake-session"),
+        ],
+    );
+    server.initialize();
+    let result = server.call(
+        "delegate_start",
+        json!({ "deity": "artemis", "handoff": HANDOFF }),
+    );
+    assert!(is_error(&result), "{result}");
+    assert_eq!(structured(&result)["code"], "caller_cannot_delegate");
     assert!(fx.calls().is_empty(), "hc was called: {:?}", fx.calls());
 }
 
@@ -476,10 +594,13 @@ fn two_started_jobs_run_side_by_side_and_return_their_verdicts() {
             line.starts_with(&format!("run --bg --json --name {terminal} --cwd ")),
             "{line}"
         );
-        assert!(
-            line.contains(" --no-notify -- opencode run --agent artemis You are Artemis."),
-            "{line}"
+        let config = fx.root.join("plugins/agentheon/opencode");
+        let expected = format!(
+            " --no-notify -- env OPENCODE_CONFIG_DIR={} AGENTHEON_CALLER=artemis AGENTHEON_HARNESS=opencode \
+             opencode run --standalone --agent artemis -- You are Artemis.",
+            config.display()
         );
+        assert!(line.contains(&expected), "{line}");
         assert!(line.contains("result.md"), "{line}");
         assert!(line.contains("verdict-template.md"), "{line}");
     }
@@ -732,4 +853,138 @@ fn a_stalled_bridge_still_meets_its_deadline() {
     assert_eq!(out["late_verdict"], "PASS", "{out}");
     assert_eq!(out["watchdog_fired"], true, "{out}");
     assert!(out["overrun_s"].as_f64().unwrap() > 0.0, "{out}");
+}
+
+/// Each harness gets its launch argv from agentheon.toml: the plugin, the
+/// persona, the model and the task argv filled, never refused.
+#[test]
+fn every_harness_launches_with_its_task_argv() {
+    let fx = fixture();
+    let mut server = Server::scoped(&fx);
+    server.initialize();
+    let plugin = fx.root.join("plugins/agentheon");
+    let cases = [
+        (
+            "argus",
+            "claude",
+            "claude --agent agentheon:argus -p -- You are Argus.".to_owned(),
+        ),
+        (
+            "kairos",
+            "codex",
+            format!(
+                "codex exec --ephemeral -m fake/codex-standard -c model_instructions_file={}/codex/kairos.md -- You are Kairos.",
+                plugin.display()
+            ),
+        ),
+        (
+            "iris",
+            "copilot",
+            "copilot --no-auto-update --agent agentheon:iris --prompt=You are Iris.".to_owned(),
+        ),
+        (
+            "helios",
+            "grok",
+            format!(
+                "grok --agent {}/grok/helios.md --single=You are Helios.",
+                plugin.display()
+            ),
+        ),
+        (
+            "hestia",
+            "hermes",
+            "hermes -p hestia chat --oneshot --query=You are Hestia.".to_owned(),
+        ),
+    ];
+    for (deity, harness, argv) in &cases {
+        // The table's environment, then the deity's own identity.
+        let table_env = if *harness == "copilot" {
+            "COPILOT_AUTO_UPDATE=false "
+        } else {
+            ""
+        };
+        let argv =
+            format!("env {table_env}AGENTHEON_CALLER={deity} AGENTHEON_HARNESS={harness} {argv}");
+        let result = server.call(
+            "delegate_start",
+            json!({ "deity": deity, "handoff": HANDOFF }),
+        );
+        assert!(!is_error(&result), "{deity}: {result}");
+        let out = structured(&result);
+        assert_eq!(out["harness"], *harness, "{out}");
+        let terminal = out["terminal"].as_str().unwrap().to_owned();
+        let job = out["job"].as_str().unwrap().to_owned();
+        fx.address(&job);
+        let run = fx
+            .calls_starting("run ")
+            .into_iter()
+            .find(|r| r.contains(&terminal))
+            .unwrap_or_else(|| panic!("no hc run for {deity}"));
+        assert!(
+            run.contains(&format!(" --no-notify -- {argv}")),
+            "{deity}: {run}"
+        );
+        let cancel = server.call("delegate_cancel", json!({ "job": job }));
+        assert_eq!(structured(&cancel)["status"], "cancelled", "{cancel}");
+    }
+}
+
+/// An installed plugin is a copy with no checkout above it: the bridge finds
+/// the checkout in AGENTHEON_ROOT, and a working directory in
+/// AGENTHEON_WORKDIR, never in the plugin copy it was started in.
+#[test]
+fn root_and_workdir_come_from_the_environment_inside_a_plugin() {
+    let fx = fixture();
+    let plugin = fx.root.parent().unwrap().join("installed-plugin");
+    std::fs::create_dir_all(&plugin).unwrap();
+
+    // Neither root nor workdir: it serves, and refuses every delegation.
+    let mut cmd = base_command(&fx);
+    cmd.current_dir(&plugin).env("PLUGIN_ROOT", &plugin);
+    let mut server = Server::spawn(cmd);
+    server.initialize();
+    let result = server.call(
+        "delegate_start",
+        json!({ "deity": "artemis", "handoff": HANDOFF }),
+    );
+    assert_eq!(structured(&result)["code"], "root_unresolved", "{result}");
+    server.stop();
+
+    // The root from AGENTHEON_ROOT, still no workdir: refused.
+    let mut cmd = base_command(&fx);
+    cmd.current_dir(&plugin)
+        .env("PLUGIN_ROOT", &plugin)
+        .env("AGENTHEON_ROOT", &fx.root);
+    let mut server = Server::spawn(cmd);
+    server.initialize();
+    let result = server.call(
+        "delegate_start",
+        json!({ "deity": "artemis", "handoff": HANDOFF }),
+    );
+    assert_eq!(
+        structured(&result)["code"],
+        "workdir_unresolved",
+        "{result}"
+    );
+    server.stop();
+    assert!(fx.calls().is_empty(), "hc was called: {:?}", fx.calls());
+    assert!(!plugin.join(".agentheon").exists());
+
+    // Both from the environment: the deity runs in the workdir.
+    let mut cmd = base_command(&fx);
+    cmd.current_dir(&plugin)
+        .env("PLUGIN_ROOT", &plugin)
+        .env("AGENTHEON_ROOT", &fx.root)
+        .env("AGENTHEON_WORKDIR", &fx.work);
+    let mut server = Server::spawn(cmd);
+    server.initialize();
+    let (job, _) = start_artemis(&mut server);
+    fx.address(&job);
+    let run = fx.calls_starting("run ").pop().unwrap();
+    assert!(
+        run.contains(&format!(" --cwd {} ", fx.work.display())),
+        "{run}"
+    );
+    assert!(fx.job_dir(&job).join("job.json").is_file());
+    assert!(!plugin.join(".agentheon").exists());
 }

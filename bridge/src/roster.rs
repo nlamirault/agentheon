@@ -33,6 +33,8 @@ pub struct Deity {
     pub model: Option<String>,
     /// `handoffs:`, the slugs this deity may delegate to.
     pub handoffs: Vec<String>,
+    /// `capabilities:`; only a deity with `delegate` may delegate.
+    pub capabilities: Vec<String>,
 }
 
 /// Every deity of an agentheon checkout, by slug.
@@ -109,6 +111,7 @@ impl Deity {
             harness: scalar(&block, "harness").filter(|h| !h.is_empty()),
             model: scalar(&block, "model").filter(|m| !m.is_empty()),
             handoffs: list(&block, "handoffs"),
+            capabilities: list(&block, "capabilities"),
         }
     }
 }
@@ -190,6 +193,9 @@ aliases:
 tier: orchestrator
 color: "#d4a533"
 model: deep
+capabilities:
+  - delegate
+  - read
 # a comment inside the list does not end it
 handoffs:
   - gaia
@@ -213,6 +219,7 @@ handoffs:
         assert_eq!(zeus.model.as_deref(), Some("deep"));
         assert_eq!(zeus.harness, None);
         assert_eq!(zeus.handoffs, vec!["gaia", "hyperion"]);
+        assert_eq!(zeus.capabilities, vec!["delegate", "read"]);
     }
 
     #[test]
