@@ -8,13 +8,16 @@ SPDX-License-Identifier: Apache-2.0
 > **Reference** — factual and comprehensive. The canonical source is each
 > script's own header comment (`./<script> --help` or `help`). This page
 > documents the three operator-facing entry points: `agentheon.sh`,
-> `hack/set-model.sh`, and `hack/gateway.sh`.
+> `hack/set-model.sh`, and `hack/gateway.sh`, and the generator of the canonical
+> Agent Plugin, `hack/gen-plugin.sh`.
 
 Agentheon derives every Hermes profile from a single source of truth —
-`agents/<slug>/README.md` frontmatter. These scripts read that source and act on
-a Hermes home (`$HERMES_HOME`, default `~/.hermes`). All three are pure Bash,
-`set -euo pipefail`, colourised (auto-off when stdout is not a TTY or
-`NO_COLOR=1`), and expose their header comment via `--help` / `help`.
+`agents/<slug>/README.md` frontmatter. The three operator scripts read that
+source and act on a Hermes home (`$HERMES_HOME`, default `~/.hermes`). All
+three are pure Bash, `set -euo pipefail`, colourised (auto-off when stdout is
+not a TTY or `NO_COLOR=1`), and expose their header comment via `--help` /
+`help`. `hack/gen-plugin.sh` reads the same source and writes into the
+repository instead.
 
 ## `agentheon.sh` — install the pantheon
 
@@ -231,8 +234,64 @@ is a YAML list, which `hermes config set` cannot write.
 | `BWS_ACCESS_TOKEN` | *(unset)*   | Bitwarden bootstrap token, written to the default `.env` on install. |
 | `NO_COLOR=1`       | —           | Disable ANSI colour.                                                 |
 
+## `hack/gen-plugin.sh` — generate the canonical Agent Plugin
+
+Generates `plugins/agentheon/`, the harness-neutral package of the pantheon
+(ADR-0007): an [Agent Plugins](https://agent-plugins.org/) 1.0.0
+`plugin.json`, one Claude Code agent file per deity, and every vendored skill
+once. The output is committed; see [Canonical Agent Plugin](plugin.md) for its
+format.
+
+### Usage
+
+```bash
+hack/gen-plugin.sh            # regenerate plugins/agentheon/
+hack/gen-plugin.sh --check    # fail if plugins/agentheon/ differs from a fresh render
+hack/gen-plugin.sh --help
+```
+
+It needs Bash 4.4 or later, `git` and `shasum`, and no harness CLI. It reads
+`agents/*/README.md`, `agents/*/skills/`, `agentheon.toml`
+(`[harness.claude.models]`, `[harness.claude.capabilities]`) and
+`team/baseline-contract.md`. The prompt text comes from the helpers the Hermes
+generators use (`soul_block`, `operating_guide` and `baseline_contract` in
+`hack/lib-frontmatter.sh`).
+
+### What it writes
+
+| Path                                 | Content                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `plugins/agentheon/plugin.json`      | Agent Plugins 1.0.0 manifest.                                                              |
+| `plugins/agentheon/agents/<slug>.md` | Frontmatter (`name`, `description`, `model`, `tools`, `skills`) and the rendered prompt.   |
+| `plugins/agentheon/skills/<name>/`   | Copy of `agents/<slug>/skills/<name>/`, once per skill name.                               |
+
+A run replaces the whole `plugins/agentheon/` directory, so a deleted agent or
+skill disappears from the plugin too.
+
+### When it fails
+
+- Two deities vendor different content under one skill name.
+- A `SKILL.md` `name:` differs from its directory name.
+- A rendered agent lacks the baseline contract, verbatim.
+- A deity has the `delegate` capability but no `handoffs` (it would get a bare
+  `Agent` tool).
+- `agentheon.toml` has no Claude model for a deity's model tier.
+- With `--check`: any difference with the committed `plugins/agentheon/` (a
+  changed, extra or missing file, or an executable bit).
+
+### Make targets
+
+| Command             | Runs                                                   |
+| ------------------- | ------------------------------------------------------ |
+| `make plugin`       | `./hack/gen-plugin.sh`                                 |
+| `make plugin-check` | `./hack/gen-plugin.sh --check`, in `make agents-check` |
+
+The `Agents` workflow and the `agents-plugin` pre-commit hook run the same
+check.
+
 ## See also
 
+- [Canonical Agent Plugin](plugin.md) — the generated package and its format.
 - [Cron catalog and schedule schema](crons.md) — what the gateway fires.
 - [Agent catalog and profile schema](agents.md) — the frontmatter these scripts read.
 - [Install the pantheon](../how-to/install-the-pantheon.md) — task-oriented walkthrough.

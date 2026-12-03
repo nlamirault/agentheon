@@ -99,11 +99,22 @@ This creates `$HERMES_HOME/profiles/<name>`, writes the SOUL.md managed block,
 seeds shared context into `$HERMES_HOME/team/company/`, and rebuilds
 `routing.md` from every agent's frontmatter.
 
+Then regenerate the canonical Agent Plugin, which is committed:
+
+```bash
+make plugin
+```
+
+This writes `plugins/agentheon/agents/<name>.md` and copies the agent's
+vendored skills to `plugins/agentheon/skills/`. A skill listed but not vendored
+is not preloaded in the plugin. See [Canonical Agent Plugin](../reference/plugin.md).
+
 ### 5. Verify and commit
 
 ```bash
+make agents-check             # schema, routing, roster, evals, plugin in sync
 pre-commit run --all-files    # license, secrets, whitespace, shebang
-git add agents/<name>/
+git add agents/<name>/ plugins/agentheon/
 git commit -s -m "feat(<name>): add <Deity> for <domain>"
 ```
 
@@ -112,6 +123,7 @@ Commit must use Conventional Commits with a scope and be DCO-signed (`-s`).
 ## Verify it worked
 
 - `team/routing.md` (after regeneration) lists the new agent with its handoffs.
+- `plugins/agentheon/agents/<name>.md` exists and `make plugin-check` passes.
 - `pre-commit run --all-files` passes — SPDX header and DCO are present.
 
 ## Related

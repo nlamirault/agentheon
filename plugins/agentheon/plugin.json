@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentheon",
+  "description": "The Agentheon pantheon: Greek-deity software-engineering agents. Zeus routes, executives own a domain, specialists do the work through quality gates. Generated from agents/ by hack/gen-plugin.sh.",
+  "author": {
+    "name": "Nicolas Lamirault"
+  },
+  "homepage": "https://github.com/nlamirault/agentheon",
+  "repository": "https://github.com/nlamirault/agentheon",
+  "license": "Apache-2.0",
+  "keywords": ["agents", "subagents", "skills", "orchestration", "pantheon"]
+}

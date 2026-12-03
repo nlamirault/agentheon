@@ -11,7 +11,8 @@ keywords = ["SPDX-License-Identifier"]
 includes = ["*.yml", "*.yaml", "*.toml", "*.sh", "Makefile"]
 
 # agents/*/skills/** are vendored third-party skill packages — keep their upstream
-# license/headers intact; never stamp our SPDX header on them.
+# license/headers intact; never stamp our SPDX header on them. plugins/*/skills/**
+# are their generated copies (hack/gen-plugin.sh), kept byte-identical.
 excludes = [
   "hack/header.txt",
   "*.json",
@@ -21,4 +22,5 @@ excludes = [
   "target/*",
   ".git/*",
   "agents/*/skills/**",
+  "plugins/*/skills/**",
 ]

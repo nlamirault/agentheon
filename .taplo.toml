@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
 # SPDX-License-Identifier: Apache-2.0
 
-# Vendored third-party skill packages — leave their TOML untouched.
-exclude = ["agents/*/skills/**"]
+# Vendored third-party skill packages and their generated copies in the plugin
+# (hack/gen-plugin.sh) — leave their TOML untouched.
+exclude = ["agents/*/skills/**", "plugins/*/skills/**"]
 
 [formatting]
 align_entries = false

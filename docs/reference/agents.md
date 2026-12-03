@@ -114,6 +114,10 @@ Outputs: `$HERMES_HOME/profiles/<name>/SOUL.md` (managed block + preserved
 custom additions) and `$HERMES_HOME/team/company/` (seeded shared context and
 regenerated `routing.md`).
 
+`hack/gen-plugin.sh` renders the same profiles into the committed
+[canonical Agent Plugin](plugin.md) (`plugins/agentheon/`), mapping `model`,
+`capabilities` and `handoffs` through `[harness.claude.*]`.
+
 ## Engineering conventions
 
 - **Conventional Commits** with a scope: `feat(zeus): ...`.
