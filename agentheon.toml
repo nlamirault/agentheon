@@ -31,10 +31,16 @@ plugin = "agentheon"
 #   eligible_tiers  deity tiers (frontmatter `tier:`) the harness may host.
 #                   Orchestrator and executive only where the harness itself
 #                   restricts a deity to read + delegate (ADR-0007).
-#   launch          argv the launcher (#97) and the bridge (#96) run. {slug} is
-#                   the deity slug, {plugin} the root `plugin` above, {persona}
-#                   the absolute path of the deity's `persona` file, {model} the
-#                   model of the deity's tier in [.models].
+#   launch          argv the bridge (#96) runs, and the launcher (#97) where no
+#                   `interactive` is set. {slug} is the deity slug, {plugin}
+#                   the root `plugin` above, {persona} the absolute path of
+#                   the deity's `persona` file, {model} the model of the
+#                   deity's tier in [.models].
+#   interactive     argv the launcher (hack/launch.sh, #97) runs for a session
+#                   the operator steers, where `launch` is headless; without
+#                   it, the launcher runs `launch`. Same placeholders, plus
+#                   {root}. An argv with no {slug} and no {persona} starts the
+#                   harness's default agent, the orchestrator.
 #   launch_env      KEY=VALUE pairs set for the launch.
 #   task            argv appended to `launch` to hand a deity its task in one
 #                   headless run; {task} is the task text, as one argument. It
@@ -90,6 +96,9 @@ launch = [
 ]
 # `codex exec [OPTIONS] [PROMPT]`, codex-cli 0.173.0.
 task = ["--", "{task}"]
+# `codex [OPTIONS] [PROMPT]`, codex-cli 0.173.0: the TUI, with the persona
+# (#102 x1). `codex exec` reads its prompt from stdin when it has none.
+interactive = ["codex", "-m", "{model}", "-c", "model_instructions_file={persona}"]
 # Plain Markdown that replaces Codex's built-in instructions.
 persona = "plugins/agentheon/codex/{slug}.md"
 
@@ -175,6 +184,10 @@ eligible_tiers = ["orchestrator", "executive", "specialist"]
 launch = ["opencode", "run", "--standalone", "--agent", "{slug}"]
 # `opencode run [<message...>]`, opencode 2.4.1.
 task = ["--", "{task}"]
+# `opencode [<directory>]`, opencode 2.4.1: the TUI, which starts the
+# default_agent, Zeus. `opencode run` with no message stops on "You must
+# provide a message".
+interactive = ["opencode"]
 persona = "plugins/agentheon/opencode/agents/{slug}.md"
 # OpenCode reads agents/ and opencode.json from this directory instead of
 # ~/.config/opencode (`opencode debug config`, 2.4.1).

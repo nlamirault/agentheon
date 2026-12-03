@@ -103,7 +103,25 @@ manifests-check: ## Fail if the per-runtime manifests or persona adapters are ou
 	@./hack/gen-manifests.sh --check
 
 .PHONY: agents-check
-agents-check: agents-validate agents-routing-check agents-roster-check agents-eval plugin-check manifests-check ## Run all agent checks (validate + routing/roster/plugin/manifests sync + evals)
+agents-check: agents-validate agents-routing-check agents-roster-check agents-eval plugin-check manifests-check launch-check ## Run all agent checks (validate + routing/roster/plugin/manifests sync + evals + launcher)
+
+##@ Herdr
+
+# Launcher variables: HARNESS (an agentheon.toml harness), AGENT (a deity slug,
+# task only), BRANCH (task only), DRY_RUN=1 to print the launch and start nothing.
+LAUNCH_FLAGS = $(if $(HARNESS),--harness $(HARNESS)) $(if $(DRY_RUN),--dry-run)
+
+.PHONY: up
+up: ## Start Zeus in the Herdr space "agentheon" (HARNESS=claude|opencode|hermes, DRY_RUN=1)
+	@./hack/launch.sh up $(LAUNCH_FLAGS)
+
+.PHONY: task
+task: guard-BRANCH ## Start Zeus or AGENT in a new worktree and Herdr space (BRANCH=..., HARNESS=..., AGENT=..., DRY_RUN=1)
+	@./hack/launch.sh task "$(BRANCH)" $(LAUNCH_FLAGS) $(if $(AGENT),--agent $(AGENT))
+
+.PHONY: launch-check
+launch-check: ## Dry-run the launcher for every harness and check its refusals
+	@./hack/test-launch.sh
 
 ##@ Crons
 

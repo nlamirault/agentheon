@@ -35,7 +35,12 @@ same version, so rerun it after each change to `bridge/`.
 A harness starts it as an MCP server. Its tools then show as
 `mcp__agentheon__delegate` in Claude Code when the launcher
 ([#97](https://github.com/nlamirault/agentheon/issues/97)) passes the server
-as `agentheon` with `--mcp-config`.
+as `agentheon` with `--mcp-config`. The launcher, `hack/launch.sh`
+([scripts reference](scripts.md#hacklaunchsh--start-a-deity-from-herdr)),
+starts the server for Zeus and the executives as
+`agentheon-bridge serve --root <checkout>`: in Claude Code with `--mcp-config`
+and `--strict-mcp-config`, in OpenCode through `OPENCODE_CONFIG_CONTENT`, with
+the caller and the Herdr scope set explicitly.
 
 ## Contract with the launcher
 

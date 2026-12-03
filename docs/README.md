@@ -36,13 +36,14 @@ Task-oriented guides for specific goals.
 - [Manage provider API keys with Bitwarden](how-to/manage-secrets.md)
 - [Connect a knowledge vault (Obsidian, or any Markdown editor)](how-to/connect-a-knowledge-vault.md)
 - [Smoke-test the plugin in each harness](how-to/smoke-test-each-harness.md)
+- [Start the pantheon from Herdr](how-to/start-the-pantheon-from-herdr.md)
 
 ## Reference
 
 Complete technical specifications: agent profiles, routing, conventions.
 
 - [Agent catalog and profile schema](reference/agents.md)
-- [Scripts reference: agentheon.sh, set-model.sh, gateway.sh, gen-plugin.sh](reference/scripts.md)
+- [Scripts reference: agentheon.sh, launch.sh, set-model.sh, gateway.sh, gen-plugin.sh](reference/scripts.md)
 - [Canonical Agent Plugin: plugins/agentheon/](reference/plugin.md)
 
 ## Explanation

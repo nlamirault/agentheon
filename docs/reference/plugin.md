@@ -136,10 +136,10 @@ tools: Agent(agentheon:gaia, agentheon:hades, …), mcp__agentheon__delegate, Re
   rule (ADR-0007).
 - `mcp__agentheon__delegate` is the `delegate` tool of the bridge
   ([#96](https://github.com/nlamirault/agentheon/issues/96)) when the launcher
-  ([#97](https://github.com/nlamirault/agentheon/issues/97)) passes its server
-  as `agentheon` with `--mcp-config`. Claude Code 2.1.331 does not load the
-  plugin's `mcp.json` (it reads a plugin's `.mcp.json`), so the plugin adds no
-  second server, under another tool name, in Claude.
+  (`hack/launch.sh`, [#97](https://github.com/nlamirault/agentheon/issues/97))
+  passes its server as `agentheon` with `--mcp-config`. Claude Code 2.1.331
+  does not load the plugin's `mcp.json` (it reads a plugin's `.mcp.json`), so
+  the plugin adds no second server, under another tool name, in Claude.
 
 ### Skills
 
@@ -314,23 +314,33 @@ only. ADR-0007 records the gap in its guarantee table.
 
 `agentheon.toml` carries what fills each launch argv:
 
-| Key           | Where       | Fills                                                                                                                                                                                                             |
-| ------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugin`      | root        | `{plugin}`: `agentheon`.                                                                                                                                                                                          |
-| `persona`     | per harness | `{persona}`: the path, relative to the Agentheon checkout (the bridge's `--root`), `{slug}` filled.                                                                                                               |
-| `persona_env` | per harness | Environment for the launch; `{root}` is the absolute path of the checkout.                                                                                                                                        |
-| `task`        | per harness | Argv appended to `launch` for a headless task; `{task}` is the task, as one argument, after `--` or bound as `--<option>={task}`, so a task starting with `-` is never a flag (`validate-agents.sh` enforces it). |
-| `[.models]`   | per harness | `{model}` (Codex's launch), from the deity's tier.                                                                                                                                                                |
+| Key           | Where       | Fills                                                                                                                                                                                                               |
+| ------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugin`      | root        | `{plugin}`: `agentheon`.                                                                                                                                                                                            |
+| `persona`     | per harness | `{persona}`: the path, relative to the Agentheon checkout (the bridge's `--root`), `{slug}` filled.                                                                                                                 |
+| `persona_env` | per harness | Environment for the launch; `{root}` is the absolute path of the checkout.                                                                                                                                          |
+| `task`        | per harness | Argv appended to `launch` for a headless task; `{task}` is the task, as one argument, after `--` or bound as `--<option>={task}`, so a task starting with `-` is never a flag (`validate-agents.sh` enforces it).   |
+| `[.models]`   | per harness | `{model}` (Codex's launch), from the deity's tier.                                                                                                                                                                  |
+| `interactive` | per harness | Launcher only: the argv of a session the operator steers, where `launch` is headless (`codex exec`, `opencode run`). Same placeholders; one with no `{slug}` and no `{persona}` starts the harness's default agent. |
 
-The bridge reads every one of them, on each call
+The bridge reads every one of them but `interactive`, on each call
 ([Launch argv](bridge.md#launch-argv)), and refuses a deity whose `persona`
 file is missing before anything starts. The OpenCode `launch` passes
 `--standalone`: a running OpenCode background service keeps its own config and
 ignores `OPENCODE_CONFIG_DIR`.
 
+The launcher, [`hack/launch.sh`](scripts.md#hacklaunchsh--start-a-deity-from-herdr),
+reads every key but `task`: it runs `interactive`, else `launch`, with
+`launch_env` and `persona_env`, fills `{plugin}`, `{slug}`, `{persona}`,
+`{model}` and `{root}` (the absolute path of the checkout), and refuses a
+deity whose `persona` file is missing. For Claude Code and Copilot it loads
+this plugin with `--plugin-dir`, so neither needs it installed.
+
 ## Not in this plugin
 
-- The launcher: [#97](https://github.com/nlamirault/agentheon/issues/97).
+- The launcher: `hack/launch.sh`
+  ([#97](https://github.com/nlamirault/agentheon/issues/97),
+  [Start the pantheon from Herdr](../how-to/start-the-pantheon-from-herdr.md)).
 - The bridge binary: `make bridge-install` puts it on `PATH`
   ([bridge reference](bridge.md#usage)).
 
