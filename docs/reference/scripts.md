@@ -239,8 +239,8 @@ is a YAML list, which `hermes config set` cannot write.
 
 Generates `plugins/agentheon/`, the harness-neutral package of the pantheon
 (ADR-0007): an [Agent Plugins](https://agent-plugins.org/) 1.0.0
-`plugin.json`, one Claude Code agent file per deity, and every vendored skill
-once. The output is committed; see [Canonical Agent Plugin](plugin.md) for its
+`plugin.json` and `mcp.json`, one Claude Code agent file per deity, and every
+vendored skill once. The output is committed; see [Canonical Agent Plugin](plugin.md) for its
 format.
 
 ### Usage
@@ -263,6 +263,7 @@ generators use (`soul_block`, `operating_guide` and `baseline_contract` in
 | Path                                 | Content                                                                                    |
 | ------------------------------------ | ------------------------------------------------------------------------------------------ |
 | `plugins/agentheon/plugin.json`      | Agent Plugins 1.0.0 manifest.                                                              |
+| `plugins/agentheon/mcp.json`         | Agent Plugins 1.0.0 MCP configuration: the `agentheon` server, `agentheon-bridge serve`.   |
 | `plugins/agentheon/agents/<slug>.md` | Frontmatter (`name`, `description`, `model`, `tools`, `skills`) and the rendered prompt.   |
 | `plugins/agentheon/skills/<name>/`   | Copy of `agents/<slug>/skills/<name>/`, once per skill name.                               |
 

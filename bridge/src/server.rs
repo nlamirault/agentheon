@@ -47,8 +47,9 @@ const SETTLE: Duration = Duration::from_secs(60);
 /// Server-wide settings.
 #[derive(Clone, Debug)]
 pub struct ServeSettings {
-    /// The agentheon checkout: `agents/`, `agentheon.toml`.
-    pub root: PathBuf,
+    /// The agentheon checkout: `agents/`, `agentheon.toml`. `None`: neither
+    /// `--root` nor `AGENTHEON_ROOT` named one; every delegation is refused.
+    pub root: Option<PathBuf>,
     pub default_deadline: Duration,
     pub max_deadline: Duration,
     /// Zero sends no progress.
@@ -273,12 +274,20 @@ impl<T: Transport> Bridge<T> {
     fn prepare<'a>(&self, args: &'a JsonObject) -> Result<Prepared<'a>, Reply> {
         let deity = str_arg(args, "deity")?;
         let handoff = str_arg(args, "handoff")?;
-        let root = &self.settings.root;
+        let Some(root) = &self.settings.root else {
+            return Err(Reply::Refused(Refusal::new(
+                RefusalCode::RootUnresolved,
+                format!(
+                    "no Agentheon checkout: start the bridge with --root or set {} in its environment",
+                    guard::ENV_ROOT
+                ),
+            )));
+        };
         let table = LaunchTable::load(root).map_err(|e| Reply::Failed(e.to_string()))?;
         let roster = Roster::load(root).map_err(|e| Reply::Failed(e.to_string()))?;
         let template = HandoffTemplate::load(root).map_err(|e| Reply::Failed(e.to_string()))?;
-        let plan =
-            guard::plan(&roster, &table, &self.settings.caller, deity).map_err(Reply::Refused)?;
+        let plan = guard::plan(&roster, &table, &self.settings.caller, deity, root)
+            .map_err(Reply::Refused)?;
         guard::check_handoff(handoff, &template.handoff_heading).map_err(Reply::Refused)?;
         let max = self.settings.max_deadline.as_secs();
         let deadline = match args.get("deadline_s") {

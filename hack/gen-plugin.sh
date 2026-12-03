@@ -17,13 +17,15 @@ set -euo pipefail
 #                      handoffs as an Agent(agentheon:<slug>, ...) allowlist,
 #                      and its vendored skills preloaded.
 #   skills/<name>/     every vendored skill (agents/*/skills/<name>/), once.
+#   mcp.json           the delegate() bridge as the stdio MCP server `agentheon`
+#                      (#96), for Agent Plugins clients (see emit_mcp_config).
 #
 # Agent Plugins 1.0.0 defines two portable components, skills/ and mcp.json;
 # agents/ follows the Claude Code plugin layout, which Claude Code reads with no
 # manifest of its own. The per-runtime manifests and persona adapters in the
 # same directory (manifest_plugin_paths in hack/lib-frontmatter.sh) belong to
 # hack/gen-manifests.sh (#95): this script skips them in --check and keeps them
-# on a rewrite. The delegate MCP server entry is #96 (see emit_mcp_config).
+# on a rewrite.
 #
 # Fails when two deities vendor different content under one skill name, when a
 # SKILL.md `name:` differs from its directory, or when a rendered agent lacks
@@ -53,6 +55,10 @@ HARNESS="claude"
 # A deity with the delegate capability lists mcp__<server>__delegate.
 DELEGATE_SERVER="agentheon"
 DELEGATE_TOOL="mcp__${DELEGATE_SERVER}__delegate"
+# The bridge binary on PATH (`make bridge-install`) and the MCP configuration
+# schema of the same Agent Plugins version as plugin.json.
+DELEGATE_COMMAND="agentheon-bridge"
+MCP_SCHEMA="${PLUGIN_SCHEMA%/plugin.schema.json}/mcp.schema.json"
 # Where the operating guide points for the shared team files: the plugin ships
 # none, so it names the repository's team/ directory.
 SHARED_CONTEXT="\`team/\` of the [Agentheon repository](${REPO_URL}/tree/main/team)"
@@ -61,7 +67,7 @@ MODE="write"
 case "${1:-}" in
   "")      ;;
   --check) MODE="check" ;;
-  -h | --help) sed -n '7,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h | --help) sed -n '7,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *)       echo "🔴 unknown argument: $1 (try --help)"; exit 1 ;;
 esac
 
@@ -213,10 +219,29 @@ render_manifest() {
 JSON
 }
 
-# emit_mcp_config DIR -> the MCP configuration of the plugin. Nothing yet: the
-# delegate() bridge (#96) adds its server here, as mcp.json (Agent Plugins
-# 1.0.0, same $schema version as plugin.json) under the name $DELEGATE_SERVER.
-emit_mcp_config() { :; }
+# emit_mcp_config DIR -> DIR/mcp.json, the MCP configuration of the plugin
+# (Agent Plugins 1.0.0, section 7.2): the delegate() bridge (#96) as the stdio
+# server $DELEGATE_SERVER. Its $schema carries the version of plugin.json, as
+# the spec requires. The command is the installed binary (`make
+# bridge-install`). No --root: an installed plugin is a copy of this directory
+# with no checkout above it, and a client expands only ${PLUGIN_ROOT} and
+# ${PLUGIN_DATA}, so the bridge reads AGENTHEON_ROOT (and AGENTHEON_WORKDIR,
+# the caller and the Herdr scope) from its environment. Claude Code reads
+# .mcp.json, not this file: it gets the server from the launcher (#97).
+emit_mcp_config() {
+  cat > "$1/mcp.json" <<JSON
+{
+  "\$schema": $(json_str "$MCP_SCHEMA"),
+  "mcpServers": {
+    $(json_str "$DELEGATE_SERVER"): {
+      "type": "stdio",
+      "command": $(json_str "$DELEGATE_COMMAND"),
+      "args": ["serve"]
+    }
+  }
+}
+JSON
+}
 
 # index_skills -> SKILL_MANIFEST[agents/<slug>/skills/<name>], one line per
 # file: exec bit, sha256, path; and SKILL_IGNORED[...], the files git ignores

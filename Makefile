@@ -197,6 +197,11 @@ bridge-build: check-cargo ## Build the delegate() MCP bridge (bridge/)
 	@echo -e "$(INFO)$(INFO_COLOR)[Bridge] Building $(NO_COLOR)"
 	@cd $(BRIDGE_DIR) && cargo build --release --locked
 
+.PHONY: bridge-install
+bridge-install: check-cargo ## Install agentheon-bridge on PATH (cargo install into CARGO_INSTALL_ROOT/bin, default ~/.cargo/bin)
+	@echo -e "$(INFO)$(INFO_COLOR)[Bridge] Installing agentheon-bridge $(NO_COLOR)"
+	@cargo install --path $(BRIDGE_DIR) --locked
+
 .PHONY: bridge-check
 bridge-check: check-cargo ## Run the bridge checks (cargo fmt, clippy, tests)
 	@echo -e "$(INFO)$(INFO_COLOR)[Bridge] Checking $(NO_COLOR)"

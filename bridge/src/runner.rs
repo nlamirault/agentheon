@@ -457,13 +457,58 @@ pub async fn monitor<T: Transport>(
     finish(dir, &mut record, ended)
 }
 
-/// Where the manager keeps jobs and how it runs them.
+/// Where the deities run and the jobs are kept.
 #[derive(Clone, Debug)]
-pub struct ManagerSettings {
+pub struct Workspace {
     /// The deity's working directory.
     pub workdir: PathBuf,
     /// One directory per job under it.
     pub state_dir: PathBuf,
+}
+
+impl Workspace {
+    /// The workspace of a bridge. `workdir` is the one asked for
+    /// (`--workdir`, else `AGENTHEON_WORKDIR`); without it, the current
+    /// directory `cwd`, unless it lies inside `plugin_root`, the installed
+    /// plugin an Agent Plugins client started the bridge from: that copy is
+    /// no project, so there is no workspace. The jobs go to `state_dir`, else
+    /// to `<workdir>/.agentheon/jobs`.
+    pub fn resolve(
+        workdir: Option<PathBuf>,
+        cwd: PathBuf,
+        plugin_root: Option<&Path>,
+        state_dir: Option<PathBuf>,
+    ) -> Option<Self> {
+        let workdir = match workdir {
+            Some(dir) => dir,
+            None if plugin_root.is_some_and(|root| is_inside(&cwd, root)) => return None,
+            None => cwd,
+        };
+        let state_dir = state_dir.unwrap_or_else(|| workdir.join(".agentheon").join("jobs"));
+        Some(Self { workdir, state_dir })
+    }
+}
+
+/// Whether `path` is `base` or lies under it, symbolic links resolved when
+/// both exist.
+fn is_inside(path: &Path, base: &Path) -> bool {
+    match (path.canonicalize(), base.canonicalize()) {
+        (Ok(path), Ok(base)) => path.starts_with(base),
+        _ => path.starts_with(base),
+    }
+}
+
+/// Why a bridge has no [`Workspace`]: started by an Agent Plugins client,
+/// which runs a plugin's server in the installed plugin copy.
+pub const WORKDIR_UNRESOLVED: &str = "no working directory for the deities: the bridge was started inside an installed plugin \
+     (PLUGIN_ROOT), which is not a project; pass --workdir or set AGENTHEON_WORKDIR in the bridge's environment";
+
+/// Where the manager keeps jobs and how it runs them.
+#[derive(Clone, Debug)]
+pub struct ManagerSettings {
+    /// `None`: no working directory resolved; every start and every job
+    /// lookup is refused.
+    pub workspace: Option<Workspace>,
     pub terminal_prefix: String,
     pub grace: Duration,
     /// `None`: no Herdr scope resolved; every start is refused.
@@ -557,10 +602,13 @@ impl<T: Transport> Manager<T> {
                  (Codex does not pass them to MCP servers), or start it with --allow-default-herdr-scope",
             )));
         };
-        std::fs::create_dir_all(&settings.state_dir).map_err(|source| {
-            StartError::Failed(Error::io("create", &settings.state_dir, source))
+        let Some(workspace) = &settings.workspace else {
+            return Err(StartError::Refused(workdir_unresolved()));
+        };
+        std::fs::create_dir_all(&workspace.state_dir).map_err(|source| {
+            StartError::Failed(Error::io("create", &workspace.state_dir, source))
         })?;
-        let (id, dir) = create_job_dir(&settings.state_dir).map_err(StartError::Failed)?;
+        let (id, dir) = create_job_dir(&workspace.state_dir).map_err(StartError::Failed)?;
         std::fs::write(dir.handoff(), handoff)
             .map_err(|source| StartError::Failed(Error::io("write", dir.handoff(), source)))?;
         std::fs::write(dir.verdict_template(), verdict_template).map_err(|source| {
@@ -578,10 +626,10 @@ impl<T: Transport> Manager<T> {
             terminal: terminal_name(&settings.terminal_prefix, &plan.deity.slug, &id),
             address: None,
             scope,
-            workdir: settings.workdir.clone(),
+            workdir: workspace.workdir.clone(),
             handoff_file: dir.handoff(),
             result_file: dir.result(),
-            argv: plan.argv.clone(),
+            argv: Vec::new(),
             deadline_s: deadline.as_secs(),
             grace_s: settings.grace.as_secs(),
             clock: clock::DEADLINE_CLOCK_NAME.to_owned(),
@@ -592,9 +640,10 @@ impl<T: Transport> Manager<T> {
             watchdog_pid: None,
             outcome: None,
         };
-        record
-            .argv
-            .push(prompt(&record, &plan.deity.name, &dir.verdict_template()));
+        // The harness's `task` argv hands the prompt over as one argument.
+        record.argv =
+            plan.launch
+                .command(&prompt(&record, &plan.deity.name, &dir.verdict_template()));
         dir.save(&record).map_err(StartError::Failed)?;
         tracing::info!(job = %id, caller = %record.caller, deity = %record.deity, harness = %record.harness, "job created");
         let handle = Arc::new(JobHandle::from_record(&record, dir, sync, false));
@@ -620,11 +669,14 @@ impl<T: Transport> Manager<T> {
             }
             return Ok(Attached::Live(Arc::clone(handle)));
         }
-        let dir = JobDir::new(self.settings.state_dir.join(id));
+        let Some(workspace) = &self.settings.workspace else {
+            return Err(workdir_unresolved());
+        };
+        let dir = JobDir::new(workspace.state_dir.join(id));
         if !dir.record().is_file() {
             return Err(Refusal::new(
                 RefusalCode::UnknownJob,
-                format!("no job {id} under {}", self.settings.state_dir.display()),
+                format!("no job {id} under {}", workspace.state_dir.display()),
             ));
         }
         let record = dir
@@ -683,6 +735,10 @@ impl<T: Transport> Manager<T> {
     }
 }
 
+fn workdir_unresolved() -> Refusal {
+    Refusal::new(RefusalCode::WorkdirUnresolved, WORKDIR_UNRESOLVED)
+}
+
 fn not_yours(id: &str) -> Refusal {
     Refusal::new(
         RefusalCode::NotYourJob,
@@ -720,7 +776,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
-    use crate::guard::Caller;
+    use crate::guard::{Caller, Launch};
     use crate::job::ScopeSource;
     use crate::roster::Deity;
     use crate::transport::{AgentStatus, TerminalView, TransportError};
@@ -932,8 +988,10 @@ mod tests {
 
     fn settings(dir: &Path) -> ManagerSettings {
         ManagerSettings {
-            workdir: dir.to_path_buf(),
-            state_dir: dir.join(".agentheon").join("jobs"),
+            workspace: Some(Workspace {
+                workdir: dir.to_path_buf(),
+                state_dir: dir.join(".agentheon").join("jobs"),
+            }),
             terminal_prefix: "agentheon".into(),
             grace: Duration::from_secs(1),
             scope: Some(HerdrScope {
@@ -959,14 +1017,19 @@ mod tests {
                 harness: Some("opencode".into()),
                 model: None,
                 handoffs: vec![],
+                capabilities: vec!["read".into()],
             },
             harness: "opencode".into(),
-            argv: vec![
-                "opencode".into(),
-                "run".into(),
-                "--agent".into(),
-                "artemis".into(),
-            ],
+            launch: Launch {
+                argv: vec![
+                    "opencode".into(),
+                    "run".into(),
+                    "--agent".into(),
+                    "artemis".into(),
+                ],
+                task: vec!["--".into(), "{task}".into()],
+                persona: None,
+            },
         }
     }
 
@@ -1013,7 +1076,11 @@ mod tests {
         let launches = lock(&fake.launches).clone();
         assert_eq!(launches.len(), 2);
         assert_ne!(launches[0].0, launches[1].0);
-        let prompt = launches[0].1.last().unwrap();
+        let argv = &launches[0].1;
+        assert_eq!(argv[..5], ["opencode", "run", "--agent", "artemis", "--"]);
+        assert_eq!(argv.len(), 6, "the prompt is one argument: {argv:?}");
+        let prompt = &argv[5];
+        assert!(prompt.starts_with("You are Artemis."), "{prompt}");
         assert!(prompt.contains(".agentheon/jobs/"), "{prompt}");
         assert!(prompt.contains("result.md"), "{prompt}");
         assert!(prompt.contains("verdict-template.md"), "{prompt}");
@@ -1075,6 +1142,53 @@ mod tests {
         assert!(lock(&fake.launches).is_empty());
     }
 
+    #[test]
+    fn a_bridge_started_inside_a_plugin_has_no_workspace_of_its_own() {
+        let dir = tempfile::tempdir().unwrap();
+        let plugin = dir.path().join("plugin");
+        let project = dir.path().join("project");
+        std::fs::create_dir_all(plugin.join("sub")).unwrap();
+        std::fs::create_dir_all(&project).unwrap();
+        // Started in the plugin copy, nothing asked for: none.
+        assert!(Workspace::resolve(None, plugin.clone(), Some(&plugin), None).is_none());
+        assert!(Workspace::resolve(None, plugin.join("sub"), Some(&plugin), None).is_none());
+        // Asked for, or started elsewhere: there is one.
+        let asked =
+            Workspace::resolve(Some(project.clone()), plugin.clone(), Some(&plugin), None).unwrap();
+        assert_eq!(asked.workdir, project);
+        assert_eq!(asked.state_dir, project.join(".agentheon").join("jobs"));
+        let here = Workspace::resolve(None, project.clone(), Some(&plugin), None).unwrap();
+        assert_eq!(here.workdir, project);
+        let plain =
+            Workspace::resolve(None, project.clone(), None, Some(dir.path().join("s"))).unwrap();
+        assert_eq!(plain.state_dir, dir.path().join("s"));
+    }
+
+    #[tokio::test]
+    async fn no_workspace_no_start_and_no_lookup() {
+        let dir = tempfile::tempdir().unwrap();
+        let fake = Arc::new(Fake::default());
+        let mut settings = settings(dir.path());
+        settings.workspace = None;
+        let manager = Manager::new(Arc::clone(&fake), settings);
+        let err = manager
+            .start(
+                &plan(),
+                "# Handoff\n",
+                VERDICT,
+                Duration::from_secs(60),
+                false,
+            )
+            .unwrap_err();
+        assert!(matches!(err, StartError::Refused(r) if r.code == RefusalCode::WorkdirUnresolved));
+        assert_eq!(
+            manager.attach("1-000000", "zeus").unwrap_err().code,
+            RefusalCode::WorkdirUnresolved
+        );
+        assert!(lock(&fake.launches).is_empty());
+        assert!(!dir.path().join(".agentheon").exists());
+    }
+
     #[tokio::test]
     async fn wait_reattaches_to_a_job_file_after_a_restart() {
         let dir = tempfile::tempdir().unwrap();
@@ -1082,7 +1196,12 @@ mod tests {
         *lock(&fake.view) = live();
         let settings = settings(dir.path());
         // A job left running by a bridge that is gone.
-        let job_dir = settings.state_dir.join("1796231654-3fa97f");
+        let job_dir = settings
+            .workspace
+            .as_ref()
+            .unwrap()
+            .state_dir
+            .join("1796231654-3fa97f");
         std::fs::create_dir_all(&job_dir).unwrap();
         let (_, mut record) = running(&job_dir, Duration::from_secs(60));
         record.job = "1796231654-3fa97f".into();

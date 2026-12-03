@@ -168,8 +168,11 @@ web = ["web_search", "web_fetch"]
 [harness.opencode]
 eligible_tiers = ["orchestrator", "executive", "specialist"]
 # The TUI has no --agent flag (#92 AC3); with persona_env set, it starts the
-# default_agent of the rendered opencode.json, Zeus.
-launch = ["opencode", "run", "--agent", "{slug}"]
+# default_agent of the rendered opencode.json, Zeus. --standalone runs a
+# private server: a running background service keeps its own config and
+# ignores OPENCODE_CONFIG_DIR ("Agent not found", #96; `opencode debug agents`
+# lists 7 agents through the service, all 28 deities with --standalone).
+launch = ["opencode", "run", "--standalone", "--agent", "{slug}"]
 # `opencode run [<message...>]`, opencode 2.4.1.
 task = ["--", "{task}"]
 persona = "plugins/agentheon/opencode/agents/{slug}.md"
