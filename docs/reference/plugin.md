@@ -5,9 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # Canonical Agent Plugin
 
-> **Reference** — factual and comprehensive. The canonical source is
-> `hack/gen-plugin.sh` (`hack/gen-plugin.sh --help`) and the decision record
-> [ADR-0007](../decisions/0007-harness-agnostic-pantheon.md).
+> **Reference** — factual and comprehensive. The canonical sources are
+> `hack/gen-plugin.sh` and `hack/gen-manifests.sh` (`--help`) and the decision
+> record [ADR-0007](../decisions/0007-harness-agnostic-pantheon.md).
 
 `plugins/agentheon/` packages the whole pantheon for harnesses other than
 Hermes: every deity as an agent file, and every vendored skill once.
@@ -24,9 +24,19 @@ plugins/agentheon/
 ├── plugin.json         # Agent Plugins 1.0.0 manifest
 ├── agents/
 │   └── <slug>.md       # one Claude Code subagent per deity
-└── skills/
-    └── <name>/         # each vendored skill once: SKILL.md, references/, scripts/, …
+├── skills/
+│   └── <name>/         # each vendored skill once: SKILL.md, references/, scripts/, …
+│                       # per-runtime files, hack/gen-manifests.sh (see below):
+├── .claude-plugin/     # Claude Code manifest
+├── com.github.copilot/ # Copilot custom agents
+├── codex/              # Codex personas
+├── grok/               # Grok personas
+└── opencode/           # OpenCode config dir
 ```
+
+`hack/gen-plugin.sh` owns `plugin.json`, `agents/` and `skills/`;
+`hack/gen-manifests.sh` owns the per-runtime files and the marketplaces at the
+repository root ([Per-runtime files](#per-runtime-files)).
 
 | Path          | Format                                                         | Read by                                                          |
 | ------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -38,17 +48,16 @@ plugins/agentheon/
   `agentplugins/agent-plugins-spec`) defines two portable components,
   `skills/` and `mcp.json`, and no portable agents. 1.1.0 is a working draft;
   the manifest targets 1.0.0.
-- **Claude Code** reads its own manifest from `.claude-plugin/plugin.json`, and
-  loads the standard layout (`agents/`, `skills/`) when there is none; the root
-  `plugin.json` is not its manifest. The plugin name then comes from the
-  marketplace entry, or from the directory name with `--plugin-dir`: the
-  directory must stay `agentheon`, so that a deity resolves as
-  `agentheon:<slug>` (`claude --agent agentheon:<slug>`).
+- **Claude Code** reads its own manifest from `.claude-plugin/plugin.json`
+  (rendered by `hack/gen-manifests.sh`) and loads the standard layout
+  (`agents/`, `skills/`); the root `plugin.json` is not its manifest. A deity
+  resolves as `agentheon:<slug>` (`claude --agent agentheon:<slug>`).
 - **GitHub Copilot CLI** reads a root `plugin.json` that declares an Agent
   Plugins `$schema` as an Agent Plugins plugin: it loads `skills/`, and custom
-  agents only from `com.github.copilot/agents/`, so it does not load `agents/`.
-  Copilot agent files are part of the per-runtime adapters
-  ([#95](https://github.com/nlamirault/agentheon/issues/95)).
+  agents only from `com.github.copilot/agents/` (Copilot CLI changelog:
+  "Agent Plugins spec plugins now read commands/, agents/, rules/,
+  hooks/hooks.json, lsp.json, and extensions/ only under com.github.copilot/"),
+  so it does not load `agents/`.
 
 ## Manifest
 
@@ -175,11 +184,136 @@ under `plugins/agentheon/skills/` are excluded from pre-commit, `hawkeye`,
 `taplo` and `rumdl`, like `agents/*/skills/`: they are vendored third-party
 content and must stay byte-identical to their source.
 
+## Per-runtime files
+
+`hack/gen-manifests.sh` ([#95](https://github.com/nlamirault/agentheon/issues/95))
+renders what each harness needs beside the canonical plugin, from
+`plugins/agentheon/plugin.json`, `agents/*/README.md` and `agentheon.toml`.
+Never edit them by hand: run `make manifests` (`make plugin` runs both
+generators).
+
+### Marketplaces
+
+The marketplace files sit at the **repository root**, not in
+`plugins/agentheon/`: a harness adds a marketplace from a repository
+(`<harness> plugin marketplace add nlamirault/agentheon`, or a local checkout)
+and reads its index at that root, and each entry points at `./plugins/agentheon`
+relative to it. Every marketplace is named `agentheon` and lists one plugin,
+`agentheon`.
+
+| File                               | Read by                                                      | Plugin source                                 |
+| ---------------------------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| `.claude-plugin/marketplace.json`  | Claude Code; Codex, Copilot and Grok as a fallback           | `"./plugins/agentheon"`                       |
+| `.agents/plugins/marketplace.json` | Codex (first of its paths)                                   | `{"source": "local", "path": …}` and a policy |
+| `.github/plugin/marketplace.json`  | GitHub Copilot CLI, before `.claude-plugin/marketplace.json` | `"./plugins/agentheon"`                       |
+| `.grok-plugin/marketplace.json`    | Grok Build ("the index Grok reads", Grok's plugin docs)      | `{"type": "local", "path": …}`                |
+
+None of them carries a version, for the same reason as `plugin.json`:
+`claude plugin validate` warns about it, and `--strict` fails on that warning
+only.
+
+### Plugin manifests
+
+Each harness picks one manifest in the plugin directory. Verified with a
+manifest of another `name` in each location (`copilot plugin list` with
+`--plugin-dir`, `codex plugin add` from a local marketplace, `grok plugin
+validate`):
+
+| Harness                    | Order of the manifests it reads                                            | Used here                    |
+| -------------------------- | -------------------------------------------------------------------------- | ---------------------------- |
+| Claude Code 2.1.331        | `.claude-plugin/plugin.json`; the root `plugin.json` is never its manifest | `.claude-plugin/plugin.json` |
+| GitHub Copilot CLI 1.0.118 | `plugin.json`, then `.github/plugin/plugin.json`, then `.claude-plugin/`   | `plugin.json`                |
+| Codex 0.173.0              | `plugin.json`, then `.codex-plugin/plugin.json`                            | `plugin.json`                |
+| Grok Build 1.0.97          | `plugin.json`, then `.grok-plugin/plugin.json`, then `.claude-plugin/`     | `plugin.json`                |
+
+So only `.claude-plugin/plugin.json` is rendered: the Agent Plugins
+`plugin.json` of `hack/gen-plugin.sh` wins over a `.github/plugin/plugin.json`
+or a `.codex-plugin/plugin.json`, which would never be read. Codex installs the
+plugin as version `1.0.0` when its manifest has none.
+
+### Persona adapters
+
+A harness that does not load the Claude Code agent files gets its own persona
+per deity, at the `persona` path of its `[harness.<id>]` table, and only for a
+deity whose tier it may host (`eligible_tiers`). Each persona carries the same
+prompt as `agents/<slug>.md`; the model comes from `[harness.<id>.models]` and
+the tools from `[harness.<id>.capabilities]`.
+
+| Harness  | Path                                        | Deities        | Format                                                                                     |
+| -------- | ------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------ |
+| copilot  | `com.github.copilot/agents/<slug>.agent.md` | 21 specialists | Copilot custom agent: `name`, `description`, `model`, `tools` (Copilot aliases).           |
+| codex    | `codex/<slug>.md`                           | 21 specialists | The prompt alone, for `-c model_instructions_file=<file>`; the launch passes `-m <model>`. |
+| grok     | `grok/<slug>.md`                            | 21 specialists | Grok agent: `tools`, `disallowedTools: [search_tool, use_tool]`, `mcpInheritance: none`.   |
+| opencode | `opencode/agents/<slug>.md`                 | all 28         | OpenCode agent: `mode`, `model` and an ordered `permissions` list.                         |
+
+- **Copilot** resolves a file as `agentheon:<slug>`
+  (`copilot --agent agentheon:<slug>`) and never sees a Claude-format agent
+  with `model: haiku`.
+- **Codex** cannot restrict tools (ADR-0007): the persona is the prompt only.
+- **Grok** falls back to its full toolset when one `tools` name is unknown; the
+  integration tools are denied because connected MCP servers reach past the
+  allowlist (#92 g1, g2).
+- **OpenCode** reads the directory named by `OPENCODE_CONFIG_DIR`
+  (`persona_env` in `agentheon.toml`) instead of `~/.config/opencode`:
+  - `opencode.json` sets `default_agent` to Zeus, since the TUI has no
+    `--agent` flag, and `experimental.subagent_depth` to the longest native
+    chain (Zeus → executive → specialist, 2).
+  - `skills` is a link to `../skills`: OpenCode resolves a relative `skills`
+    config path from its working directory, not from the config file, so a
+    link keeps one copy of the skills. A skill whose `SKILL.md` sets
+    `disable-model-invocation: true` is not offered to the model.
+  - Each agent denies everything first, then allows its capabilities'
+    permission actions, last match winning. `delegate` allows the deity's
+    direct `handoffs` only, as `subagent` rules: OpenCode enforces them at
+    every level, so the two-tier rule of ADR-0004 holds there. Each vendored
+    skill is allowed by name. `shell` allows any command: the frontmatter
+    lists no command to narrow it to `<command> *`.
+  - `.env` files: after each read and write action (`read`, `grep`, `glob`,
+    `edit`), `*.env` and `*.env.*` are denied and `*.env.example` allowed, as
+    OpenCode's own defaults do for `read`. A rule matches the path a tool
+    targets, so it keeps `read` and `edit` off a `.env` file and stops a
+    `grep` or `glob` aimed at one. It does not stop a `grep` over a directory
+    that holds one: in opencode 2.4.1 such a grep returned a `.env` line, and
+    still did with `.env` gitignored when it passed `include: ".*"`. A deity
+    with `shell` can read any file. Keeping secrets out of reach in OpenCode
+    rests on the baseline contract and on the working directory, not on these
+    rules.
+  - Zeus is `mode: primary`; every other deity is `mode: all`, so the bridge
+    can start it with `opencode run --agent` and a caller can spawn it.
+
+### Known gap: Grok loads the Claude Code agents
+
+Grok reads the root `plugin.json` and counts `agents/` as plugin subagents:
+`grok inspect --json` lists `"provides": {"skills": 93, "agents": 28}` for the
+untrusted plugin, Zeus and the executives included, with Claude model aliases.
+Grok's plugin docs say a trusted plugin loads its agents as
+`<plugin>:<agent>`; that step was not run, since trusting is the operator's
+decision. Grok cannot host those tiers
+(ADR-0007). A Grok manifest cannot point it elsewhere, since the root
+`plugin.json` wins, and a Grok-only directory with a linked `skills/` loads no
+skill. The launcher ([#97](https://github.com/nlamirault/agentheon/issues/97))
+and the bridge ([#96](https://github.com/nlamirault/agentheon/issues/96)) never
+start an ineligible tier on Grok, and `grok/<slug>.md` exists for specialists
+only. ADR-0007 records the gap in its guarantee table.
+
+### What the launcher and the bridge read
+
+`agentheon.toml` carries what fills each launch argv:
+
+| Key           | Where       | Fills                                                                                                                                                                                                             |
+| ------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugin`      | root        | `{plugin}`: `agentheon`.                                                                                                                                                                                          |
+| `persona`     | per harness | `{persona}`: the path, relative to the Agentheon checkout (the bridge's `--root`), `{slug}` filled.                                                                                                               |
+| `persona_env` | per harness | Environment for the launch; `{root}` is the absolute path of the checkout.                                                                                                                                        |
+| `task`        | per harness | Argv appended to `launch` for a headless task; `{task}` is the task, as one argument, after `--` or bound as `--<option>={task}`, so a task starting with `-` is never a flag (`validate-agents.sh` enforces it). |
+| `[.models]`   | per harness | `{model}` (Codex's launch), from the deity's tier.                                                                                                                                                                |
+
+The bridge today fills `{slug}` only and appends the task as the last argument
+([bridge reference](bridge.md#harnesses-today)); reading these keys is its
+follow-up.
+
 ## Not in this plugin
 
-- Per-runtime manifests and persona adapters (`.claude-plugin/plugin.json`,
-  `com.github.copilot/agents/`, OpenCode, Codex and Grok files):
-  [#95](https://github.com/nlamirault/agentheon/issues/95).
 - The `delegate()` MCP server entry:
   [#96](https://github.com/nlamirault/agentheon/issues/96).
 - The launcher: [#97](https://github.com/nlamirault/agentheon/issues/97).
@@ -189,5 +323,7 @@ content and must stay byte-identical to their source.
 - [Agent catalog and profile schema](agents.md) — the frontmatter the plugin is
   rendered from.
 - [Scripts reference](scripts.md#hackgen-pluginsh--generate-the-canonical-agent-plugin)
-  — `hack/gen-plugin.sh` usage.
+  — `hack/gen-plugin.sh` and `hack/gen-manifests.sh` usage.
+- [Smoke-test the plugin in each harness](../how-to/smoke-test-each-harness.md)
+  — install and persona checks, with their last results.
 - [ADR-0007: Harness-agnostic pantheon](../decisions/0007-harness-agnostic-pantheon.md)

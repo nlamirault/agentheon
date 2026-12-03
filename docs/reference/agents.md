@@ -81,8 +81,11 @@ Every `agents/<name>/README.md` opens with YAML frontmatter:
 `hack/validate-agents.sh` checks `model`, `capabilities` and `harness` against
 [`agentheon.toml`](../../agentheon.toml). That file holds, per harness, the model
 for each tier, the native tools for each capability, the deity tiers the harness
-may host and its launch command, plus the default harness (`hermes`). See
-[ADR-0007](../decisions/0007-harness-agnostic-pantheon.md).
+may host, its launch command, how a deity receives a task (`task`) and where its
+persona file is (`persona`, `persona_env`), plus the default harness (`hermes`)
+and the plugin name (`plugin`). See
+[ADR-0007](../decisions/0007-harness-agnostic-pantheon.md) and
+[What the launcher and the bridge read](plugin.md#what-the-launcher-and-the-bridge-read).
 
 ## Team files
 
@@ -117,6 +120,10 @@ regenerated `routing.md`).
 `hack/gen-plugin.sh` renders the same profiles into the committed
 [canonical Agent Plugin](plugin.md) (`plugins/agentheon/`), mapping `model`,
 `capabilities` and `handoffs` through `[harness.claude.*]`.
+`hack/gen-manifests.sh` renders them again as the
+[persona adapters](plugin.md#persona-adapters) of Codex, GitHub Copilot, Grok
+Build and OpenCode, through each harness's `[harness.<id>.*]` tables, for the
+tiers the harness may host.
 
 ## Engineering conventions
 

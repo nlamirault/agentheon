@@ -35,6 +35,7 @@ Task-oriented guides for specific goals.
 - [Add a new agent to the pantheon](how-to/add-a-new-agent.md)
 - [Manage provider API keys with Bitwarden](how-to/manage-secrets.md)
 - [Connect a knowledge vault (Obsidian, or any Markdown editor)](how-to/connect-a-knowledge-vault.md)
+- [Smoke-test the plugin in each harness](how-to/smoke-test-each-harness.md)
 
 ## Reference
 

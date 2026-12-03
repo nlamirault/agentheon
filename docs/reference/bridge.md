@@ -161,11 +161,13 @@ file left it, without a second launch.
 
 ## Harnesses today
 
-| Harness             | Launch today                                                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `opencode`          | Yes: `opencode run --agent {slug}` takes the task as its message.                                                            |
-| `hermes`            | Starts, but `hermes chat` takes the task with `-q`: the launch table has no way to say so yet, so the job ends `no_verdict`. |
-| `claude`, `copilot` | Refused (`unsupported_launch`): `{plugin}` waits for the plugin generator (#94).                                             |
-| `codex`, `grok`     | Refused (`unsupported_launch`): `{persona}` waits for the persona adapters (#95).                                            |
+| Harness             | Launch today                                                                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `opencode`          | Yes: `opencode run --agent {slug}` takes the task as its message. OpenCode finds the deity only where its agents are installed, such as `OPENCODE_CONFIG_DIR` from `persona_env`, which the bridge does not set yet. |
+| `hermes`            | Starts, but `hermes chat` takes the task with `-q`: `task` in `agentheon.toml` now says so, the bridge does not read it yet, so the job ends `no_verdict`.                                                           |
+| `claude`, `copilot` | Refused (`unsupported_launch`): `{plugin}` comes from the root `plugin` key, which the bridge does not read yet.                                                                                                     |
+| `codex`, `grok`     | Refused (`unsupported_launch`): `{persona}` (and `{model}` for Codex) come from `persona` and `[.models]`, which the bridge does not read yet.                                                                       |
 
-The task is appended to the launch argv as its last argument.
+The task is appended to the launch argv as its last argument. The keys the
+bridge must read next are listed in
+[What the launcher and the bridge read](plugin.md#what-the-launcher-and-the-bridge-read).

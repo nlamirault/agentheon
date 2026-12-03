@@ -23,15 +23,29 @@ model_tiers = ["deep", "standard", "fast"]
 # `capabilities:` takes these. The order is canonical: generators emit native
 # tools in this order, whatever order a README lists them in.
 capabilities = ["delegate", "read", "write", "shell", "web"]
+# Name of the plugin every harness installs from this repository
+# (plugins/<plugin>/, hack/gen-plugin.sh); it fills {plugin}.
+plugin = "agentheon"
 
 # One [harness.<id>] table per harness; the ids are the values `harness:` takes.
 #   eligible_tiers  deity tiers (frontmatter `tier:`) the harness may host.
 #                   Orchestrator and executive only where the harness itself
 #                   restricts a deity to read + delegate (ADR-0007).
-#   launch          argv the launcher (#97) runs; {slug} is the deity slug,
-#                   {plugin} the plugin name (#94), {persona} the persona file
-#                   rendered for the harness (#95).
+#   launch          argv the launcher (#97) and the bridge (#96) run. {slug} is
+#                   the deity slug, {plugin} the root `plugin` above, {persona}
+#                   the absolute path of the deity's `persona` file, {model} the
+#                   model of the deity's tier in [.models].
 #   launch_env      KEY=VALUE pairs set for the launch.
+#   task            argv appended to `launch` to hand a deity its task in one
+#                   headless run; {task} is the task text, as one argument. It
+#                   follows "--" or is bound to its option ("--opt={task}"), so
+#                   a task that starts with "-" is never read as a flag.
+#   persona         file of the deity in this harness, relative to the
+#                   Agentheon checkout, {slug} filled. hack/gen-manifests.sh
+#                   renders it for each deity whose tier is eligible, so a
+#                   missing file means an ineligible deity (#95).
+#   persona_env     KEY=VALUE pairs the harness needs to find the persona
+#                   files; {root} is the absolute path of the checkout.
 #   [.models]       model id per model tier. A tier left out is unverified.
 #   [.capabilities] native tools per capability; an empty list means the
 #                   harness has no native tool for it.
@@ -40,6 +54,11 @@ capabilities = ["delegate", "read", "write", "shell", "web"]
 eligible_tiers = ["orchestrator", "executive", "specialist"]
 # The launcher also passes --permission-mode explicitly (ADR-0007, #102 i1).
 launch = ["claude", "--agent", "{plugin}:{slug}"]
+# `claude --help`, 2.1.331: -p, --print "Print response and exit"; the
+# prompt is positional.
+task = ["-p", "--", "{task}"]
+# Rendered by hack/gen-plugin.sh; Claude Code loads it as {plugin}:{slug}.
+persona = "plugins/agentheon/agents/{slug}.md"
 
 # Model aliases of Claude Code 2.1.331 (`claude --help`, model-config docs).
 [harness.claude.models]
@@ -59,7 +78,20 @@ web = ["WebFetch", "WebSearch"]
 [harness.codex]
 # Codex cannot remove its shell or apply_patch (#92 AC4): specialists only.
 eligible_tiers = ["specialist"]
-launch = ["codex", "exec", "--ephemeral", "-c", "model_instructions_file={persona}"]
+# The persona file cannot carry a model, so the launch passes it.
+launch = [
+  "codex",
+  "exec",
+  "--ephemeral",
+  "-m",
+  "{model}",
+  "-c",
+  "model_instructions_file={persona}",
+]
+# `codex exec [OPTIONS] [PROMPT]`, codex-cli 0.173.0.
+task = ["--", "{task}"]
+# Plain Markdown that replaces Codex's built-in instructions.
+persona = "plugins/agentheon/codex/{slug}.md"
 
 # `codex debug models --bundled`, codex-cli 0.173.0.
 [harness.codex.models]
@@ -83,6 +115,11 @@ web = ["web_search"]
 eligible_tiers = ["specialist"]
 launch = ["copilot", "--no-auto-update", "--agent", "{plugin}:{slug}"]
 launch_env = ["COPILOT_AUTO_UPDATE=false"]
+# `copilot --help`, 1.0.118: -p, --prompt runs one prompt non-interactively.
+task = ["--prompt={task}"]
+# An Agent Plugins plugin loads its custom agents from com.github.copilot/
+# only (Copilot CLI changelog), never from the Claude agents/ directory.
+persona = "plugins/agentheon/com.github.copilot/agents/{slug}.agent.md"
 
 # `copilot help config`, GitHub Copilot CLI 1.0.117. The bare alias `haiku`
 # does not resolve in Copilot (#92 p1).
@@ -107,6 +144,9 @@ eligible_tiers = ["specialist"]
 # Grok silently ignores a missing --agent file (#92 AC4): the launcher checks
 # that it exists first.
 launch = ["grok", "--agent", "{persona}"]
+# `grok --help`, 1.0.97: -p, --single "Single-turn prompt".
+task = ["--single={task}"]
+persona = "plugins/agentheon/grok/{slug}.md"
 
 # `grok models`, grok 1.0.97, lists grok-4.7 only, as the default.
 # fast: unverified, no fast model is listed or documented.
@@ -114,9 +154,10 @@ launch = ["grok", "--agent", "{persona}"]
 deep = "grok-4.7"
 standard = "grok-4.7"
 
-# Built-in tools seen live (#92 g1, g2) or documented by grok 1.0.97. `bash`
-# is the documented shell tool, internally run_terminal_cmd; its live name is
-# unverified.
+# Built-in tools seen live (#92 g1, g2) or documented by grok 1.0.97. A
+# persona's `tools` list falls back to the full toolset when one name is
+# unknown; grok 1.0.97 applied all of these (#95 smoke test), but did not
+# enable `bash` in a headless -p run ("recognized tools that aren't enabled").
 [harness.grok.capabilities]
 delegate = ["spawn_subagent"]
 read = ["read_file", "list_dir", "grep"]
@@ -126,8 +167,15 @@ web = ["web_search", "web_fetch"]
 
 [harness.opencode]
 eligible_tiers = ["orchestrator", "executive", "specialist"]
-# The TUI has no --agent flag (#92 AC3).
+# The TUI has no --agent flag (#92 AC3); with persona_env set, it starts the
+# default_agent of the rendered opencode.json, Zeus.
 launch = ["opencode", "run", "--agent", "{slug}"]
+# `opencode run [<message...>]`, opencode 2.4.1.
+task = ["--", "{task}"]
+persona = "plugins/agentheon/opencode/agents/{slug}.md"
+# OpenCode reads agents/ and opencode.json from this directory instead of
+# ~/.config/opencode (`opencode debug config`, 2.4.1).
+persona_env = ["OPENCODE_CONFIG_DIR={root}/plugins/agentheon/opencode"]
 
 # OpenCode Zen ids listed by `opencode models`, opencode 2.4.1.
 [harness.opencode.models]
@@ -147,6 +195,9 @@ web = ["webfetch", "websearch"]
 [harness.hermes]
 eligible_tiers = ["orchestrator", "executive", "specialist"]
 launch = ["hermes", "-p", "{slug}", "chat"]
+# `hermes chat --help`, 2026.9.24: -q, --query; --oneshot answers and exits,
+# where a terminal would otherwise keep the session open.
+task = ["--oneshot", "--query={task}"]
 
 # provider/model ids on OpenRouter. Every tier uses the model the installer
 # has always defaulted to; MODEL_DEEP, MODEL_STANDARD and MODEL_FAST override
