@@ -15,6 +15,7 @@ goals in Agentheon. These guides assume you already know the basics.
 - [Manage provider API keys with Bitwarden](manage-secrets.md)
 - [Connect a knowledge vault (Obsidian, or any Markdown editor)](connect-a-knowledge-vault.md)
 - [Smoke-test the plugin in each harness](smoke-test-each-harness.md)
+- [Start the pantheon from Herdr](start-the-pantheon-from-herdr.md)
 
 ## What's a How-to Guide?
 

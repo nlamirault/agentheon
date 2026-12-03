@@ -81,8 +81,10 @@ Every `agents/<name>/README.md` opens with YAML frontmatter:
 `hack/validate-agents.sh` checks `model`, `capabilities` and `harness` against
 [`agentheon.toml`](../../agentheon.toml). That file holds, per harness, the model
 for each tier, the native tools for each capability, the deity tiers the harness
-may host, its launch command, how a deity receives a task (`task`) and where its
-persona file is (`persona`, `persona_env`), plus the default harness (`hermes`)
+may host, its launch command, the interactive session the launcher starts where
+that command is headless (`interactive`), how a deity receives a task (`task`)
+and where its persona file is (`persona`, `persona_env`), plus the default
+harness (`hermes`)
 and the plugin name (`plugin`). See
 [ADR-0007](../decisions/0007-harness-agnostic-pantheon.md) and
 [What the launcher and the bridge read](plugin.md#what-the-launcher-and-the-bridge-read).

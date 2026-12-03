@@ -70,11 +70,20 @@ set -euo pipefail
 # Usage:
 #   ./agentheon.sh [install] [--cli|--no-cli] [--dry-run] [--home DIR]
 #                  --secrets bitwarden --bws-project-id UUID
+#   ./agentheon.sh up|task ...     start a deity from Herdr: hack/launch.sh
 #   ./agentheon.sh --help
 
 # --- setup ----------------------------------------------------------------
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# `up` and `task` start deities from Herdr (hack/launch.sh, #97). They touch no
+# Hermes home and need no secrets, so they are handed over before any install
+# option or secret is read; the install below is unchanged.
+case "${1:-}" in
+  up|task) exec "${ROOT}/hack/launch.sh" "$@" ;;
+esac
+
 AGENTS_DIR="${ROOT}/agents"
 TEAM_DIR="${ROOT}/team"
 CRON_TARGETS="${TEAM_DIR}/cron-targets.yaml"

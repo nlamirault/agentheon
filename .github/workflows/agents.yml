@@ -20,6 +20,7 @@ on: # yamllint disable-line rule:truthy
     - '.github/plugin/**'
     - '.grok-plugin/**'
     - 'agentheon.toml'
+    - 'agentheon.sh'
     - '.github/workflows/agents.yml'
 
 permissions: read-all
@@ -46,6 +47,9 @@ jobs:
 
     - name: Manifests in sync
       run: ./hack/gen-manifests.sh --check
+
+    - name: Launcher dry runs
+      run: ./hack/test-launch.sh
 
     - name: Validate crons
       run: ./hack/validate-crons.sh

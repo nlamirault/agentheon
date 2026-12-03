@@ -7,18 +7,19 @@ SPDX-License-Identifier: Apache-2.0
 
 > **Reference** — factual and comprehensive. The canonical source is each
 > script's own header comment (`./<script> --help` or `help`). This page
-> documents the three operator-facing entry points: `agentheon.sh`,
-> `hack/set-model.sh`, and `hack/gateway.sh`, the generator of the canonical
-> Agent Plugin, `hack/gen-plugin.sh`, and the generator of its per-runtime
-> files, `hack/gen-manifests.sh`.
+> documents the operator-facing entry points: `agentheon.sh`,
+> `hack/launch.sh`, `hack/set-model.sh` and `hack/gateway.sh`, the generator
+> of the canonical Agent Plugin, `hack/gen-plugin.sh`, and the generator of
+> its per-runtime files, `hack/gen-manifests.sh`.
 
 Agentheon derives every Hermes profile from a single source of truth —
-`agents/<slug>/README.md` frontmatter. The three operator scripts read that
-source and act on a Hermes home (`$HERMES_HOME`, default `~/.hermes`). All
-three are pure Bash, `set -euo pipefail`, colourised (auto-off when stdout is
-not a TTY or `NO_COLOR=1`), and expose their header comment via `--help` /
-`help`. `hack/gen-plugin.sh` and `hack/gen-manifests.sh` read the same source
-and write into the repository instead.
+`agents/<slug>/README.md` frontmatter. `agentheon.sh`, `hack/set-model.sh` and
+`hack/gateway.sh` read that source and act on a Hermes home (`$HERMES_HOME`,
+default `~/.hermes`). All three are pure Bash, `set -euo pipefail`, colourised
+(auto-off when stdout is not a TTY or `NO_COLOR=1`), and expose their header
+comment via `--help` / `help`. `hack/launch.sh` reads the same source to start
+a deity in a Herdr App space, and `hack/gen-plugin.sh` and
+`hack/gen-manifests.sh` read it to write into the repository.
 
 ## `agentheon.sh` — install the pantheon
 
@@ -36,6 +37,11 @@ work. Meant to run on the VPS that hosts Hermes Agent.
 ```
 
 A secret source is **required** — the script refuses to run without one.
+
+`./agentheon.sh up ...` and `./agentheon.sh task ...` hand over to
+[`hack/launch.sh`](#hacklaunchsh--start-a-deity-from-herdr) before any install
+option is read: they need no secrets and touch no Hermes home, and `install`
+runs as before.
 
 ### What it writes per profile
 
@@ -124,6 +130,118 @@ token itself. See [ADR-0003](../decisions/0003-secret-management.md) and the
 | ---------------------- | ---------------------------------- |
 | `make install`         | `./agentheon.sh install`           |
 | `make install-dry-run` | `./agentheon.sh install --dry-run` |
+
+## `hack/launch.sh` — start a deity from Herdr
+
+Starts Zeus, or a deity you name, in a [Herdr](https://herdr.dev) App space, in
+the harness you choose (ADR-0007,
+[#97](https://github.com/nlamirault/agentheon/issues/97)). The steps are in
+[Start the pantheon from Herdr](../how-to/start-the-pantheon-from-herdr.md).
+It lives beside the installer rather than inside it: `agentheon.sh` requires a
+secret source on every run and acts on a Hermes home, while a launch needs
+neither, so `agentheon.sh` hands `up` and `task` to this script before it reads
+any option.
+
+### Usage
+
+```bash
+hack/launch.sh up   [--harness H] [--dir DIR] [OPTIONS] [-- MESSAGE]
+hack/launch.sh task BRANCH [--harness H] [--agent SLUG] [--repo DIR] \
+                    [--base REF] [--path DIR] [OPTIONS] [-- MESSAGE]
+hack/launch.sh --help
+```
+
+| Command | Does                                                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `up`    | Starts the orchestrator (`tier: orchestrator`, Zeus) in the space `agentheon`, tab `<slug>-<harness>`. The space is created on first use; a tab that exists is shown, never started twice.                                      |
+| `task`  | Creates a worktree for `BRANCH` beside the main checkout of the repository (`<repo>.<branch>`, `/` as `-`), or reuses the branch's worktree, then starts Zeus or `--agent` in a space named after the branch, on that worktree. |
+
+### Options
+
+| Option                | Default                                        | Meaning                                                                      |
+| --------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| `--harness H`         | the deity's `harness:`, else `default_harness` | Harness: an id of `agentheon.toml`.                                          |
+| `--agent SLUG`        | the orchestrator                               | (`task`) Deity to start: a roster slug.                                      |
+| `--dir DIR`           | current folder                                 | (`up`) Folder Zeus starts in.                                                |
+| `--repo DIR`          | current folder                                 | (`task`) Repository of the worktree.                                         |
+| `--base REF`          | `HEAD`                                         | (`task`) Start point of a new branch.                                        |
+| `--path DIR`          | `<repo>.<branch>` beside the main checkout     | (`task`) Worktree path, for a branch with no worktree yet.                   |
+| `--space NAME`        | `agentheon` (`up`), the branch (`task`)        | Herdr space.                                                                 |
+| `--permission-mode M` | `manual`                                       | Claude Code permission mode, always passed explicitly (#102 i1).             |
+| `--no-focus`          | off                                            | Create the space or tab without showing it.                                  |
+| `-n`, `--dry-run`     | off                                            | Print the launch; create and start nothing. Run-time checks become warnings. |
+| `-- MESSAGE`          | none                                           | First message, typed in by Herdr once the session is ready.                  |
+
+It needs Bash 4.4 or later, `jq`, and `git` for `task`. A dry run needs no
+harness CLI and no Herdr.
+
+### What it runs
+
+The argv comes from `agentheon.toml`: `interactive` where the harness has one
+(Codex, OpenCode: their `launch` is headless), else `launch`, with
+`launch_env` and `persona_env`, and `{plugin}`, `{slug}`, `{persona}`,
+`{model}` and `{root}` filled
+([What the launcher and the bridge read](plugin.md#what-the-launcher-and-the-bridge-read)).
+The launch notes of ADR-0007 are added per harness:
+
+| Harness  | Added                                                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| claude   | `--plugin-dir <checkout>/plugins/agentheon`, `--permission-mode <mode>`                                                       |
+| copilot  | `--plugin-dir`, `COPILOT_PLUGIN_DIR_ONLY=true` (and `--no-auto-update`, `COPILOT_AUTO_UPDATE=false` when the toml lacks them) |
+| codex    | `--no-daemon` after `codex`, a top-level option                                                                               |
+| opencode | `--standalone`                                                                                                                |
+
+A deity with the `delegate` capability (Zeus, the executives) also gets the
+`delegate()` server, `agentheon-bridge serve --root <checkout>`, named
+`agentheon`, with `AGENTHEON_CALLER`, `AGENTHEON_HARNESS` and the
+`HC_SESSION` / `HC_SOCKET` of the launching shell in its environment:
+
+| Harness  | How                                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| claude   | `--mcp-config '<json>' --strict-mcp-config`; the tool is `mcp__agentheon__delegate`.                  |
+| opencode | `OPENCODE_CONFIG_CONTENT='{"mcp":{"servers":{"agentheon":…}}}'`, read after `OPENCODE_CONFIG_DIR`.    |
+| hermes   | Not wired: Hermes takes MCP servers from a profile's config (`hermes mcp add`), not per launch (#98). |
+
+Codex, Copilot and Grok host specialists only, which never delegate, so the
+launcher wires no server for them. Copilot still loads the plugin's own
+`mcp.json` through `--plugin-dir`; that server refuses every call from a
+specialist ([Plugin MCP entry](bridge.md#plugin-mcp-entry)).
+
+The session runs in the Herdr App: `herdr-app do space.new` (a new space) or
+`herdr-app do tab.new` (a new tab in it), with the argv as
+`env KEY=VALUE ... <harness> ...`, the folder, and `focus`. The terminal
+belongs to the window, not to the shell that ran the script.
+
+### When it refuses
+
+Nothing is created or started until every check passes.
+
+| Checked                       | Refused when                                                                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Always                        | An unknown deity or harness.                                                                                                                                                |
+|                               | A tier the harness may not host (`eligible_tiers`): Zeus and the executives only on claude, opencode or hermes.                                                             |
+|                               | An `interactive` argv that names no deity, for a deity other than the orchestrator (OpenCode's TUI).                                                                        |
+|                               | A missing persona file or a plugin that is not rendered (`make plugin`); a placeholder it cannot fill.                                                                      |
+|                               | `task`: an invalid branch name, an unknown `--base`, a path that exists, a folder outside a git work tree.                                                                  |
+| At run time (dry run: warned) | No Herdr App window, or no `herdr-app`.                                                                                                                                     |
+|                               | The harness CLI is not on `PATH`.                                                                                                                                           |
+|                               | The server is wired and `agentheon-bridge` or `hc` is not on `PATH`, or `HC_SOCKET` is not set (`HC_SESSION` alone is not enough: the check below must not start a core).   |
+|                               | The server is wired and the scope is not the window's core: it lacks a terminal of a local space the window shows, or labels it with another space and tab (live run only). |
+|                               | The server is wired and `HC_SOCKET` is set to a path where no socket exists.                                                                                                |
+|                               | Codex: the folder, its repository root and its main checkout are not trusted in `~/.codex/config.toml`.                                                                     |
+|                               | Hermes: `$HERMES_HOME/profiles/<slug>/config.yaml` is missing.                                                                                                              |
+
+### Make targets
+
+| Command                                          | Runs                                                       |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| `make up HARNESS=claude`                         | `./hack/launch.sh up --harness claude`                     |
+| `make task BRANCH=b AGENT=artemis HARNESS=codex` | `./hack/launch.sh task b --harness codex --agent artemis`  |
+| `make launch-check`                              | `./hack/test-launch.sh`, in `make agents-check`            |
+
+`DRY_RUN=1` adds `--dry-run`. `hack/test-launch.sh` dry-runs the launcher for
+every harness and each refusal, with no harness CLI on `PATH`; the `Agents`
+workflow runs it too (`Launcher dry runs`).
 
 ## `hack/set-model.sh` — set the model across all profiles
 
@@ -365,6 +483,8 @@ pre-commit hook run the same check.
   files and their formats.
 - [Smoke-test the plugin in each harness](../how-to/smoke-test-each-harness.md)
   — install and launch checks per harness.
+- [Start the pantheon from Herdr](../how-to/start-the-pantheon-from-herdr.md) —
+  `hack/launch.sh`, step by step.
 - [Cron catalog and schedule schema](crons.md) — what the gateway fires.
 - [Agent catalog and profile schema](agents.md) — the frontmatter these scripts read.
 - [Install the pantheon](../how-to/install-the-pantheon.md) — task-oriented walkthrough.
