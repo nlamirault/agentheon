@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.1.0](https://github.com/nlamirault/agentheon/compare/v1.0.0...v1.1.0) (2026-12-04)
+
+
+### 🚀 Features
+
+* **agents:** add harness, model tier and capabilities to frontmatter ([#106](https://github.com/nlamirault/agentheon/issues/106)) ([3b09da3](https://github.com/nlamirault/agentheon/commit/3b09da3f24b14e67d7c88a6e92d6094357e54929)), closes [#93](https://github.com/nlamirault/agentheon/issues/93)
+* **bridge:** add delegate() MCP server backed by Herdr Core ([#108](https://github.com/nlamirault/agentheon/issues/108)) ([f4166a4](https://github.com/nlamirault/agentheon/commit/f4166a43005d1e8a1c6629297147722a18f8d95b)), closes [#96](https://github.com/nlamirault/agentheon/issues/96)
+* **bridge:** launch every harness and ship the plugin mcp.json ([#110](https://github.com/nlamirault/agentheon/issues/110)) ([259cc62](https://github.com/nlamirault/agentheon/commit/259cc626f7d8db367d143c8aab6a9ac92abc5483)), closes [#96](https://github.com/nlamirault/agentheon/issues/96)
+* **bridge:** route delegations across harnesses ([#112](https://github.com/nlamirault/agentheon/issues/112)) ([02752ce](https://github.com/nlamirault/agentheon/commit/02752ce167a22243cda664b6e7f3c94c70a23997)), closes [#96](https://github.com/nlamirault/agentheon/issues/96)
+* **herdr:** add the agentheon up and task launcher ([#111](https://github.com/nlamirault/agentheon/issues/111)) ([1f50975](https://github.com/nlamirault/agentheon/commit/1f50975973eb23dd2d0957b0a8dd4bfc402e01f4)), closes [#97](https://github.com/nlamirault/agentheon/issues/97)
+* **plugin:** generate a canonical Agent Plugin from agents/ ([#107](https://github.com/nlamirault/agentheon/issues/107)) ([4260a73](https://github.com/nlamirault/agentheon/commit/4260a7317540578c9955ac805f7533ac7f189c57)), closes [#94](https://github.com/nlamirault/agentheon/issues/94)
+* **plugin:** generate per-runtime manifests and persona adapters ([#109](https://github.com/nlamirault/agentheon/issues/109)) ([ed48368](https://github.com/nlamirault/agentheon/commit/ed48368fc1c72f86aa0ad52105f39c8c8b8df146))
+
+
+### 📚 Documentation
+
+* **adr:** add ADR 0007 for a harness-agnostic pantheon ([#104](https://github.com/nlamirault/agentheon/issues/104)) ([ec6ac8c](https://github.com/nlamirault/agentheon/commit/ec6ac8c098de98c4873017f7df00c33c73b1a528)), closes [#91](https://github.com/nlamirault/agentheon/issues/91)
+
 ## [1.0.0](https://github.com/nlamirault/agentheon/compare/v0.5.0...v1.0.0) (2026-12-01)
 
 
