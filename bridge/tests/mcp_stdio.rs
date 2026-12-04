@@ -154,7 +154,13 @@ fn fixture() -> Fixture {
         &root,
         "zeus",
         "name: Zeus\ntier: orchestrator\nmodel: deep\ncapabilities:\n  - delegate\n  - read\nhandoffs:\n  - hera\n  - artemis\n  - argus\n  - themis\n  \
-         - kairos\n  - iris\n  - helios\n  - hestia\n  - nemesis\n  - poseidon\n",
+         - kairos\n  - iris\n  - helios\n  - hestia\n  - nemesis\n  - poseidon\n  - hyperion\n",
+    );
+    // An executive whose handoff apollo is no direct handoff of Zeus.
+    deity(
+        &root,
+        "hyperion",
+        "name: Hyperion\ntier: executive\nmodel: deep\ncapabilities:\n  - delegate\n  - read\nhandoffs:\n  - apollo\n",
     );
     // Declares codex, which may host specialists only.
     deity(
@@ -174,6 +180,7 @@ fn fixture() -> Fixture {
         ("kairos", "codex", "codex/kairos.md"),
         ("iris", "copilot", "com.github.copilot/agents/iris.agent.md"),
         ("helios", "grok", "grok/helios.md"),
+        ("apollo", "opencode", "opencode/agents/apollo.md"),
     ] {
         let name = format!("{}{}", slug[..1].to_uppercase(), &slug[1..]);
         if slug != "artemis" {
@@ -557,6 +564,51 @@ fn a_specialist_caller_cannot_delegate() {
     assert!(is_error(&result), "{result}");
     assert_eq!(structured(&result)["code"], "caller_cannot_delegate");
     assert!(fx.calls().is_empty(), "hc was called: {:?}", fx.calls());
+}
+
+#[test]
+fn zeus_reaches_a_deity_through_an_executive_and_the_executive_its_own_handoffs() {
+    let fx = fixture();
+    let mut zeus = Server::scoped(&fx);
+    zeus.initialize();
+    // apollo is a handoff of hyperion, not of zeus: one server serves the
+    // whole Zeus session, and a native subagent calls as zeus.
+    let result = zeus.call(
+        "delegate_start",
+        json!({ "deity": "apollo", "handoff": HANDOFF }),
+    );
+    assert!(!is_error(&result), "{result}");
+    let out = structured(&result);
+    assert_eq!(out["status"], "running", "{out}");
+    let job = out["job"].as_str().unwrap().to_owned();
+    fx.address(&job);
+    let runs = fx.calls_starting("run ");
+    assert_eq!(runs.len(), 1, "{runs:?}");
+    assert!(
+        runs[0].contains("AGENTHEON_CALLER=apollo AGENTHEON_HARNESS=opencode"),
+        "{}",
+        runs[0]
+    );
+    let cancel = zeus.call("delegate_cancel", json!({ "job": job }));
+    assert_eq!(structured(&cancel)["status"], "cancelled", "{cancel}");
+
+    // An executive reaches its direct handoffs only.
+    let mut hyperion = Server::start(
+        &fx,
+        &[
+            ("AGENTHEON_CALLER", "hyperion"),
+            ("AGENTHEON_HARNESS", "opencode"),
+            ("HC_SESSION", "fake-session"),
+        ],
+    );
+    hyperion.initialize();
+    let result = hyperion.call(
+        "delegate_start",
+        json!({ "deity": "artemis", "handoff": HANDOFF }),
+    );
+    assert!(is_error(&result), "{result}");
+    assert_eq!(structured(&result)["code"], "not_in_handoffs");
+    assert_eq!(fx.calls_starting("run ").len(), 1, "{:?}", fx.calls());
 }
 
 #[test]

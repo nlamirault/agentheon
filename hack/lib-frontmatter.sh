@@ -13,7 +13,8 @@
 # and agent_prompt turns them into the Markdown prompt of the plugin's agent
 # files and persona adapters.
 # The same goes for the agentheon.toml reader and the Hermes adapter helpers
-# (hermes_model, hermes_toolsets) that map the abstract frontmatter fields.
+# (hermes_model, hermes_toolsets) that map the abstract frontmatter fields, and
+# for the names of the delegate() bridge (delegate_server, mcp_tool).
 
 # fm_scalar FILE KEY -> first scalar value for KEY, surrounding quotes stripped.
 fm_scalar() {
@@ -121,6 +122,37 @@ harness_model() { toml_values "harness.$1.models" "$2"; }
 
 # harness_tools HARNESS CAPABILITY -> the native tools of CAPABILITY, one per line.
 harness_tools() { toml_values "harness.$1.capabilities" "$2"; }
+
+# pinned_elsewhere FILE HARNESS -> success if the deity of FILE declares a
+# `harness:` other than HARNESS. Such a deity is never a native subagent in
+# HARNESS: a caller there reaches it through the delegate() bridge (ADR-0007,
+# amendment of 2026-12-04).
+pinned_elsewhere() {
+  local pin
+  pin="$(fm_scalar "$1" harness)"
+  [[ -n "$pin" && "$pin" != "$2" ]]
+}
+
+# --- delegate() bridge: the MCP server of #96 ------------------------------
+# The launcher (hack/launch.sh) wires it under this server name, and each
+# harness names its tools from it.
+
+# delegate_server -> the MCP server name of the bridge.
+delegate_server() { printf '%s' agentheon; }
+
+# bridge_tools -> the bridge's tools, one per line (docs/reference/bridge.md).
+bridge_tools() { printf '%s\n' delegate delegate_start delegate_wait delegate_cancel; }
+
+# mcp_tool HARNESS TOOL -> the name HARNESS gives TOOL of the bridge's server:
+# mcp__<server>__<tool> in Claude Code, <server>_<tool> in OpenCode
+# (opencode.ai/docs/mcp-servers, "Names"). Empty for any other harness: its
+# deities never delegate.
+mcp_tool() {
+  case "$1" in
+    claude)   printf 'mcp__%s__%s' "$(delegate_server)" "$2" ;;
+    opencode) printf '%s_%s' "$(delegate_server)" "$2" ;;
+  esac
+}
 
 # --- Hermes adapter: shared by agentheon.sh and hack/gen-hermes-profiles.sh ---
 
@@ -352,14 +384,18 @@ soul_block() {
   fi
 }
 
-# operating_guide FILE SHARED -> the AGENTS.md operating guide: scope (do / do
-# not), handoff routes, shared-context pointers, recommended skills, the
-# finalization gate, then the README body. SHARED is the Markdown that says
+# operating_guide FILE SHARED [HARNESS] -> the AGENTS.md operating guide: scope
+# (do / do not), handoff routes, shared-context pointers, recommended skills,
+# the finalization gate, then the README body. SHARED is the Markdown that says
 # where the shared team files live. Handoff routes read the caller's NAME,
 # DOMAIN and TAGLINE maps (slug -> value); a slug missing from them is printed
-# bare.
+# bare. HARNESS is the harness the guide is rendered for (the plugin
+# generators); given, a deity with the delegate capability is told to reach a
+# handoff pinned to another harness through the delegate() bridge. The Hermes
+# profiles pass none: Hermes has no bridge (#98).
 operating_guide() {
-  local file="$1" shared="$2" name domain d h s
+  local file="$1" shared="$2" harness="${3:-}" name domain d h s pin line
+  local agents_dir="${1%/*/README.md}" delegates=0
   local -a does=() does_not=() handoffs=() skills=()
   name="$(fm_scalar "$file" name)"
   domain="$(fm_scalar "$file" domain)"
@@ -367,6 +403,9 @@ operating_guide() {
   mapfile -t does_not < <(fm_list "$file" does_not)
   mapfile -t handoffs < <(fm_list "$file" handoffs)
   mapfile -t skills   < <(fm_list "$file" skills)
+  if [[ -n "$harness" && $'\n'"$(fm_list "$file" capabilities)"$'\n' == *$'\n'delegate$'\n'* ]]; then
+    delegates=1
+  fi
   echo "# ${name} — operating guide"
   echo
   echo "**Domain:** ${domain}"
@@ -381,10 +420,17 @@ operating_guide() {
   if [[ ${#handoffs[@]} -gt 0 ]]; then
     for h in "${handoffs[@]}"; do
       if [[ -n "${NAME[$h]:-}" ]]; then
-        echo "- **${NAME[$h]}** (${DOMAIN[$h]}) — ${TAGLINE[$h]}"
+        line="- **${NAME[$h]}** (${DOMAIN[$h]}) — ${TAGLINE[$h]}"
       else
-        echo "- **${h}**"
+        line="- **${h}**"
       fi
+      if [[ $delegates -eq 1 && -f "${agents_dir}/${h}/README.md" ]]; then
+        pin="$(fm_scalar "${agents_dir}/${h}/README.md" harness)"
+        if [[ -n "$pin" && "$pin" != "$harness" ]]; then
+          line+=" Runs in \`${pin}\`, never as your native subagent: hand off through the \`delegate\` tool of the \`$(delegate_server)\` MCP server."
+        fi
+      fi
+      echo "$line"
     done
   else
     echo "- Terminal role — no downstream handoffs."
@@ -470,14 +516,16 @@ md_tidy() {
 # strip_blank_edges -> stdin without its leading and trailing blank lines.
 strip_blank_edges() { awk 'NF { for (; b > 0; b--) print ""; print; started = 1; next } started { b++ }'; }
 
-# agent_prompt FILE SHARED CONTRACT -> the prompt of a deity as lint-clean
-# Markdown, the same text in every harness: SOUL (soul_block), the baseline
-# contract verbatim, the operating guide (operating_guide, its H1 as an H2),
-# then the README body as written. SHARED is passed to operating_guide, which
-# reads the caller's NAME, DOMAIN and TAGLINE maps.
+# agent_prompt FILE SHARED CONTRACT [HARNESS] -> the prompt of a deity as
+# lint-clean Markdown: SOUL (soul_block), the baseline contract verbatim, the
+# operating guide (operating_guide, its H1 as an H2), then the README body as
+# written. SHARED and HARNESS are passed to operating_guide, which reads the
+# caller's NAME, DOMAIN and TAGLINE maps. The text is the same in every harness
+# but for the bridge note of a handoff pinned to another harness, given to a
+# deity with the delegate capability only.
 agent_prompt() {
-  local file="$1" shared="$2" contract="$3" guide
-  guide="$(operating_guide "$file" "$shared")"
+  local file="$1" shared="$2" contract="$3" harness="${4:-}" guide
+  guide="$(operating_guide "$file" "$shared" "$harness")"
   soul_block "$file" | md_tidy
   echo
   printf '%s\n' "$contract" | strip_blank_edges

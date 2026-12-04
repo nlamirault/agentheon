@@ -14,8 +14,10 @@ set -euo pipefail
 #                      (SOUL sections, baseline contract, operating guide,
 #                      README body), the model of its tier and the tools of its
 #                      capabilities through agentheon.toml [harness.claude.*],
-#                      handoffs as an Agent(agentheon:<slug>, ...) allowlist,
-#                      and its vendored skills preloaded.
+#                      handoffs as an Agent(agentheon:<slug>, ...) allowlist
+#                      that leaves out a deity pinned to another harness (it
+#                      goes through the bridge), and its vendored skills
+#                      preloaded.
 #   skills/<name>/     every vendored skill (agents/*/skills/<name>/), once.
 #   mcp.json           the delegate() bridge as the stdio MCP server `agentheon`
 #                      (#96), for Agent Plugins clients (see emit_mcp_config).
@@ -53,8 +55,8 @@ REPO_URL="https://github.com/nlamirault/agentheon"
 HARNESS="claude"
 # MCP server of the delegate() bridge (#96, ADR-0007) and its cross-harness tool.
 # A deity with the delegate capability lists mcp__<server>__delegate.
-DELEGATE_SERVER="agentheon"
-DELEGATE_TOOL="mcp__${DELEGATE_SERVER}__delegate"
+DELEGATE_SERVER="$(delegate_server)"
+DELEGATE_TOOL="$(mcp_tool "$HARNESS" delegate)"
 # The bridge binary on PATH (`make bridge-install`) and the MCP configuration
 # schema of the same Agent Plugins version as plugin.json.
 DELEGATE_COMMAND="agentheon-bridge"
@@ -67,7 +69,7 @@ MODE="write"
 case "${1:-}" in
   "")      ;;
   --check) MODE="check" ;;
-  -h | --help) sed -n '7,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h | --help) sed -n '7,39p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *)       echo "🔴 unknown argument: $1 (try --help)"; exit 1 ;;
 esac
 
@@ -132,8 +134,12 @@ delegation_targets() {
 # agent_tools SLUG -> sets TOOLS to the comma-joined `tools:` of a deity: the
 # native tools of each of its capabilities through [harness.claude.capabilities],
 # in the canonical capability order. A delegate tool carries the allowlist,
-# never bare (#92 c10), and delegate adds the bridge's cross-harness tool. Sets a
-# global instead of printing so err() counts in this shell.
+# never bare (#92 c10), and delegate adds the bridge's cross-harness tool. A
+# deity pinned to another harness is left out of the allowlist: it is reached
+# through the bridge only, never as a native subagent (ADR-0007, amendment of
+# 2026-12-04). When every target is pinned elsewhere, the delegate tool is left
+# out and the bridge's tool stays. Sets a global instead of printing so err()
+# counts in this shell.
 TOOLS=""
 agent_tools() {
   local slug="$1" file="${FILE[$1]}" cap t list target
@@ -151,7 +157,11 @@ agent_tools() {
           continue
         fi
         list=""
-        for target in "${targets[@]}"; do list+="${list:+, }${PLUGIN_NAME}:${target}"; done
+        for target in "${targets[@]}"; do
+          [[ -n "${FILE[$target]:-}" ]] && pinned_elsewhere "${FILE[$target]}" "$HARNESS" && continue
+          list+="${list:+, }${PLUGIN_NAME}:${target}"
+        done
+        [[ -n "$list" ]] || continue
         t="${t}(${list})"
       fi
       [[ -n "${seen[$t]:-}" ]] && continue
@@ -195,7 +205,7 @@ render_agent() {
   fi
   echo "---"
   echo
-  agent_prompt "$file" "$SHARED_CONTEXT" "$CONTRACT"
+  agent_prompt "$file" "$SHARED_CONTEXT" "$CONTRACT" "$HARNESS"
 }
 
 # render_manifest -> plugin.json. Agent Plugins 1.0.0 keeps the manifest closed:

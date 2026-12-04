@@ -262,13 +262,16 @@ render_grok() {
 # OpenCode agent: an ordered permission list, last match wins. Everything is
 # denied, then each capability's permission actions are allowed; delegate
 # allows the direct handoffs only (OpenCode enforces the list at every level,
-# #92 o1-o3), and each vendored skill is allowed by name. Every read and write
+# #92 o1-o3), minus a handoff pinned to another harness, which is reached
+# through the bridge only (ADR-0007, amendment of 2026-12-04), and allows the
+# bridge's tools, which OpenCode names <server>_<tool>; each vendored skill is
+# allowed by name. Every read and write
 # action denies .env files again, as OpenCode's own defaults do for read; that
 # guards a .env path, not a grep over its directory (see below). Shell is
 # allowed for any command, so it can read any file: the frontmatter lists none
 # to narrow it to "<command> *".
 render_opencode() {
-  local slug="$1" prompt="$2" cap a h sk mode="all"
+  local slug="$1" prompt="$2" cap a h t sk mode="all"
   local -a handoffs=() actions=()
   [[ "${TIER[$slug]}" == orchestrator ]] && mode="primary"
   echo "---"
@@ -286,7 +289,13 @@ render_opencode() {
       if [[ "$cap" == delegate ]]; then
         read -ra handoffs <<< "${HANDOFFS[$slug]:-}"
         [[ ${#handoffs[@]} -gt 0 ]] || err "${slug}: capability 'delegate' but no handoffs — refusing a bare ${a} rule (ADR-0007)"
-        for h in "${handoffs[@]}"; do rule "$a" "$h" allow; done
+        for h in "${handoffs[@]}"; do
+          [[ -n "${FILE[$h]:-}" ]] && pinned_elsewhere "${FILE[$h]}" opencode && continue
+          rule "$a" "$h" allow
+        done
+        # The bridge's tools: delegate to a pinned deity, and start + wait,
+        # since OpenCode's tool-call timeout as a caller is unknown (ADR-0007).
+        while IFS= read -r t; do rule "$(mcp_tool opencode "$t")" '*' allow; done < <(bridge_tools)
       else
         rule "$a" '*' allow
         # Every file action, not only read. A rule matches the path a tool
@@ -478,9 +487,17 @@ for slug in "${SLUGS[@]}"; do
     [[ "$(<"${tmp}/prompt/${slug}.md")" == *"$CONTRACT"* ]] || err "${slug}: baseline contract missing from the prompt"
     for h in "${!PERSONA[@]}"; do
       eligible "$h" "$slug" || continue
+      prompt="${tmp}/prompt/${slug}.md"
+      # A deity that delegates is told which handoffs go through the bridge in
+      # this harness (agent_prompt): its prompt is rendered per harness.
+      if has_cap "$slug" delegate; then
+        prompt="${tmp}/prompt/${slug}.${h}.md"
+        agent_prompt "${FILE[$slug]}" "$SHARED_CONTEXT" "$CONTRACT" "$h" > "$prompt"
+        [[ "$(<"$prompt")" == *"$CONTRACT"* ]] || err "${slug}: baseline contract missing from the ${h} prompt"
+      fi
       dest="${OUT}/${PERSONA[$h]//\{slug\}/$slug}"
       mkdir -p "$(dirname "$dest")"
-      "${RENDERER[$h]}" "$slug" "${tmp}/prompt/${slug}.md" > "$dest"
+      "${RENDERER[$h]}" "$slug" "$prompt" > "$dest"
     done
     echo "$errors" > "${tmp}/${slug}.errors"
   ) 2> "${tmp}/${slug}.log" &

@@ -122,11 +122,20 @@ tool:
 tools: Agent(agentheon:gaia, agentheon:hades, …), mcp__agentheon__delegate, Read, Grep, Glob
 ```
 
-| Deity                              | Allowlist                                                       |
-| ---------------------------------- | --------------------------------------------------------------- |
-| Zeus (`tier: orchestrator`)        | Every deity reachable through `handoffs`, transitively.         |
-| An executive (`tier: executive`)   | Its direct `handoffs`.                                          |
-| A specialist                       | No `Agent` tool: it has no `delegate` capability.               |
+| Deity                              | Allowlist                                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| Zeus (`tier: orchestrator`)        | Every deity reachable through `handoffs`, transitively, but a pinned deity.  |
+| An executive (`tier: executive`)   | Its direct `handoffs`, but a pinned deity.                                   |
+| A specialist                       | No `Agent` tool: it has no `delegate` capability.                            |
+
+A **pinned deity** declares a `harness:` other than `claude`, such as Artemis
+(`harness: codex`). It is left out of every `Agent(...)` list, so it never runs
+as a native Claude Code subagent: a caller reaches it through
+`mcp__agentheon__delegate`, and the bridge starts it in its own harness. The
+bridge lets Zeus delegate to the same set as before the filter, every deity
+reachable through `handoffs`
+([Who may delegate to whom](bridge.md#who-may-delegate-to-whom)). A deity whose
+every target is pinned elsewhere gets no `Agent` tool, only the bridge's.
 
 - Claude Code enforces the `Agent(...)` list on the main thread only
   (`claude --agent`), and that list binds every nested level; a subagent's own
@@ -134,6 +143,9 @@ tools: Agent(agentheon:gaia, agentheon:hades, …), mcp__agentheon__delegate, Re
   applies when it is launched as the main thread. Under a Claude Zeus, the
   two-tier rule of [ADR-0004](../decisions/0004-executive-tier.md) is a prompt
   rule (ADR-0007).
+- The same filter applies to OpenCode's `subagent` rules
+  ([Persona adapters](#persona-adapters)). Copilot, Codex and Grok host
+  specialists only, which list no subagents.
 - `mcp__agentheon__delegate` is the `delegate` tool of the bridge
   ([#96](https://github.com/nlamirault/agentheon/issues/96)) when the launcher
   (`hack/launch.sh`, [#97](https://github.com/nlamirault/agentheon/issues/97))
@@ -161,7 +173,12 @@ helpers of `hack/lib-frontmatter.sh`:
    does not contain it byte for byte.
 3. **Operating guide** (`operating_guide`): You do, You do not, Hand off to,
    Shared context, Recommended skills and the finalization gate. The shared
-   context points at `team/` of the repository, not at a Hermes home.
+   context points at `team/` of the repository, not at a Hermes home. For a
+   deity with the `delegate` capability, a handoff pinned to another harness
+   than the one rendered ends with a note: it runs in that harness, never as a
+   native subagent, and is reached through the `delegate` tool of the
+   `agentheon` MCP server. The Hermes profiles get no such note: Hermes has no
+   bridge ([#98](https://github.com/nlamirault/agentheon/issues/98)).
 4. **README body**: the prose of `agents/<slug>/README.md`, as written.
 
 The generator reflows parts 1 and 3 into lint-clean Markdown (blank lines
@@ -250,8 +267,9 @@ plugin as version `1.0.0` when its manifest has none.
 A harness that does not load the Claude Code agent files gets its own persona
 per deity, at the `persona` path of its `[harness.<id>]` table, and only for a
 deity whose tier it may host (`eligible_tiers`). Each persona carries the same
-prompt as `agents/<slug>.md`; the model comes from `[harness.<id>.models]` and
-the tools from `[harness.<id>.capabilities]`.
+prompt as `agents/<slug>.md`, rendered for its harness (the bridge note of a
+pinned handoff, [Prompt](#prompt)); the model comes from
+`[harness.<id>.models]` and the tools from `[harness.<id>.capabilities]`.
 
 | Harness  | Path                                        | Deities        | Format                                                                                     |
 | -------- | ------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------ |
@@ -278,9 +296,20 @@ the tools from `[harness.<id>.capabilities]`.
     `disable-model-invocation: true` is not offered to the model.
   - Each agent denies everything first, then allows its capabilities'
     permission actions, last match winning. `delegate` allows the deity's
-    direct `handoffs` only, as `subagent` rules: OpenCode enforces them at
-    every level, so the two-tier rule of ADR-0004 holds there. Each vendored
-    skill is allowed by name. `shell` allows any command: the frontmatter
+    direct `handoffs` only, as `subagent` rules, minus a handoff pinned to
+    another harness: OpenCode enforces them at every level, so the two-tier
+    rule of ADR-0004 holds for native subagents. Each vendored skill is
+    allowed by name.
+  - `delegate` also allows the bridge's four tools, which OpenCode names
+    `<server>_<tool>` and matches as a permission action with resource `*`
+    (OpenCode docs, "MCP servers" and "Permissions"): `agentheon_delegate`,
+    `agentheon_delegate_start`, `agentheon_delegate_wait` and
+    `agentheon_delegate_cancel`, the asynchronous pair because OpenCode's
+    tool-call timeout as a caller is untested. An MCP rule cannot name a
+    target, and the bridge sees the session's caller, so for bridge calls the
+    two-tier rule is a prompt rule here too (ADR-0007, amendment of
+    2026-12-04). `opencode debug agents --standalone` (opencode 2.4.1) lists
+    the rules. `shell` allows any command: the frontmatter
     lists no command to narrow it to `<command> *`.
   - `.env` files: after each read and write action (`read`, `grep`, `glob`,
     `edit`), `*.env` and `*.env.*` are denied and `*.env.example` allowed, as
