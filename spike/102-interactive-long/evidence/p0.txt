@@ -1,0 +1,31 @@
+case=p0 wall_seconds=65
+INIT model: claude-haiku-5-5
+INIT tools: ['Read', 'mcp__spike102__delegate', 'mcp__spike102__delegate_wait']
+INIT agents: ['agentheon-spike102:zeus', 'claude', 'Explore', 'general-purpose', 'Plan', 'statusline-setup', 'web-fetch']
+INIT skills: ['deep-research', 'design', 'design-sync', 'dataviz', 'update-config', 'verify', 'debug', 'code-review', 'simplify', 'batch', 'fewer-permission-prompts', 'doctor', 'claude-approvals', 'loop', 'schedule', 'claude-api', 'workflow-authoring', 'run', 'run-skill-generator', 'plugin-authoring']
+INIT mcp_servers: [{'name': 'spike102', 'status': 'connected', 'source': 'dynamic'}]
+INIT permissionMode: default
+TOOL_USE [main] Read {"file_path": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+TOOL_RESULT [main] (Read) ok: 1	# Handoff 2	 3	| Field    | Value                            | 4	| -------- | -------------------------------- | 5	| From     | Zeus (Routing & Coordination)    | 6	| To       | Artemis (Testing & QA)           | 7	| H…
+TOOL_USE [main] mcp__spike102__delegate {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+TOOL_RESULT [main] (mcp__spike102__delegate) ERROR: MCP server "spike102" tool "delegate" sent no response or progress for 60s; aborting. If this server is configured in your MCP settings, set a per-server "timeout" (ms) to allow longer silent runs for just this server; o…
+TEXT [main] ZEUS-RESULT: NONE (no result file, delegate call timed out) status: MCP tool "delegate" sent no response for 60s and was aborted; no job id returned, so I did not retry, to avoid starting a duplicate 200 s run.
+RESULT subtype: success is_error: False
+RESULT duration_ms: 63692 num_turns: 3
+RESULT total_cost_usd: 0.00106349
+RESULT text: ZEUS-RESULT: NONE (no result file, delegate call timed out) status: MCP tool "delegate" sent no response for 60s and was aborted; no job id returned, so I did not retry, to avoid starting a duplicate 200 s run.
+--- spike2 terminals after the run (expect []): []
+
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=600.0 progress_every_s=0.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=server-discover-probe-1 progressToken=False
+    0.0s rpc_out id=server-discover-probe-1 is_error=True
+    0.0s rpc_in initialize id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    1.9s rpc_in tools/call id=2 progressToken=True arguments={"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+    1.9s job_start artemis on opencode terminal=spike2-opencode-artemis deadline_s=600.0
+    1.9s watchdog_start {"job": "20261202T101726-8dc55f", "watchdog_pid": 14936, "fires_after_s": 615.0}
+hc calls: {'run': 1, 'wait': 6, 'get': 6}

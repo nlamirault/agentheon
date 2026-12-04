@@ -1,0 +1,39 @@
+
+case=x1 wall_seconds=21 capture=evidence/raw/zeus-x1.jsonl
+INIT model: claude-haiku-5-5
+INIT tools: ['Read', 'Task', 'mcp__spike92__delegate']
+INIT agents: ['agentheon-spike92:artemis', 'agentheon-spike92:hera', 'agentheon-spike92:zeus', 'claude', 'Explore', 'general-purpose', 'Plan', 'statusline-setup', 'web-fetch']
+INIT skills: ['deep-research', 'agentheon-spike92:spike92-alpha', 'agentheon-spike92:spike92-beta', 'design', 'design-sync', 'dataviz', 'update-config', 'verify', 'debug', 'code-review', 'simplify', 'batch', 'fewer-permission-prompts', 'doctor', 'claude-approvals', 'loop', 'schedule', 'claude-api', 'workflow-authoring', 'run', 'run-skill-generator', 'plugin-authoring']
+INIT mcp_servers: [{'name': 'spike92', 'status': 'connected', 'source': 'dynamic'}]
+INIT permissionMode: default
+TOOL_USE [main] Read {"file_path": "spike/92-cross-harness/handoffs/x1-codex.md"}
+TOOL_RESULT [main] (Read) ok: 1	# Handoff 2	 3	| Field    | Value                                  | 4	| -------- | -------------------------------------- | 5	| From     | Zeus (Routing & Coordination)          | 6	| To       | Artemis (Testing & QA)…
+TOOL_USE [main] mcp__spike92__delegate {"deity": "artemis", "harness": "codex", "handoff": "spike/92-cross-harness/handoffs/x1-codex.md"}
+TOOL_RESULT [main] (mcp__spike92__delegate) ok: [{"type": "text", "text": "{\"deity\": \"artemis\", \"harness\": \"codex\", \"verdict\": \"PASS\", \"result_file\": \"spike/92-cross-harness/results/x1-codex.codex.20261202T095344.result.md\", \"result_exists\": true, \"…
+TEXT [main] ZEUS-RESULT: PASS spike/92-cross-harness/results/x1-codex.codex.20261202T095344.result.md
+RESULT subtype: success is_error: False
+RESULT duration_ms: 20106 num_turns: 3
+RESULT total_cost_usd: 0.0016226900000000002
+RESULT text: ZEUS-RESULT: PASS spike/92-cross-harness/results/x1-codex.codex.20261202T095344.result.md
+--- live spike92 terminals after the run (expect none):
+[]
+
+## screen-spike92-codex-artemis-20261202T095344 (Codex terminal, saved by the #92 bridge)
+  >_ OpenAI Codex (v0.173.0)
+     <repo>
+› Handoff file: spike/92-cross-harness/handoffs/x1-codex.md. Write your verdict to spike/92-cross-harness/results/x1-codex.codex.20261202T095344.result.md. Follow your instructions exactly, then
+  stop.
+• Explored
+  └ Read x1-codex.md, gate-open.txt
+    + Show details
+• Ran cat > spike/92-cross-harness/results/x1-codex.codex.20261202T095344.result.md <<'EOF' …
+  └ (no output)
+    + Show details
+• ARTEMIS-RESULT: PASS spike/92-cross-harness/results/x1-codex.codex.20261202T095344.result.md
+  Worked for 12s • 09:53
+› Ask Codex to do anything
+  GPT-6-Luna low · <repo> · Verify and write verdict
+  ← for agents · ? for shortcuts
+
+## #92 bridge outcome
+{"t": 1796201642.2, "event": "delegate", "deity": "artemis", "harness": "codex", "verdict": "PASS", "result_file": "spike/92-cross-harness/results/x1-codex.codex.20261202T095344.result.md", "result_exists": true, "elapsed_s": 17.3, "hc_statuses_seen": [{"app": "codex", "state": "idle"}, {"app": "codex", "state": "done"}], "terminal": "spike92-codex-artemis"}

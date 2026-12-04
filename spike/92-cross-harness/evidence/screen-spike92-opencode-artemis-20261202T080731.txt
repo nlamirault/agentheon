@@ -1,0 +1,9 @@
+> artemis · hy4-flash-free
+→ Read handoffs/x3-opencode.md
+> artemis · hy4-flash-free
+→ Read fixtures/gate-open.txt
+> artemis · hy4-flash-free
+← Write results/x3-opencode.opencode.20261202T080731.result.md
+Created file successfully: results/x3-opencode.opencode.20261202T080731.result.md
+> artemis · hy4-flash-free
+ARTEMIS-RESULT: PASS results/x3-opencode.opencode.20261202T080731.result.md

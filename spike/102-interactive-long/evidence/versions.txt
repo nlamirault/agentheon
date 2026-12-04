@@ -1,0 +1,60 @@
+claude: 2.1.331 (Claude Code)
+codex: codex-cli 0.173.0
+opencode: opencode v2.4.1
+hc: hc 0.1.22
+herdr: herdr 0.9.5
+python3: Python 3.15.2
+copilot (--no-auto-update): GitHub Copilot CLI 1.0.117.
+
+## help lines quoted in FINDINGS.md
+  --max-budget-usd <amount>             Maximum dollar amount to spend on API
+                                        calls (only works with --print)
+  --permission-mode <mode>              Permission mode to use for the session
+                                        (choices: "acceptEdits", "auto",
+                                        --strict-mcp-config to skip MCP servers
+                                        too). Also starts no plugin language
+  --setting-sources <sources>           Comma-separated list of setting sources
+                                        to load (user, project, local).
+  --strict-mcp-config                   Only use MCP servers from --mcp-config,
+                                        ignoring all other MCP configurations
+      --trust
+          Save trust for this project and future chats, including MCP commands outside the sandbox.
+          Persists even with --ephemeral. Does not override an explicitly untrusted project
+
+      --ephemeral
+          Run without persisting session files to disk
+      --ignore-user-config
+          Do not load `$CODEX_HOME/config.toml`; auth still uses `CODEX_HOME`
+      --disable-mcp-server <server-name>
+          Disable an MCP server by name (case-insensitive; exact matches take precedence; repeatable)
+      --disallow-temp-dir
+          Prevent automatic access to the system temporary directory (and your /tmp files on macOS)
+      --max-ai-credits <credits>
+          Set max AI credits for this session
+      --max-autopilot-continues <count>
+          Maximum number of continuation messages in autopilot mode [default: 5]
+      --no-auto-update
+          Disable downloading CLI updates automatically. Copilot then
+          runs the version bundled in the executable you launched
+          rather than a newer previously downloaded one
+  --max-ai-credits <credits>             Cap this session (minimum 30 AI credits).
+    shell(command:*?)
+    write(path?)
+    read(path?)
+    <mcp-server-name>(tool-name?)
+    url(domain-or-url?)
+  `COPILOT_AUTO_UPDATE`: set to "false" to disable downloading updated CLI versions and the plugin updates run when a session starts. The --no-auto-update flag disables the CLI download only. Auto-update is enabled by default, except in CI environments (detect
+  `COPILOT_PLUGIN_DIR_ONLY`: set to "true" to turn off automatic plugin discovery, so that only plugins passed with --plugin-dir are loaded.
+      --no-notify          Don't type notes about it into its parent
+      --outlive-parent     Keep it running when its parent's program ends (by default it ends too)
+      --bg                 Start it and come back at once (a server, several workers)
+Press the stop key and report what happened
+
+## clocks (python3 time.get_clock_info, macOS clock_gettime(3))
+time.monotonic(): namespace(implementation='mach_absolute_time()', monotonic=True, adjustable=False, resolution=4.166666666666666e-08)
+CLOCK_MONOTONIC	clock that increments monotonically, tracking the time
+			since an arbitrary point, and will continue to
+			increment while the system is asleep.
+CLOCK_UPTIME_RAW	clock that increments monotonically, in the same
+			manner as CLOCK_MONOTONIC_RAW, but that does not
+			increment while the system is asleep.  The returned

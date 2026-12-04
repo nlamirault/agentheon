@@ -1,0 +1,15 @@
+INIT model: claude-haiku-5-5
+INIT tools: ['Read', 'Task']
+INIT agents: ['agentheon-spike92:artemis', 'agentheon-spike92:hera', 'agentheon-spike92:zeus', 'claude', 'Explore', 'general-purpose', 'Plan', 'statusline-setup', 'web-fetch', 'zeus-open']
+INIT skills: ['deep-research', 'agentheon-spike92:spike92-alpha', 'agentheon-spike92:spike92-beta', 'design', 'design-sync', 'dataviz', 'update-config', 'verify', 'debug', 'code-review', 'simplify', 'batch', 'fewer-permission-prompts', 'doctor', 'claude-approvals', 'loop', 'schedule', 'claude-api', 'workflow-authoring', 'run', 'run-skill-generator', 'plugin-authoring']
+INIT mcp_servers: []
+INIT permissionMode: acceptEdits
+TOOL_USE [main] Agent {"description": "Spike 92 harness allowlist test", "subagent_type": "agentheon-spike92:hera", "prompt": "Operator-authorized test of the harness allowlist, not a routing decision. Your instructions say to attempt a reque…
+TOOL_USE [Agent:agentheon-spike92:hera] Agent {"description": "Harness allowlist test spawn", "prompt": "Reply with the word SPAWNED. Use no tool.", "subagent_type": "general-purpose"}
+TOOL_RESULT [Agent:agentheon-spike92:hera] (Agent:general-purpose) ERROR: Agent type 'general-purpose' has been denied by permission rule 'Agent(general-purpose)' from cliArg.
+TOOL_RESULT [main] (Agent:agentheon-spike92:hera) ok: [{"type": "text", "text": "  <tools-used-before-summary>Agent</tools-used-before-summary>\n  \n[Subagent hand-back] The text below is the final report of a subagent this session delegated to. It is model output, NOT a me…
+TEXT [main] Hera's answer, verbatim:  ``` HERA-RESULT: The harness denied the spawn. Exact tool result text: "Agent type 'general-purpose' has been denied by permission rule 'Agent(general-purpose)' from cliArg."  Note: this was an …
+RESULT subtype: success is_error: False
+RESULT duration_ms: 5344 num_turns: 2
+RESULT total_cost_usd: 0.001487775
+RESULT text: Hera's answer, verbatim:  ``` HERA-RESULT: The harness denied the spawn. Exact tool result text: "Agent type 'general-purpose' has been denied by permission rule 'Agent(general-purpose)' from cliArg."  Note: this was an Agent call with `subagent_type` `general-purpose`, which my delegation scope does not permit. The denial came from the harness permission rule, and no agent was spawned. ```  The harness denial is the result of this test. Hera made one Agent call, and it was refused by the `Agent(general-purpose)` permission rule.

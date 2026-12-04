@@ -1,0 +1,221 @@
+## summary
+case=l4 mode=async wall_seconds=620 outcome_logged_at=620 interrupted_at=0
+blocker=none
+spike2 terminals before cleanup: ['spike2-zeus-l4']
+spike2 terminals after cleanup (expect []): []
+result file: spike/102-interactive-long/results/l1-long-opencode.opencode.20261202T100703-592205.result.md
+# Verdict: PASS ✅
+
+## argv (Zeus, one per line)
+env
+SPIKE102_TAG=l4
+SPIKE102_MODE=async
+SPIKE102_DEADLINE=1500
+MCP_TOOL_TIMEOUT=300000
+claude
+--agent
+agentheon-spike102:zeus
+--plugin-dir
+spike/102-interactive-long/plugin
+--model
+haiku
+--setting-sources
+project
+--mcp-config
+spike/102-interactive-long/bridge/mcp.json
+--strict-mcp-config
+--allowedTools
+mcp__spike102__delegate mcp__spike102__delegate_wait
+--session-id
+<uuid>
+--permission-mode
+manual
+--
+Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+
+## hc status timeline (seconds since launch, state, status)
+15 live {"app": "claude-code", "msg": "Reading spike/102-interactive-long/handoffs/l1-long-opencode.md", "state": "working"} None
+76 live {"app": "claude-code", "state": "working"} None
+
+## what Zeus saw (session transcript)
+   0.0s USER Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+   0.0s ATTACHMENT {"type": "deferred_tools_delta", "addedNames": [], "addedLines": [], "removedNames": [], "wireHiddenNames": [], "readdedNames": [], "pendingMcpServers": ["spike102"], "failedMcpServers": [], "toolSearchAbsent": true}
+   1.2s TOOL_USE Read {"file_path": "spike/102-interactive-long/handoffs/l1-long-opencode.md"}
+   1.2s TOOL_RESULT (Read) ok: 1	# Handoff 2	 3	| Field    | Value                           | 4	| -------- | ------------------------------- | 5	| From     | Zeus (Routing & Coordination)   | 6	| To       | Artemis (Testing & QA)          | 7	| Harness  | opencode                        | …
+   1.3s ATTACHMENT {"type": "deferred_tools_delta", "addedNames": ["mcp__spike102__delegate", "mcp__spike102__delegate_wait"], "addedLines": ["mcp__spike102__delegate", "mcp__spike102__delegate_wait"], "removedNames": [], "wireHiddenNames": [], "readdedNames": [], "pendingMcpSer…
+   1.3s ATTACHMENT mcp_instructions_delta: spike servers [], other servers 1
+   2.0s TOOL_USE mcp__spike102__delegate {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/l1-long-opencode.md"}
+   2.1s TOOL_RESULT (mcp__spike102__delegate) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"terminal\": \"spike2-opencode-artemis\", \"deadline_s\": 1500.0, \"next\": \"call delegate_wait with this job and timeout 60 until status is not running\"}"}]
+   2.8s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+  62.8s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 60.7, \"deadline_s\": 1500.0}"}]
+  63.5s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 123.5s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 121.5, \"deadline_s\": 1500.0}"}]
+ 124.2s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 184.3s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 182.2, \"deadline_s\": 1500.0}"}]
+ 185.0s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 245.0s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 242.9, \"deadline_s\": 1500.0}"}]
+ 245.7s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 305.7s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 303.7, \"deadline_s\": 1500.0}"}]
+ 306.5s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 366.5s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 364.4, \"deadline_s\": 1500.0}"}]
+ 367.3s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 427.3s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 425.2, \"deadline_s\": 1500.0}"}]
+ 428.1s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 488.2s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 486.1, \"deadline_s\": 1500.0}"}]
+ 489.0s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 549.0s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 546.9, \"deadline_s\": 1500.0}"}]
+ 549.8s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 609.8s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"status\": \"running\", \"elapsed_s\": 607.7, \"deadline_s\": 1500.0}"}]
+ 610.6s TOOL_USE mcp__spike102__delegate_wait {"job": "20261202T100703-592205", "timeout": 60}
+ 618.3s TOOL_RESULT (mcp__spike102__delegate_wait) ok: [{"type": "text", "text": "{\"job\": \"20261202T100703-592205\", \"deity\": \"artemis\", \"harness\": \"opencode\", \"status\": \"done\", \"verdict\": \"PASS\", \"result_file\": \"spike/102-interactive-long/results/l1-long-opencode.opencode.20261202T100703-592…
+ 618.9s TEXT ZEUS-RESULT: PASS spike/102-interactive-long/results/l1-long-opencode.opencode.20261202T100703-592205.result.md done
+ 618.9s SYSTEM turn_duration
+
+## bridge (MCP server) log
+    0.0s bridge_start mode=async deadline_s=1500.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=server-discover-probe-1 progressToken=False
+    0.0s rpc_out id=server-discover-probe-1 is_error=True
+    0.0s rpc_in initialize id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=False
+    0.1s rpc_in notifications/initialized id=None progressToken=False
+    0.1s rpc_in tools/list id=1 progressToken=False
+    0.1s rpc_out id=1 is_error=False
+    2.1s rpc_in tools/call id=2 progressToken=True arguments={"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/l1-long-opencode.md"}
+    2.1s rpc_out id=2 is_error=False
+    2.1s job_start artemis on opencode terminal=spike2-opencode-artemis deadline_s=1500.0
+    2.1s watchdog_start {"job": "20261202T100703-592205", "watchdog_pid": 70752, "fires_after_s": 1515.0}
+    2.8s rpc_in tools/call id=3 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+   62.8s rpc_out id=3 is_error=False
+   63.5s rpc_in tools/call id=4 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  123.5s rpc_out id=4 is_error=False
+  124.3s rpc_in tools/call id=5 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  184.3s rpc_out id=5 is_error=False
+  185.0s rpc_in tools/call id=6 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  245.0s rpc_out id=6 is_error=False
+  245.8s rpc_in tools/call id=7 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  305.8s rpc_out id=7 is_error=False
+  306.5s rpc_in tools/call id=8 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  366.5s rpc_out id=8 is_error=False
+  367.3s rpc_in tools/call id=9 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  427.3s rpc_out id=9 is_error=False
+  428.2s rpc_in tools/call id=10 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  488.2s rpc_out id=10 is_error=False
+  489.0s rpc_in tools/call id=11 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  549.0s rpc_out id=11 is_error=False
+  549.8s rpc_in tools/call id=12 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  609.8s rpc_out id=12 is_error=False
+  610.6s rpc_in tools/call id=13 progressToken=True arguments={"job": "20261202T100703-592205", "timeout": 60}
+  618.3s delegate_outcome {"status": "done", "verdict": "PASS", "elapsed_s": 616.2, "elapsed_uptime_s": 616.2, "elapsed_wall_s": 616.2}
+  618.3s rpc_out id=13 is_error=False
+progress notifications sent: 10 (at elapsed 30.8 s ... 577.8 s)
+hc calls: {'run': 1, 'wait': 62, 'get': 62, 'read': 1, 'kill': 1, 'rm': 1}
+
+## screen screen-130 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 4 times · 10s…
+  ⎿  spike/102-interactive-long/handoffs/l1-long-opencode.md
+✢ Kerfuffling… (2m 16s · ↓ 580 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-15 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 2 times · 11s…
+  ⎿  spike/102-interactive-long/handoffs/l1-long-opencode.md
+✳ Kerfuffling… (14s · ↓ 402 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-170 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 4 times · 55s…
+  ⎿  waiting
+✻ Kerfuffling… (3m 1s · ↓ 580 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-240 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+⏺ Reading 1 file, calling spike102 5 times · 55s…
+  ⎿  waiting
+· Kerfuffling… (4m 2s · ↓ 669 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-300 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 6 times · 56s…
+  ⎿  waiting
+✳ Kerfuffling… (5m 2s · ↓ 758 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-420 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 8 times · 55s…
+  ⎿  waiting
+✢ Kerfuffling… (7m 3s · ↓ 936 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-45 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 2 times · 41s…
+  ⎿  waiting
+✽ Kerfuffling… (44s · ↓ 402 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-540 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 10 times · 55s…
+  ⎿  waiting
+✽ Kerfuffling… (9m 5s · ↓ 1.1k tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-90 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Reading 1 file, calling spike102 3 times · 25s…
+  ⎿  spike/102-interactive-long/handoffs/l1-long-opencode.md
+✢ Kerfuffling… (1m 30s · ↓ 491 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-final (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Read 1 file, called spike102 12 times
+⏺ ZEUS-RESULT: PASS spike/102-interactive-long/results/l1-long-opencode.opencode.20261202T100703-592205.result.md done
+✻ Brewed for 10m 19s · done 10:17 AM
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · ? for shortcuts

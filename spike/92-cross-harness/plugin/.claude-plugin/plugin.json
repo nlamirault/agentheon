@@ -1,0 +1,6 @@
+{
+  "name": "agentheon-spike92",
+  "version": "0.0.0",
+  "description": "Throwaway spike for issue #92: three dummy deities (zeus -> hera -> artemis) and two skills, to test delegation and skill scoping. Not part of the pantheon.",
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,48 @@
+case=k4 wall_seconds=228
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate", "status": "in_progress", "arguments": {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate", "status": "completed", "arguments": {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102652-77b9f3\\\", \\\"status\\\": \\\"running\\\", \\\"terminal\\\": \\\"spike2-opencode-artemis\\\", \\\"deadline_s\\\": 600.0, \\\"next\\\": \\\"call delegate_wait with this job and tim
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "completed", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102652-77b9f3\\\", \\\"status\\\": \\\"running\\\", \\\"elapsed_s\\\": 41.8, \\\"deadline_s\\\": 600.0}\"}], \"structured_content\": null}"}
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "completed", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102652-77b9f3\\\", \\\"status\\\": \\\"running\\\", \\\"elapsed_s\\\": 84.9, \\\"deadline_s\\\": 600.0}\"}], \"structured_content\": null}"}
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "completed", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102652-77b9f3\\\", \\\"status\\\": \\\"running\\\", \\\"elapsed_s\\\": 126.6, \\\"deadline_s\\\": 600.0}\"}], \"structured_content\": null}"}
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "completed", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102652-77b9f3\\\", \\\"status\\\": \\\"running\\\", \\\"elapsed_s\\\": 168.9, \\\"deadline_s\\\": 600.0}\"}], \"structured_content\": null}"}
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "completed", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102652-77b9f3\\\", \\\"status\\\": \\\"running\\\", \\\"elapsed_s\\\": 210.5, \\\"deadline_s\\\": 600.0}\"}], \"structured_content\": null}"}
+item.started {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "in_progress", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}}
+item.completed {"type": "mcp_tool_call", "server": "spike102", "tool": "delegate_wait", "status": "completed", "arguments": {"job": "20261202T102652-77b9f3", "timeout": 40}, "result": "{\"content\": [{\"type\": \"text\", \"text\": \"{\\\"job\\\": \\\"20261202T102652-77b9f3\\\", \\\"deity\\\": \\\"artemis\\\", \\\"harness\\\": \\\"opencode\\\", \\\"status\\\": \\\"done\\\", \\\"verdict\\\": \\\"PASS\\\", \\\"result_file\\\": \\\"spike/102-interactive-long/results/s1-short-sleep-opencode.opencode.20261202T102652
+agent_message: Called `mcp__spike102__delegate` once, then `mcp__spike102__delegate_wait` repeatedly for job `20261202T102652-77b9f3` until it finished. |  | Final result: **done — PASS**. Result file: `spike/102-interactive-long/results/s1-short-sleep-opencode.opencode.20261202T102652-77b9f3.result.md`.
+turn.completed {"usage": {"input_tokens": 279966, "cached_input_tokens": 258176, "cache_write_input_tokens": 0, "output_tokens": 631, "reasoning_output_tokens": 0}}
+bridge rpc_in methods: ['server/discover', 'initialize', 'notifications/initialized', 'tools/list', 'tools/call', 'tools/call', 'tools/call', 'tools/call', 'tools/call', 'tools/call', 'tools/call']
+spike2 terminals after the run (expect []): []
+
+## bridge log
+    0.0s bridge_start mode=async deadline_s=600.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=True
+    0.0s rpc_in initialize id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=2 progressToken=True
+    0.0s rpc_out id=2 is_error=False
+    5.4s rpc_in tools/call id=3 progressToken=True arguments={"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+    5.4s rpc_out id=3 is_error=False
+    5.4s job_start artemis on opencode terminal=spike2-opencode-artemis deadline_s=600.0
+    5.4s watchdog_start {"job": "20261202T102652-77b9f3", "watchdog_pid": 72941, "fires_after_s": 615.0}
+    7.2s rpc_in tools/call id=4 progressToken=True arguments={"job": "20261202T102652-77b9f3", "timeout": 40}
+   47.2s rpc_out id=4 is_error=False
+   50.3s rpc_in tools/call id=5 progressToken=True arguments={"job": "20261202T102652-77b9f3", "timeout": 40}
+   90.3s rpc_out id=5 is_error=False
+   92.0s rpc_in tools/call id=6 progressToken=True arguments={"job": "20261202T102652-77b9f3", "timeout": 40}
+  132.0s rpc_out id=6 is_error=False
+  134.2s rpc_in tools/call id=7 progressToken=True arguments={"job": "20261202T102652-77b9f3", "timeout": 40}
+  174.2s rpc_out id=7 is_error=False
+  175.9s rpc_in tools/call id=8 progressToken=True arguments={"job": "20261202T102652-77b9f3", "timeout": 40}
+  215.9s rpc_out id=8 is_error=False
+  218.9s rpc_in tools/call id=9 progressToken=True arguments={"job": "20261202T102652-77b9f3", "timeout": 40}
+  223.2s delegate_outcome {"status": "done", "verdict": "PASS", "elapsed_s": 217.8, "elapsed_uptime_s": 217.8, "elapsed_wall_s": 217.8}
+  223.2s rpc_out id=9 is_error=False
+progress notifications sent: 5 (at elapsed 31.9 s ... 200.6 s)
+hc calls: {'run': 1, 'wait': 22, 'get': 22, 'read': 1, 'kill': 1, 'rm': 1}

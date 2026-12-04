@@ -1,0 +1,120 @@
+## summary
+case=l2 mode=sync wall_seconds=136 outcome_logged_at=0 interrupted_at=0
+blocker=none
+spike2 terminals before cleanup: ['spike2-zeus-l2', 'spike2-opencode-artemis']
+spike2 terminals after cleanup (expect []): []
+result file: none
+
+## argv (Zeus, one per line)
+env
+SPIKE102_TAG=l2
+SPIKE102_MODE=sync
+SPIKE102_DEADLINE=1500
+MCP_TOOL_TIMEOUT=300000
+claude
+--agent
+agentheon-spike102:zeus
+--plugin-dir
+spike/102-interactive-long/plugin
+--model
+haiku
+--setting-sources
+project
+--mcp-config
+spike/102-interactive-long/bridge/mcp.json
+--strict-mcp-config
+--allowedTools
+mcp__spike102__delegate mcp__spike102__delegate_wait
+--session-id
+<uuid>
+--permission-mode
+manual
+--
+Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+
+## hc status timeline (seconds since launch, state, status)
+15 live {"app": "claude-code", "msg": "Reading spike/102-interactive-long/handoffs/l1-long-opencode.md", "state": "working"} None
+
+## what Zeus saw (session transcript)
+   0.0s USER Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  -0.0s ATTACHMENT {"type": "deferred_tools_delta", "addedNames": [], "addedLines": [], "removedNames": [], "wireHiddenNames": [], "readdedNames": [], "pendingMcpServers": ["spike102"], "failedMcpServers": [], "toolSearchAbsent": true}
+   1.2s TOOL_USE Read {"file_path": "spike/102-interactive-long/handoffs/l1-long-opencode.md"}
+   1.3s TOOL_RESULT (Read) ok: 1	# Handoff 2	 3	| Field    | Value                           | 4	| -------- | ------------------------------- | 5	| From     | Zeus (Routing & Coordination)   | 6	| To       | Artemis (Testing & QA)          | 7	| Harness  | opencode                        | …
+   1.3s ATTACHMENT {"type": "deferred_tools_delta", "addedNames": ["mcp__spike102__delegate", "mcp__spike102__delegate_wait"], "addedLines": ["mcp__spike102__delegate", "mcp__spike102__delegate_wait"], "removedNames": [], "wireHiddenNames": [], "readdedNames": [], "pendingMcpSer…
+   2.0s TOOL_USE mcp__spike102__delegate {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/l1-long-opencode.md"}
+ 122.0s TOOL_RESULT (mcp__spike102__delegate) ok: [{"type": "text", "text": "MCP tool \"spike102/delegate\" is still running after 120s. It was moved to the background as task kiidsdui2 and keeps running; you'll receive a notification with the result when it completes. You can keep working in the meantime. To…
+ 123.1s TEXT The delegation to Artemis (opencode) was moved to the background as task `kiidsdui2`, so I have no verdict yet. I'm ending my turn here. When the task settles, I'll read its result and reply with the `ZEUS-RESULT` line. The task does not survive exiting this s…
+ 123.2s SYSTEM turn_duration
+
+## bridge (MCP server) log
+    0.0s bridge_start mode=sync deadline_s=1500.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=server-discover-probe-1 progressToken=False
+    0.0s rpc_out id=server-discover-probe-1 is_error=True
+    0.1s rpc_in initialize id=0 progressToken=False
+    0.1s rpc_out id=0 is_error=False
+    0.1s rpc_in notifications/initialized id=None progressToken=False
+    0.1s rpc_in tools/list id=1 progressToken=False
+    0.1s rpc_out id=1 is_error=False
+    2.1s rpc_in tools/call id=2 progressToken=True arguments={"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/l1-long-opencode.md"}
+    2.1s job_start artemis on opencode terminal=spike2-opencode-artemis deadline_s=1500.0
+    2.1s watchdog_start {"job": "20261202T095454-fe4a3d", "watchdog_pid": 96431, "fires_after_s": 1515.0}
+progress notifications sent: 4 (at elapsed 30.1 s ... 120.6 s)
+hc calls: {'run': 1, 'wait': 13, 'get': 13}
+
+## screen screen-130 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Read 1 file, called spike102
+⏺ The delegation to Artemis (opencode) was moved to the background as task kiidsdui2, so I have no verdict yet. I'm ending my turn here. When the task settles, I'll read its result and reply with the
+  ZEUS-RESULT line. The task does not survive exiting this session, so keep the session open until it completes.
+✻ Cooked for 2m 3s · done 9:56 AM · 1 MCP task still running
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · 1 MCP task · ↓ to manage
+
+## screen screen-15 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+⏺ Reading 1 file, calling spike102 · 11s…
+  ⎿  spike/102-interactive-long/handoffs/l1-long-opencode.md
+✻ Onioning… (14s · ↓ 295 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-45 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+⏺ Reading 1 file, calling spike102 · 42s…
+  ⎿  artemis on opencode: live
+✽ Onioning… (44s · ↓ 295 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-90 (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+⏺ Reading 1 file, calling spike102 · 1m 28s…
+  ⎿  artemis on opencode: live
+✳ Onioning… (1m 30s · ↓ 295 tokens)
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · esc to interrupt
+
+## screen screen-final (Zeus terminal)
+❯ Handoff file: spike/102-interactive-long/handoffs/l1-long-opencode.md. Route it.
+  Read 1 file, called spike102
+⏺ The delegation to Artemis (opencode) was moved to the background as task kiidsdui2, so I have no verdict yet. I'm ending my turn here. When the task settles, I'll read its result and reply with the
+  ZEUS-RESULT line. The task does not survive exiting this session, so keep the session open until it completes.
+✻ Cooked for 2m 3s · done 9:56 AM · 1 MCP task still running
+                                                                                                                                                Update available · run brew upgrade claude-code@latest
+─── agentheon-spike102:zeus ─
+❯
+───
+  ⏸ manual mode on · 1 MCP task · ↓ to manage
+[hc] only its screen: it is working; read again once it stops for its history

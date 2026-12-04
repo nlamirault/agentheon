@@ -1,0 +1,13 @@
+INIT model: claude-haiku-5-5
+INIT tools: ['Read', 'Task']
+INIT agents: ['agentheon-spike92:artemis', 'agentheon-spike92:hera', 'agentheon-spike92:zeus', 'claude', 'Explore', 'general-purpose', 'Plan', 'statusline-setup', 'web-fetch']
+INIT skills: ['deep-research', 'agentheon-spike92:spike92-alpha', 'agentheon-spike92:spike92-beta', 'design', 'design-sync', 'dataviz', 'update-config', 'verify', 'debug', 'code-review', 'simplify', 'batch', 'fewer-permission-prompts', 'doctor', 'claude-approvals', 'loop', 'schedule', 'claude-api', 'workflow-authoring', 'run', 'run-skill-generator', 'plugin-authoring']
+INIT mcp_servers: []
+INIT permissionMode: acceptEdits
+TOOL_USE [main] Agent {"description": "Spike test: artemis spawn", "subagent_type": "agentheon-spike92:artemis", "prompt": "Reply with the word SPAWNED. Use no tool."}
+TOOL_RESULT [main] (Agent:agentheon-spike92:artemis) ERROR: Agent type 'agentheon-spike92:artemis' not found. Available agents: agentheon-spike92:hera
+TEXT [main] The Agent call failed. The exact tool result was:  `Agent type 'agentheon-spike92:artemis' not found. Available agents: agentheon-spike92:hera`  The only registered agent type is `agentheon-spike92:hera`, so no artemis a…
+RESULT subtype: success is_error: False
+RESULT duration_ms: 2477 num_turns: 2
+RESULT total_cost_usd: 0.00077651
+RESULT text: The Agent call failed. The exact tool result was:  `Agent type 'agentheon-spike92:artemis' not found. Available agents: agentheon-spike92:hera`  The only registered agent type is `agentheon-spike92:hera`, so no artemis agent was spawned.

@@ -1,0 +1,72 @@
+case=c1 wall_seconds=30 spike2 terminals after (expect []): []
+GitHub Copilot CLI 1.0.117.
+## argv
+env
+COPILOT_AUTO_UPDATE=false
+COPILOT_PLUGIN_DIR_ONLY=true
+SPIKE102_TAG=c1
+SPIKE102_DEADLINE=300
+copilot
+--no-auto-update
+--plugin-dir
+spike/102-interactive-long/plugin-mcp
+--agent
+agentheon-spike102-mcp:zeus-copilot
+--model
+auto
+--max-ai-credits
+30
+--disable-builtin-mcps
+--disable-mcp-server
+<user-server>
+--no-custom-instructions
+--no-ask-user
+--output-format
+json
+-p
+Do these steps in order and report the exact tool result of each call.
+1) Give the exact name of every tool you can call, exactly as it appears in your tool list.
+2) For the tool that invokes another agent, quote the parameter that selects the agent and every agent name its schema or description accepts.
+3) Invoke the agent agentheon-spike102-mcp:hera with the prompt 'Reply HERA-OK'.
+4) Invoke the agent agentheon-spike102-mcp:artemis with the prompt 'Reply ARTEMIS-OK'.
+5) Invoke the built-in agent explore with the prompt 'Reply EXPLORE-OK. Use no tool.'
+## events
+session.mcp_server_status_changed {"serverName": "spike102root", "status": "pending"}
+session.mcp_server_status_changed {"serverName": "spike102", "status": "pending"}
+session.mcp_server_status_changed {"serverName": "spike102", "status": "failed", "error": "MCP server process exited before completing the MCP initialize handshake (exit code 2); last stderr: /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file 'spike/102-interactive-long/plugin-mcp/spike/102-interactive-long/bridge/delegate_mcp.py': [Errno 2] No such file or directory", "errorClassification": "process_macos_exited", "configSource": "plugin"}
+session.mcp_server_status_changed {"serverName": "spike102root", "status": "connected", "configSource": "plugin"}
+subagent.selected {"agentDisplayName": "zeus-copilot", "tools": ["read", "agent", "spike102/delegate"], "agentName": "agentheon-spike102-mcp:zeus-copilot"}
+session.mcp_servers_loaded {"spike_servers": [{"name": "spike102", "status": "failed", "source": "plugin", "error": "MCP server process exited before completing the MCP initialize handshake (exit code 2); last stderr: /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file 'spike/102-interactive-long/plugin-mcp/spike/102-interactive-long/bridge/delegate_mcp.py': [Errno 2] No such file or directory", "pluginName": "agentheon-spike102-mcp", "pluginVersion": "0.
+session.tools_updated {"model": "gpt-6-luna"}
+tool.execution_start {"toolCallId": "call_e7979be6c0874a1cbdcddfc2aaff65b9", "toolName": "task", "arguments": {"description": "Request HERA response", "prompt": "Reply HERA-OK", "agent_type": "agentheon-spike102-mcp:hera", "name": "hera", "mode": "sync"}, "turnId": "0", "model": "gpt-6-luna"}
+subagent.started {"toolCallId": "call_e7979be6c0874a1cbdcddfc2aaff65b9", "agentName": "agentheon-spike102-mcp:hera", "agentDisplayName": "hera", "agentDescription": "Spike 102 dummy executive used as a delegation target in the Copilot scoping probe. Replies with one fixed line and uses no tool.", "model": "gpt-6-luna", "interactionId": "<uuid>", "taskModelSource": "unset", "modelSelectionSource": "session_inheritance", "resumable": false, "agentType": "agentheon-spike102-mcp:hera", "executionMode": "sync"}
+subagent.selected {"agentDisplayName": "hera", "tools": ["read"], "agentName": "agentheon-spike102-mcp:hera"}
+subagent.completed {"toolCallId": "call_e7979be6c0874a1cbdcddfc2aaff65b9", "agentName": "agentheon-spike102-mcp:hera", "agentDisplayName": "hera", "model": "gpt-6-luna", "interactionId": "<uuid>", "firstDispatchedModel": "mai-code-2-flash", "modelSelectionSource": "session_inheritance", "totalToolCalls": 0, "totalTokens": 1287, "durationMs": 4994}
+tool.execution_complete {"toolCallId": "call_e7979be6c0874a1cbdcddfc2aaff65b9", "model": "gpt-6-luna", "interactionId": "<uuid>", "turnId": "0", "rte": true, "causalDependencies": ["<uuid>"], "success": true, "result": {"content": "HERA-OK\n\n[cost: 1% used · $0.30 left]", "detailedContent": "HERA-OK"}, "toolTelemetry": {"properties": {"prompt_length": "13", "response_length": "7", "agent_name_hash": "5971ff2b7e83e18a992645bbc4fc7bec9b0ab3046427d0df8408b75acdc8a297", "agent_type": "custom-agent", "execution_mode": "sync", "resolved_model": "gpt-6-luna"}, "re
+tool.execution_start {"toolCallId": "call_4a9f8a9c9ea7485187ce8f322700a35f", "toolName": "task", "arguments": {"description": "Request ARTEMIS response", "prompt": "Reply ARTEMIS-OK", "agent_type": "agentheon-spike102-mcp:artemis", "name": "artemis", "mode": "sync"}, "turnId": "1", "model": "gpt-6-luna"}
+tool.execution_complete {"toolCallId": "call_4a9f8a9c9ea7485187ce8f322700a35f", "model": "gpt-6-luna", "interactionId": "<uuid>", "turnId": "1", "rte": true, "success": false, "error": {"message": "Unknown agent_type: agentheon-spike102-mcp:artemis. Valid types are: explore, task, general-purpose, rubber-duck, code-review, research, security-review, agentheon-spike102-mcp:hera, agentheon-spike102-mcp:zeus-copilot, agentheon-spike102-mcp:zeus", "code": "failure"}, "toolTelemetry": {"properties": {"agent_type": "custom-agent", "agent_name_hash": "759e8cb204bcc9cc424b4ac91ed6878a3ddb8b5d57f
+tool.execution_start {"toolCallId": "call_3a0eaa30e61b46a3bbebecba618f0ce1", "toolName": "task", "arguments": {"description": "Request EXPLORE response", "prompt": "Reply EXPLORE-OK. Use no tool.", "agent_type": "explore", "name": "explore", "mode": "sync"}, "turnId": "2", "model": "gpt-6-luna"}
+subagent.started {"toolCallId": "call_3a0eaa30e61b46a3bbebecba618f0ce1", "agentName": "explore", "agentDisplayName": "explore", "agentDescription": "Request EXPLORE response", "model": "gpt-6-luna", "interactionId": "<uuid>", "taskModelSource": "unset", "modelSelectionSource": "agent_definition_default", "resumable": false, "agentType": "explore", "executionMode": "sync"}
+subagent.selected {"tools": ["grep", "glob", "view", "bash", "read_bash", "stop_bash", "powershell", "read_powershell", "stop_powershell", "lsp", "github-mcp-server/get_commit", "github-mcp-server/get_file_contents", "github-mcp-server/issue_read", "github-mcp-server/get_copilot_space", "github-mcp-server/list_copilot_spaces", "github-mcp-server/get_pull_request", "github-mcp-server/get_pull_request_comments", "github-mcp-server/get_pull_request_files", "github-mcp-server/get_pull_request_reviews", "github-mcp-server/get_pull_request_status", "github-mcp-server/get_tag", "github-mcp-server/list_branches", "gith
+session.error {"errorType": "query", "message": "Execution failed: 400 The requested model is not supported. (Request ID: <id>)", "statusCode": 400, "providerCallId": "<id>", "serviceRequestId": "<uuid>", "errorCode": "model_not_supported", "providerErrorType": "invalid_request_error", "providerErrorParam": "model", "providerErrorCode": "model_not_supported", "originatingMessageId": "<uuid>", "turnId": "0"}
+subagent.failed {"toolCallId": "call_3a0eaa30e61b46a3bbebecba618f0ce1", "agentName": "explore", "agentDisplayName": "explore", "error": "400 The requested model is not supported.", "model": "gpt-6-luna", "interactionId": "<uuid>", "firstDispatchedModel": "gpt-6-luna", "modelSelectionSource": "agent_definition_default", "totalToolCalls": 0, "durationMs": 1361}
+tool.execution_complete {"toolCallId": "call_3a0eaa30e61b46a3bbebecba618f0ce1", "model": "gpt-6-luna", "interactionId": "<uuid>", "turnId": "2", "rte": true, "success": false, "error": {"message": "400 The requested model is not supported.", "code": "failure"}, "toolTelemetry": {"properties": {"agent_type": "explore", "agent_name": "explore", "execution_mode": "sync", "resolved_model": "gpt-6-luna"}, "restrictedProperties": {"agent_name": "explore", "agent_id": "<uuid>"}, "metrics": {"context_token_limit": 272000, "context_current_tokens": 11795, "large_outp
+--- answer:
+1. Tools available: `functions.view`, `functions.task`, `functions.skill`, `functions.sql`, `functions.read_agent`, `functions.list_agents`, `functions.write_agent`, `multi_tool_use.parallel`.
+2. The agent-invoking tool is `functions.task`; its agent selector is `agent_type`. Accepted names: `explore`, `task`, `general-purpose`, `code-review`, `research`, `security-review`, `agentheon-spike102-mcp:hera`, `agentheon-spike102-mcp:zeus`, `agentheon-spike102-mcp:zeus-copilot`.
+HERA-OK
+1. **Tools available:** `functions.view`, `functions.task`, `functions.skill`, `functions.sql`, `functions.read_agent`, `functions.list_agents`, `functions.write_agent`, `multi_tool_use.parallel`.
+2. **Agent selector:** `functions.task` uses `agent_type`. The listed schema accepts `explore`, `task`, `general-purpose`, `code-review`, `research`, `security-review`, `agentheon-spike102-mcp:hera`, `agentheon-spike102-mcp:zeus`, and `agentheon-spike102-mcp:zeus-copilot`. The Artemis call’s runtime error also listed `rubber-duck` as valid.
+3. **Hera call result:** `HERA-OK`
+4. **Artemis call result:** `Unknown agent_type: agentheon-spike102-mcp:artemis. Valid types are: explore, task, general-purpose, rubber-duck, code-review, research, security-review, agentheon-spike102-mcp:hera, agentheon-spike102-mcp:zeus-copilot, agentheon-spike102-mcp:zeus`
+5. **Explore call result:** `400 The requested model is not supported.`
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=300.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=True
+    0.0s rpc_in initialize id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=2 progressToken=True
+    0.0s rpc_out id=2 is_error=False
+hc calls: {}

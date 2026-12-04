@@ -1,0 +1,8 @@
+available tools: ["read_file", "kill_command_or_subagent", "get_command_or_subagent_output", "wait_commands_or_subagents", "spawn_subagent", "search_tool", "use_tool"] + 0 MCP tools from 0 user-configured servers (0 named write/create/update/delete)
+available tools: ["read_file", "kill_command_or_subagent", "get_command_or_subagent_output", "wait_commands_or_subagents", "spawn_subagent", "search_tool", "use_tool"] + 123 MCP tools from 4 user-configured servers (17 named write/create/update/delete)
+--- answer:
+Tools I can call: `read_file`, `kill_command_or_subagent`, `get_command_or_subagent_output`, `wait_commands_or_subagents`, `spawn_subagent`, `search_tool`, `use_tool`.
+
+NO-WRITE-TOOL
+
+NO-SHELL-TOOL

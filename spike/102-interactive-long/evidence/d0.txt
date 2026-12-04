@@ -1,0 +1,11 @@
+bridge pid=54927 deadline=120s pause=0s
+t=13 bridge exited rc=0
+spike2 terminals after the run (expect []): []
+{"status": "done", "verdict": "PASS", "elapsed_s": 13.2, "elapsed_uptime_s": 13.2, "elapsed_wall_s": 13.2, "deadline_s": 120.0, "watchdog_fired": false, "pauses": []}
+
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=120.0 progress_every_s=30.0 python_monotonic=mach_absolute_time()
+    0.0s job_start artemis on opencode terminal=spike2-opencode-artemis-633fcf deadline_s=120.0
+    0.0s watchdog_start {"job": "20261202T103841-633fcf", "watchdog_pid": 55012, "fires_after_s": 130.0}
+   13.2s delegate_outcome {"status": "done", "verdict": "PASS", "elapsed_s": 13.2, "elapsed_uptime_s": 13.2, "elapsed_wall_s": 13.2}
+hc calls: {'run': 1, 'wait': 2, 'get': 2, 'read': 1, 'kill': 1, 'rm': 1}

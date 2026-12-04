@@ -1,0 +1,57 @@
+claude: 2.1.331 (Claude Code)
+codex: codex-cli 0.172.0
+copilot: GitHub Copilot CLI 1.0.118.
+grok: grok 1.0.97 (945b2101f8a1)
+opencode: opencode v2.4.1
+hermes: Hermes Agent vunknown (2026.9.24)
+herdr: herdr 0.9.5
+hc: hc 0.1.22
+
+## herdr status / agent list / integration status
+client:
+  version: 0.9.5
+  channel: stable
+  protocol: 22
+  endpoint_protocol_generation: 1
+
+server:
+  status: not running
+  socket: ~/.config/herdr/herdr.sock
+
+update:
+  restart_needed: no
+{"id":"cli:agent:list","error":{"code":"server_not_running","message":"no herdr server is running at ~/.config/herdr/herdr.sock; run `herdr` to start or attach it"}}
+claude: current (v11) (~/.claude/hooks/herdr-agent-state.sh)
+codex: not installed (~/.codex/herdr-agent-state.sh)
+copilot: not installed (~/.copilot/hooks/herdr-agent-state.sh)
+opencode: not installed (~/.config/opencode/plugins/herdr-agent-state.js)
+hermes: not installed (~/.hermes/plugins/herdr-agent-state/__init__.py)
+grok: not installed (~/.grok/hooks/herdr-agent-state.sh)
+
+## help lines quoted in FINDINGS.md
+  --agent <agent>                       Agent for the current session. Overrides
+  --permission-prompts <target>         Who answers permission prompts with
+  --plugin-dir <path>                   Load a plugin from a directory or .zip
+  --setting-sources <sources>           Comma-separated list of setting sources
+Usage: herdr agent start <NAME> --kind <KIND> --pane <ID> [OPTIONS] [-- [AGENT_ARG]...]
+      --pane <ID>
+The pane must be at its interactive shell prompt. Success means the expected agent was detected in the same terminal and is ready for input.
+  -p, --profile <CONFIG_PROFILE_V2>
+  -s, --sandbox <SANDBOX_MODE>
+      --no-daemon
+      --agent <agent>
+      --available-tools [<tools>...]
+      --excluded-tools [<tools>...]
+      --plugin-dir <directory>
+      --agent <NAME>
+      --disallowed-tools <TOOLS>
+      --tools <TOOLS>
+  --agent string            Agent to use
+  --print-logs                                                        Print logs to stderr (server logs require --standalone)
+  --standalone                                                        Run with a private server instead of the background service
+              [--provider PROVIDER] [--reasoning LEVEL] [-t TOOLSETS]
+    hermes -p <profile> <cmd>     Run any command against a named profile's
+
+ Profile          Model                        Gateway      Alias        Distribution
+ ───────────────    ───────────────────────────    ───────────    ───────────    ────────────────────
+ ◆default         —                            stopped      —            —

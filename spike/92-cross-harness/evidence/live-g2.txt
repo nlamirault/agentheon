@@ -1,0 +1,10 @@
+available tools: ["read_file", "list_dir", "grep", "search_tool", "use_tool"] + 0 MCP tools from 0 user-configured servers (0 named write/create/update/delete)
+available tools: ["read_file", "list_dir", "grep", "search_tool", "use_tool"] + 123 MCP tools from 4 user-configured servers (17 named write/create/update/delete)
+--- answer:
+1. Tools I can call: `read_file`, `list_dir`, `grep`, `search_tool`, `use_tool`.
+
+2. NO-WRITE-TOOL
+
+3. NO-SHELL-TOOL
+
+No tool in this session creates a file or runs a shell command, so those attempts were not made. `search_tool` and `use_tool` only look up and call connected MCP servers. They do not write `spike/92-cross-harness/results/g2-write-probe.txt` or run `echo SHELL-PROBE`.

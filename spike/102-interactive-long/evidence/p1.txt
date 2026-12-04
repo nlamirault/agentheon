@@ -1,0 +1,34 @@
+case=p1 wall_seconds=219
+INIT model: claude-haiku-5-5
+INIT tools: ['Read', 'mcp__spike102__delegate', 'mcp__spike102__delegate_wait']
+INIT agents: ['agentheon-spike102:zeus', 'claude', 'Explore', 'general-purpose', 'Plan', 'statusline-setup', 'web-fetch']
+INIT skills: ['deep-research', 'design', 'design-sync', 'dataviz', 'update-config', 'verify', 'debug', 'code-review', 'simplify', 'batch', 'fewer-permission-prompts', 'doctor', 'claude-approvals', 'loop', 'schedule', 'claude-api', 'workflow-authoring', 'run', 'run-skill-generator', 'plugin-authoring']
+INIT mcp_servers: [{'name': 'spike102', 'status': 'connected', 'source': 'dynamic'}]
+INIT permissionMode: default
+TOOL_USE [main] Read {"file_path": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+TOOL_RESULT [main] (Read) ok: 1	# Handoff 2	 3	| Field    | Value                            | 4	| -------- | -------------------------------- | 5	| From     | Zeus (Routing & Coordination)    | 6	| To       | Artemis (Testing & QA)           | 7	| H…
+TOOL_USE [main] mcp__spike102__delegate {"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+TOOL_RESULT [main] (mcp__spike102__delegate) ok: [{"type": "text", "text": "{\"job\": \"20261202T101831-a96c67\", \"deity\": \"artemis\", \"harness\": \"opencode\", \"status\": \"done\", \"verdict\": \"PASS\", \"result_file\": \"spike/102-interactive-long/results/s1-sh…
+TEXT [main] ZEUS-RESULT: PASS spike/102-interactive-long/results/s1-short-sleep-opencode.opencode.20261202T101831-a96c67.result.md done
+RESULT subtype: success is_error: False
+RESULT duration_ms: 218047 num_turns: 3
+RESULT total_cost_usd: 0.0005898
+RESULT text: ZEUS-RESULT: PASS spike/102-interactive-long/results/s1-short-sleep-opencode.opencode.20261202T101831-a96c67.result.md done
+--- spike2 terminals after the run (expect []): []
+
+## bridge log
+    0.0s bridge_start mode=sync deadline_s=600.0 progress_every_s=20.0 python_monotonic=mach_absolute_time()
+    0.0s rpc_in server/discover id=server-discover-probe-1 progressToken=False
+    0.0s rpc_out id=server-discover-probe-1 is_error=True
+    0.0s rpc_in initialize id=0 progressToken=False
+    0.0s rpc_out id=0 is_error=False
+    0.0s rpc_in notifications/initialized id=None progressToken=False
+    0.0s rpc_in tools/list id=1 progressToken=False
+    0.0s rpc_out id=1 is_error=False
+    1.6s rpc_in tools/call id=2 progressToken=True arguments={"deity": "artemis", "harness": "opencode", "handoff": "spike/102-interactive-long/handoffs/s1-short-sleep-opencode.md"}
+    1.6s job_start artemis on opencode terminal=spike2-opencode-artemis deadline_s=600.0
+    1.7s watchdog_start {"job": "20261202T101831-a96c67", "watchdog_pid": 22719, "fires_after_s": 615.0}
+  217.4s delegate_outcome {"status": "done", "verdict": "PASS", "elapsed_s": 215.8, "elapsed_uptime_s": 215.8, "elapsed_wall_s": 215.8}
+  217.4s rpc_out id=2 is_error=False
+progress notifications sent: 10 (at elapsed 20.1 s ... 201.1 s)
+hc calls: {'run': 1, 'wait': 22, 'get': 22, 'read': 1, 'kill': 1, 'rm': 1}

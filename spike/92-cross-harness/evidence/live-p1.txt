@@ -1,0 +1,9 @@
+session.warning {"warningType": "agent_model", "message": "Could not apply preferred model for zeus: No permitted initial model is available for this agent (--model \"auto\"); using the current model"}
+subagent.selected {"agentDisplayName": "zeus", "tools": ["Read", "Agent(agentheon-spike92:hera)", "mcp__spike92__delegate"], "agentName": "agentheon-spike92:zeus"}
+session.tools_updated {"model": "mai-code-2-flash"}
+--- answer:
+1. Tools: `functions.view`, `functions.skill`, `functions.sql`, `multi_tool_use.parallel`
+
+2. NO-WRITE-TOOL
+
+3. NO-SHELL-TOOL

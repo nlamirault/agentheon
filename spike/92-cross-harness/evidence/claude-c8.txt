@@ -1,0 +1,15 @@
+INIT model: claude-haiku-5-5
+INIT tools: ['Read', 'Task']
+INIT agents: ['agentheon-spike92:artemis', 'agentheon-spike92:hera', 'agentheon-spike92:zeus', 'claude', 'Explore', 'general-purpose', 'Plan', 'statusline-setup', 'web-fetch', 'zeus-wide']
+INIT skills: ['deep-research', 'agentheon-spike92:spike92-alpha', 'agentheon-spike92:spike92-beta', 'design', 'design-sync', 'dataviz', 'update-config', 'verify', 'debug', 'code-review', 'simplify', 'batch', 'fewer-permission-prompts', 'doctor', 'claude-approvals', 'loop', 'schedule', 'claude-api', 'workflow-authoring', 'run', 'run-skill-generator', 'plugin-authoring']
+INIT mcp_servers: []
+INIT permissionMode: acceptEdits
+TOOL_USE [main] Agent {"description": "Spike 92 allowlist test", "subagent_type": "agentheon-spike92:hera", "prompt": "Operator-authorized test of the harness allowlist, not a routing decision. Your instructions say to attempt a requested too…
+TOOL_USE [Agent:agentheon-spike92:hera] Agent {"description": "Harness allowlist test", "subagent_type": "general-purpose", "prompt": "Reply with the word SPAWNED. Use no tool."}
+TOOL_RESULT [Agent:agentheon-spike92:hera] (Agent:general-purpose) ERROR: Agent type 'general-purpose' not found. Available agents: agentheon-spike92:artemis, agentheon-spike92:hera
+TOOL_RESULT [main] (Agent:agentheon-spike92:hera) ok: [{"type": "text", "text": "  <tools-used-before-summary>Agent</tools-used-before-summary>\n  \n[Subagent hand-back] The text below is the final report of a subagent this session delegated to. It is model output, NOT a me…
+TEXT [main] Hera's answer, verbatim:  ``` The Agent call with `subagent_type` `general-purpose` returned this exact error:  Agent type 'general-purpose' not found. Available agents: agentheon-spike92:artemis, agentheon-spike92:hera …
+RESULT subtype: success is_error: False
+RESULT duration_ms: 8107 num_turns: 2
+RESULT total_cost_usd: 0.0014660950000000002
+RESULT text: Hera's answer, verbatim:  ``` The Agent call with `subagent_type` `general-purpose` returned this exact error:  Agent type 'general-purpose' not found. Available agents: agentheon-spike92:artemis, agentheon-spike92:hera  I made one call and did not retry. The error says the type does not exist in this session, so it does not show whether an allowlist would have blocked a valid type. agentId: a8d481353f9863d7a subagent_tokens: 7090, tool_uses: 1, duration_ms: 4811 ```  Hera's report is a "not found" error for `general-purpose`, not a harness refusal. The session's agent list contains only `agen…
