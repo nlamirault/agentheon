@@ -196,11 +196,11 @@ A deity with the `delegate` capability (Zeus, the executives) also gets the
 `agentheon`, with `AGENTHEON_CALLER`, `AGENTHEON_HARNESS` and the
 `HC_SESSION` / `HC_SOCKET` of the launching shell in its environment:
 
-| Harness  | How                                                                                                   |
-| -------- | ----------------------------------------------------------------------------------------------------- |
-| claude   | `--mcp-config '<json>' --strict-mcp-config`; the tool is `mcp__agentheon__delegate`.                  |
-| opencode | `OPENCODE_CONFIG_CONTENT='{"mcp":{"servers":{"agentheon":…}}}'`, read after `OPENCODE_CONFIG_DIR`.    |
-| hermes   | Not wired: Hermes takes MCP servers from a profile's config (`hermes mcp add`), not per launch (#98). |
+| Harness  | How                                                                                                                                                                              |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| claude   | `--mcp-config '<json>' --strict-mcp-config`; the tool is `mcp__agentheon__delegate`.                                                                                             |
+| opencode | `OPENCODE_CONFIG_CONTENT='{"mcp":{"servers":{"agentheon":…}}}'`, read after `OPENCODE_CONFIG_DIR`; the persona allows `agentheon_delegate` and its `_start`, `_wait`, `_cancel`. |
+| hermes   | Not wired: Hermes takes MCP servers from a profile's config (`hermes mcp add`), not per launch (#98).                                                                            |
 
 Codex, Copilot and Grok host specialists only, which never delegate, so the
 launcher wires no server for them. Copilot still loads the plugin's own
@@ -384,6 +384,11 @@ generators use (`soul_block`, `operating_guide` and `baseline_contract` in
 | `plugins/agentheon/mcp.json`         | Agent Plugins 1.0.0 MCP configuration: the `agentheon` server, `agentheon-bridge serve`.   |
 | `plugins/agentheon/agents/<slug>.md` | Frontmatter (`name`, `description`, `model`, `tools`, `skills`) and the rendered prompt.   |
 | `plugins/agentheon/skills/<name>/`   | Copy of `agents/<slug>/skills/<name>/`, once per skill name.                               |
+
+A deity with the `delegate` capability gets an `Agent(...)` allowlist that
+leaves out every deity pinned to another harness than `claude` (Artemis,
+`harness: codex`): it reaches those through `mcp__agentheon__delegate`, and its
+prompt says so ([Delegation allowlist](plugin.md#delegation-allowlist)).
 
 A run replaces the whole `plugins/agentheon/` directory, so a deleted agent or
 skill disappears from the plugin too. The paths that

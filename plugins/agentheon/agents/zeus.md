@@ -4,7 +4,7 @@
 name: zeus
 description: "Routing & Coordination — King of the gods. Routes work to the right agent."
 model: opus
-tools: Agent(agentheon:aglaea, agentheon:aphrodite, agentheon:apollo, agentheon:argus, agentheon:artemis, agentheon:asclepius, agentheon:athena, agentheon:atlas, agentheon:daedalus, agentheon:demeter, agentheon:gaia, agentheon:hades, agentheon:helios, agentheon:hephaestus, agentheon:hera, agentheon:hestia, agentheon:hygieia, agentheon:hyperion, agentheon:iris, agentheon:kairos, agentheon:nemesis, agentheon:peitho, agentheon:plutus, agentheon:poseidon, agentheon:prometheus, agentheon:themis, agentheon:tyche), mcp__agentheon__delegate, Read, Grep, Glob
+tools: Agent(agentheon:aglaea, agentheon:aphrodite, agentheon:apollo, agentheon:argus, agentheon:asclepius, agentheon:athena, agentheon:atlas, agentheon:daedalus, agentheon:demeter, agentheon:gaia, agentheon:hades, agentheon:helios, agentheon:hephaestus, agentheon:hera, agentheon:hestia, agentheon:hygieia, agentheon:hyperion, agentheon:iris, agentheon:kairos, agentheon:nemesis, agentheon:peitho, agentheon:plutus, agentheon:poseidon, agentheon:prometheus, agentheon:themis, agentheon:tyche), mcp__agentheon__delegate, Read, Grep, Glob
 skills:
   - agentheon:planning-and-task-breakdown
 ---

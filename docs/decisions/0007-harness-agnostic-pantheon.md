@@ -10,6 +10,12 @@ spdx-license: Apache-2.0
 
 # ADR-0007: Harness-Agnostic Pantheon on Herdr
 
+> **Amended on 2026-12-04 ([#96][i96]).** Zeus reaches every deity of its
+> `handoffs`, transitively, through the bridge; a deity pinned to a harness is
+> never a native subagent elsewhere; the OpenCode personas that delegate allow
+> the bridge's tools. See
+> [Amendment of 2026-12-04](#amendment-of-2026-12-04-cross-harness-routing).
+
 ## Context
 
 Every deity is a Hermes profile today: `agentheon.sh` creates one profile per
@@ -191,6 +197,8 @@ executive on a harness the table below does not allow for its tier.
 - **Claude is partial.** The `Agent(<type>)` allowlist applies on the main
   thread only and binds every nested level (#92 c1, c7), so Zeus's rendered
   allowlist must name every deity reachable through `handoffs`, transitively,
+  but a deity pinned to another harness
+  ([amendment of 2026-12-04](#amendment-of-2026-12-04-cross-harness-routing)),
   and never a bare `Agent` (#92 c10). With that list, Zeus can skip a tier and
   call a specialist directly (#92 c9): under a Claude Zeus, the two-tier rule of
   ADR-0004 is a prompt rule, not a harness rule.
@@ -333,11 +341,69 @@ The `delegate` tool lets Zeus, and every other caller, start a process through
 Herdr, within three limits checked before any process starts (#92 AC3):
 
 - only **roster slugs**;
-- only **targets in the caller's `handoffs`**;
+- only **targets in the caller's `handoffs`** (for Zeus, transitively since the
+  [amendment of 2026-12-04](#amendment-of-2026-12-04-cross-harness-routing));
 - only **harnesses from the launch table**.
 
 `delegate` never runs an arbitrary command, and Zeus never gets `hc`, a shell
 or a write tool of its own.
+
+### Amendment of 2026-12-04: cross-harness routing
+
+With the bridge of [#96][i96] merged, no delegation could cross harnesses yet,
+for three reasons: no deity declared `harness:`, so every target resolved to
+its caller's harness; the bridge accepted only the caller's direct `handoffs`,
+and the caller is fixed per server process (`AGENTHEON_CALLER`), so in a Claude
+Zeus session an executive running as a native subagent called as `zeus` and
+every specialist was refused; and the OpenCode personas denied the bridge's
+tools. Four changes:
+
+- **Zeus reaches its handoff closure through the bridge.** A caller of
+  `tier: orchestrator` may delegate to every deity reachable through
+  `handoffs`, transitively: the set its Claude allowlist is built from
+  ([Tier eligibility](#tier-eligibility)). An executive keeps its direct
+  `handoffs`. Every other guardrail stays: a roster slug, the `delegate`
+  capability, a harness from the launch table, an eligible tier, a persona
+  file, and a refusal before any process starts.
+  **Why:** an MCP `tools/call` carries no subagent identity, and one bridge
+  serves one session, so the bridge cannot tell Zeus from an executive running
+  as Zeus's native subagent. Under one server per session the two-tier rule of
+  [ADR-0004](0004-executive-tier.md) is a prompt rule for bridge calls, as
+  [Tier eligibility](#tier-eligibility) already says of a Claude Zeus's native
+  subagents.
+- **A deity may be pinned to a harness, and Artemis is the first:**
+  `harness: codex`. Artemis is a specialist, which Codex may host, and a
+  testing gate whose verdict must cross harnesses intact.
+- **A pinned deity is never a native subagent in another harness.** The
+  generators leave a deity whose `harness:` differs from the harness being
+  rendered out of that harness's native allowlists: the `Agent(...)` list of
+  Claude Code and the `subagent` rules of OpenCode. Copilot, Codex and Grok host
+  specialists only, which list no subagents. The prompt of a caller that
+  delegates says to reach such a handoff through the `delegate` tool. Without
+  this, Zeus's Claude allowlist, which names every reachable deity, would run a
+  Codex-pinned Artemis as a native Claude subagent, never through the bridge.
+- **The OpenCode personas of the deities that delegate allow the bridge's
+  tools.** OpenCode names an MCP tool `<server>_<tool>` and matches it as a
+  permission action, with `*` as its resource (OpenCode docs, "MCP servers" and
+  "Permissions"; opencode 2.4.1 loads the rules, `opencode debug agents`). The
+  personas allow `agentheon_delegate`, `agentheon_delegate_start`,
+  `agentheon_delegate_wait` and `agentheon_delegate_cancel`: OpenCode's
+  tool-call timeout as a caller is UNKNOWN (#102), so the asynchronous calls
+  stay open to it. Claude Code keeps `mcp__agentheon__delegate` alone, since its
+  synchronous call holds a long task (#102 l1).
+
+What it costs and leaves open:
+
+- ❌ Under an OpenCode Zeus too, the two-tier rule is a prompt rule for bridge
+  calls: OpenCode scopes an MCP tool by name, not by target, and the bridge
+  sees one caller per session. OpenCode still enforces the `subagent` rules on
+  its native subagents.
+- ↔️ A `delegate` call from a native subagent (an executive under Zeus) now
+  passes the bridge as the session's caller; that the harness lets the nested
+  call through is still to be verified live (Neutral, below).
+- ↔️ On Hermes the pin changes nothing yet: the Hermes profiles render no
+  `harness:`, and a Hermes Zeus delegates through its toolsets to every
+  profile, Artemis included ([#98][i98]).
 
 ### Self-contained
 
@@ -415,7 +481,9 @@ UNKNOWNs that stay open, each with its owner:
 - ↔️ A `delegate` call from a nested subagent: every call in both spikes came
   from the main thread (#92 x3, #102 l1), yet an executive running as a native
   Claude subagent under Zeus is the expected caller for a Codex, Copilot or Grok
-  specialist: [#96][i96] and [#99][i99].
+  specialist: [#96][i96] and [#99][i99]. Since the
+  [amendment of 2026-12-04](#amendment-of-2026-12-04-cross-harness-routing),
+  the bridge accepts such a call, made as the session's caller.
 - ↔️ `codex exec` in an untrusted checkout (#102 x1e); trust gates are operator
   setup that the launcher checks up front: [#97][i97].
 - ↔️ The live Hermes persona and toolset check (#92 AC4): [#98][i98].

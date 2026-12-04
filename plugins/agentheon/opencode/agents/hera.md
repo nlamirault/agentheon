@@ -23,6 +23,18 @@ permissions:
   - action: "subagent"
     resource: "iris"
     effect: allow
+  - action: "agentheon_delegate"
+    resource: "*"
+    effect: allow
+  - action: "agentheon_delegate_start"
+    resource: "*"
+    effect: allow
+  - action: "agentheon_delegate_wait"
+    resource: "*"
+    effect: allow
+  - action: "agentheon_delegate_cancel"
+    resource: "*"
+    effect: allow
   - action: "read"
     resource: "*"
     effect: allow

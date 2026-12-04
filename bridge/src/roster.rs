@@ -10,13 +10,15 @@
 //! stripped; a list is the `- item` lines after `key:`, ended by the next line
 //! that starts with a letter.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 
 use crate::error::Error;
 
 /// Tier of a deity that does not declare one.
 pub const DEFAULT_TIER: &str = "specialist";
+/// Tier of Zeus, the sole orchestrator (ADR-0001).
+pub const ORCHESTRATOR: &str = "orchestrator";
 
 /// One deity, as the bridge needs it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,6 +86,30 @@ impl Roster {
         self.deities.get(slug)
     }
 
+    /// Every deity reachable from `slug` through `handoffs`, transitively,
+    /// `slug` itself left out: the set `closure` in `hack/gen-plugin.sh`
+    /// renders as Zeus's Claude Code allowlist. A specialist's `handoffs`
+    /// (its next hops) are followed too; a handoff that is not a roster slug
+    /// is skipped, and a cycle ends the walk.
+    pub fn reachable(&self, slug: &str) -> BTreeSet<&str> {
+        let mut seen = BTreeSet::new();
+        let mut queue = VecDeque::from([slug]);
+        while let Some(current) = queue.pop_front() {
+            let Some(deity) = self.deities.get(current) else {
+                continue;
+            };
+            for next in &deity.handoffs {
+                let Some((known, _)) = self.deities.get_key_value(next.as_str()) else {
+                    continue;
+                };
+                if known != slug && seen.insert(known.as_str()) {
+                    queue.push_back(known.as_str());
+                }
+            }
+        }
+        seen
+    }
+
     /// Number of deities.
     pub fn len(&self) -> usize {
         self.deities.len()
@@ -96,6 +122,11 @@ impl Roster {
 }
 
 impl Deity {
+    /// Whether the deity is the orchestrator (`tier: orchestrator`).
+    pub fn is_orchestrator(&self) -> bool {
+        self.tier == ORCHESTRATOR
+    }
+
     /// Read the fields the bridge needs from a README's frontmatter.
     pub fn from_frontmatter(slug: &str, text: &str) -> Self {
         let block = frontmatter(text);
@@ -246,7 +277,86 @@ handoffs:
         let roster = Roster::load(&root).unwrap();
         let zeus = roster.get("zeus").unwrap();
         assert_eq!(zeus.tier, "orchestrator");
+        assert!(zeus.is_orchestrator());
         assert!(zeus.handoffs.contains(&"hyperion".to_owned()));
         assert_eq!(roster.get("artemis").unwrap().tier, "specialist");
+    }
+
+    fn linked(slug: &str, handoffs: &[&str]) -> Deity {
+        Deity {
+            slug: slug.into(),
+            name: slug.into(),
+            tier: DEFAULT_TIER.into(),
+            harness: None,
+            model: None,
+            handoffs: handoffs.iter().map(|s| (*s).into()).collect(),
+            capabilities: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn reachable_follows_every_handoff_and_ends_on_a_cycle() {
+        let roster = Roster::from_deities([
+            linked("zeus", &["hyperion"]),
+            linked("hyperion", &["artemis", "nobody"]),
+            // A specialist's next hops count, and a cycle back ends the walk.
+            linked("artemis", &["asclepius", "zeus", "hyperion"]),
+            linked("asclepius", &["artemis"]),
+            linked("hades", &[]),
+        ]);
+        assert_eq!(
+            roster.reachable("zeus"),
+            BTreeSet::from(["artemis", "asclepius", "hyperion"]),
+            "zeus reaches through an executive and a specialist, never itself"
+        );
+        assert_eq!(
+            roster.reachable("hyperion"),
+            BTreeSet::from(["artemis", "asclepius", "zeus"]),
+            "a handoff that is not a roster slug is skipped"
+        );
+        assert!(roster.reachable("hades").is_empty(), "no handoffs");
+        assert!(roster.reachable("nobody").is_empty(), "not a roster slug");
+    }
+
+    /// The bridge lets Zeus delegate to the deities `hack/gen-plugin.sh`
+    /// reaches through `handoffs`: its rendered Claude Code allowlist, plus
+    /// the deities pinned to another harness, which the allowlist leaves out
+    /// so that they go through the bridge.
+    #[test]
+    fn zeus_reaches_its_claude_allowlist_and_its_pinned_deities() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let roster = Roster::load(&root).unwrap();
+        let agent = std::fs::read_to_string(root.join("plugins/agentheon/agents/zeus.md")).unwrap();
+        let tools = agent
+            .lines()
+            .find_map(|line| line.strip_prefix("tools: "))
+            .expect("should render a tools line");
+        let list = tools
+            .strip_prefix("Agent(")
+            .and_then(|rest| rest.split_once(')'))
+            .map(|(list, _)| list)
+            .expect("should open with an Agent(...) allowlist");
+        let native: BTreeSet<&str> = list
+            .split(", ")
+            .map(|name| name.strip_prefix("agentheon:").unwrap_or(name))
+            .collect();
+        let reachable = roster.reachable("zeus");
+        let pinned: BTreeSet<&str> = reachable
+            .iter()
+            .copied()
+            .filter(|slug| {
+                roster
+                    .get(slug)
+                    .and_then(|d| d.harness.as_deref())
+                    .is_some_and(|h| h != "claude")
+            })
+            .collect();
+        assert!(pinned.contains("artemis"), "artemis is pinned to codex");
+        assert!(
+            native.is_disjoint(&pinned),
+            "a pinned deity is no native subagent: {native:?} {pinned:?}"
+        );
+        let union: BTreeSet<&str> = native.union(&pinned).copied().collect();
+        assert_eq!(union, reachable);
     }
 }

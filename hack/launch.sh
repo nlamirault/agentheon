@@ -26,7 +26,7 @@ set -euo pipefail
 #   codex     --no-daemon, so its commands run inside Herdr Core; the folder
 #             must be trusted already, the launcher never trusts it
 #   opencode  --standalone, for the same reason; the delegate() server through
-#             OPENCODE_CONFIG_CONTENT
+#             OPENCODE_CONFIG_CONTENT, whose tools the persona allows
 #   grok      the persona file must exist: Grok ignores a missing one
 #
 # Nothing is created or started before every check passes. Refused at once: an
@@ -59,8 +59,10 @@ AGENTS_DIR="${ROOT}/agents"
 . "${ROOT}/hack/lib-frontmatter.sh"
 
 # The delegate() MCP server: a deity with the delegate capability calls
-# mcp__agentheon__delegate (DELEGATE_SERVER in hack/gen-plugin.sh, #96).
-readonly DELEGATE_SERVER="agentheon"
+# mcp__agentheon__delegate in Claude Code and agentheon_delegate in OpenCode
+# (delegate_server and mcp_tool in hack/lib-frontmatter.sh, #96).
+DELEGATE_SERVER="$(delegate_server)"
+readonly DELEGATE_SERVER
 readonly BRIDGE="agentheon-bridge"
 readonly DEFAULT_SPACE="agentheon"
 # An inherited mode opened a dialog after Zeus's first turn (#102 i1).
@@ -415,8 +417,9 @@ if in_list delegate "${capabilities[@]}"; then
       config="$(jq -cn --arg name "$DELEGATE_SERVER" --arg cmd "$bridge_cmd" \
         --arg root "$ROOT" --argjson env "$server_env" \
         '{mcp: {servers: {($name): {type: "local", command: [$cmd, "serve", "--root", $root], environment: $env}}}}')"
+      # The persona allows the server's tools, which OpenCode names
+      # <server>_<tool> (hack/gen-manifests.sh).
       add_env "OPENCODE_CONFIG_CONTENT=${config}"
-      notes+=("gap: OpenCode permissions match an MCP tool as <server>_<tool>, and the ${slug} persona denies every action it does not allow, with no rule for ${DELEGATE_SERVER}_delegate: the server starts, but delegate() stays denied until the persona allows it (#95, #96)")
       ;;
     hermes)
       notes+=("gap: Hermes takes MCP servers from a profile's config only (hermes mcp add), never per launch: ${slug} delegates through its Hermes toolsets, not through delegate() (#98)")

@@ -3,13 +3,19 @@
 
 //! Guardrails, checked before any process starts (ADR-0007, Amendment to
 //! ADR-0001): only a caller with the `delegate` capability, only roster slugs,
-//! only targets in the caller's `handoffs`, only harnesses from the launch
-//! table, only a harness that may host the deity's tier, and only a deity whose
-//! persona file exists for that harness.
+//! only targets the caller may reach through its `handoffs`, only harnesses
+//! from the launch table, only a harness that may host the deity's tier, and
+//! only a deity whose persona file exists for that harness.
 //!
 //! The caller's identity comes from the server's environment, set by the
 //! plugin or the launcher, never from tool arguments: a deity cannot claim
-//! another's `handoffs`.
+//! another's `handoffs`. That identity is fixed for the server process, one
+//! per session, and an MCP `tools/call` names no subagent: in a Zeus session,
+//! an executive running as a native subagent calls as `zeus`. So the
+//! orchestrator may reach every deity of its `handoffs`, transitively, the set
+//! of its Claude Code allowlist, and an executive its direct `handoffs` only
+//! (ADR-0007, amendment of 2026-12-04): the two-tier rule of ADR-0004 is a
+//! prompt rule for bridge calls.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -61,7 +67,9 @@ pub enum RefusalCode {
     RootUnresolved,
     /// The target is not a roster slug.
     UnknownDeity,
-    /// The target is not in the caller's `handoffs`.
+    /// The caller may not reach the target: for the orchestrator, no chain of
+    /// `handoffs` leads to it; for any other caller, it is not a direct
+    /// handoff.
     NotInHandoffs,
     /// The resolved harness has no `[harness.<id>]` table.
     UnknownHarness,
@@ -243,13 +251,7 @@ pub fn plan(
             format!("{target:?} is not a roster slug"),
         ));
     };
-    let caller_deity = roster.get(&caller.slug);
-    if !caller_deity.is_some_and(|c| c.handoffs.iter().any(|h| h == target)) {
-        return Err(Refusal::new(
-            RefusalCode::NotInHandoffs,
-            format!("{target:?} is not in {}'s handoffs", caller.slug),
-        ));
-    }
+    check_reach(roster, &caller, target)?;
     let harness_id = deity
         .harness
         .clone()
@@ -294,6 +296,40 @@ pub fn plan(
         harness: harness_id,
         launch,
     })
+}
+
+/// Whether the caller may delegate to `target`, a roster slug. The
+/// orchestrator reaches every deity of its `handoffs`, transitively
+/// ([`Roster::reachable`]); any other caller reaches its direct `handoffs`.
+fn check_reach(roster: &Roster, caller: &Caller, target: &str) -> Result<(), Refusal> {
+    let Some(deity) = roster.get(&caller.slug) else {
+        return Err(Refusal::new(
+            RefusalCode::UnknownCaller,
+            format!("{ENV_CALLER}={:?} is not a roster slug", caller.slug),
+        ));
+    };
+    if deity.is_orchestrator() {
+        if roster.reachable(&deity.slug).contains(target) {
+            return Ok(());
+        }
+        return Err(Refusal::new(
+            RefusalCode::NotInHandoffs,
+            format!(
+                "{target:?} is not reachable through {}'s handoffs",
+                deity.slug
+            ),
+        ));
+    }
+    if deity.handoffs.iter().any(|h| h == target) {
+        return Ok(());
+    }
+    Err(Refusal::new(
+        RefusalCode::NotInHandoffs,
+        format!(
+            "{target:?} is not in {}'s handoffs: a {} delegates to its direct handoffs only",
+            deity.slug, deity.tier
+        ),
+    ))
 }
 
 /// What a launch is filled from, besides the deity and its harness.
@@ -910,6 +946,74 @@ mod tests {
             refusal("artemis", &env("hades", Some("opencode"))),
             RefusalCode::NotInHandoffs
         );
+    }
+
+    /// Zeus -> hyperion (executive) -> artemis (specialist) -> atlas, its next
+    /// hop, plus a cycle back to zeus and next hops that break another
+    /// guardrail. argus is reachable from nobody.
+    fn chain() -> Fixture {
+        let mut fx = fixture();
+        fx.roster = Roster::from_deities([
+            deity("zeus", "orchestrator", None, &["hyperion"]),
+            deity("hyperion", "executive", None, &["artemis"]),
+            deity(
+                "artemis",
+                "specialist",
+                Some("opencode"),
+                &["atlas", "zeus", "hera", "themis", "hermes"],
+            ),
+            deity("atlas", "specialist", Some("claude"), &[]),
+            deity("argus", "specialist", None, &[]),
+            deity("hera", "executive", Some("codex"), &[]),
+            deity("themis", "specialist", Some("nowhere"), &[]),
+            deity("hermes", "specialist", Some("opencode"), &[]),
+        ]);
+        fx
+    }
+
+    #[test]
+    fn the_orchestrator_reaches_its_handoffs_transitively() {
+        let fx = chain();
+        let zeus = env("zeus", Some("opencode"));
+        // Two hops, through an executive.
+        let plan = fx.plan(&zeus, "artemis").unwrap();
+        assert_eq!(plan.harness, "opencode");
+        assert_eq!(plan.caller.slug, "zeus");
+        // Three hops, through a specialist's next hop, as gen-plugin's closure.
+        assert_eq!(fx.plan(&zeus, "atlas").unwrap().harness, "claude");
+        let err = fx.plan(&zeus, "argus").unwrap_err();
+        assert_eq!(err.code, RefusalCode::NotInHandoffs);
+        assert!(err.error.contains("not reachable"), "{}", err.error);
+    }
+
+    #[test]
+    fn an_executive_reaches_its_direct_handoffs_only() {
+        let fx = chain();
+        let hyperion = env("hyperion", Some("claude"));
+        assert_eq!(fx.plan(&hyperion, "artemis").unwrap().harness, "opencode");
+        let err = fx.plan(&hyperion, "atlas").unwrap_err();
+        assert_eq!(err.code, RefusalCode::NotInHandoffs);
+        assert!(err.error.contains("direct handoffs only"), "{}", err.error);
+    }
+
+    #[test]
+    fn a_transitive_target_passes_every_other_guardrail() {
+        let fx = chain();
+        let zeus = env("zeus", Some("opencode"));
+        let cases = [
+            ("hera", RefusalCode::IneligibleTier),
+            ("themis", RefusalCode::UnknownHarness),
+            ("hermes", RefusalCode::MissingPersona),
+            ("nobody", RefusalCode::UnknownDeity),
+        ];
+        for (target, code) in cases {
+            assert_eq!(fx.plan(&zeus, target).unwrap_err().code, code, "{target}");
+        }
+        // A specialist that reaches a deity still has no delegate capability.
+        let err = fx
+            .plan(&env("artemis", Some("opencode")), "atlas")
+            .unwrap_err();
+        assert_eq!(err.code, RefusalCode::CallerCannotDelegate);
     }
 
     #[test]

@@ -78,6 +78,12 @@ Every `agents/<name>/README.md` opens with YAML frontmatter:
 | `does_not`     | list   | Explicit out-of-scope boundaries.                                                                                                                                                                           |
 | `skills`       | list   | Named skills the agent draws on.                                                                                                                                                                            |
 
+A deity that declares `harness:` is **pinned** to it: it is left out of the
+native subagent allowlists of every other harness (Claude Code's `Agent(...)`,
+OpenCode's `subagent` rules), and a caller there reaches it through the
+bridge's `delegate` tool ([Delegation allowlist](plugin.md#delegation-allowlist)).
+Artemis is pinned to `codex`; every other deity inherits its caller's harness.
+
 `hack/validate-agents.sh` checks `model`, `capabilities` and `harness` against
 [`agentheon.toml`](../../agentheon.toml). That file holds, per harness, the model
 for each tier, the native tools for each capability, the deity tiers the harness

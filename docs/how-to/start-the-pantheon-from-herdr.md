@@ -159,7 +159,7 @@ with the launch notes of ADR-0007 on top:
 | claude   | `claude --agent agentheon:<slug>`                             | `--plugin-dir` from the checkout, `--permission-mode` (default `manual`)         | `--mcp-config` and `--strict-mcp-config`                     |
 | copilot  | `copilot --no-auto-update --agent agentheon:<slug>`           | `--plugin-dir`, `COPILOT_AUTO_UPDATE=false`, `COPILOT_PLUGIN_DIR_ONLY=true`      | the plugin's own `mcp.json` only, which refuses a specialist |
 | codex    | `codex -m <model> -c model_instructions_file=<persona>` (TUI) | `--no-daemon`, so its commands run inside Herdr Core                             | none: specialists only                                       |
-| opencode | `opencode` (TUI), `OPENCODE_CONFIG_DIR` from the checkout     | `--standalone`, for the same reason                                              | `OPENCODE_CONFIG_CONTENT`, but the persona denies it (below) |
+| opencode | `opencode` (TUI), `OPENCODE_CONFIG_DIR` from the checkout     | `--standalone`, for the same reason                                              | `OPENCODE_CONFIG_CONTENT`; the persona allows its tools      |
 | grok     | `grok --agent <persona file>`                                 | the persona file must exist: Grok ignores a missing one                          | none: specialists only                                       |
 | hermes   | `hermes -p <slug> chat`                                       | the profile must be installed                                                    | none: Hermes takes MCP servers from its config only          |
 
@@ -170,6 +170,38 @@ delegate, and in Grok a connected MCP server adds tools past the persona's
 allowlist. Copilot loads the plugin's own `mcp.json` with `--plugin-dir`; that
 server refuses every call from a specialist
 ([Plugin MCP entry](../reference/bridge.md#plugin-mcp-entry)).
+
+## Reach a deity pinned to another harness
+
+A deity that declares `harness:` runs only there. Artemis is pinned to
+`codex`: the Claude Code and OpenCode personas leave it out of their native
+subagent lists, and Hyperion's prompt says to hand off to Artemis through the
+`delegate` tool of the `agentheon` MCP server. The bridge then starts Artemis
+with `codex exec` in a Herdr Core terminal of its own,
+`agentheon-artemis-<6 hex>`, and returns the verdict of its result file.
+
+- **From Zeus.** Ask for the work as usual: Zeus routes it to Hyperion, which
+  calls `delegate`. In Claude Code the tool is `mcp__agentheon__delegate`; in
+  OpenCode the persona allows `agentheon_delegate` and its asynchronous
+  `_start`, `_wait` and `_cancel`. The bridge serves the whole session as
+  Zeus, so it accepts any deity Zeus reaches through `handoffs`, Artemis
+  included ([Who may delegate to whom](../reference/bridge.md#who-may-delegate-to-whom)).
+- **What it needs.** `agentheon-bridge` on `PATH`, the Codex CLI logged in,
+  and a working folder Codex trusts (run `codex` there once): the bridge does
+  not check trust, and how `codex exec` behaves in an untrusted folder was not
+  verified (ADR-0007).
+- **A sandbox that lets Artemis write.** `codex exec` "runs in a read-only
+  sandbox" by default (Codex docs, non-interactive mode), and the Codex
+  `launch` of `agentheon.toml` passes no `--sandbox`: Artemis cannot write its
+  result file, and the call ends `no_verdict`. Allowing edits
+  (`--sandbox workspace-write`) is a choice for every Codex specialist, so it
+  is left to you: see [Known gaps](#known-gaps).
+- **Where the result is.** The tool result holds the outcome, and the job
+  directory `<folder>/.agentheon/jobs/<job id>/` holds `job.json`,
+  `handoff.md` and Artemis's `result.md`
+  ([Job directory](../reference/bridge.md#job-directory)).
+- **On its own.** `make task BRANCH=… AGENT=artemis` with no `HARNESS` now
+  starts Artemis in Codex, its `harness:`.
 
 ## Answer trust and permission dialogs yourself
 
@@ -198,10 +230,12 @@ server refuses every call from a specialist
 - **No power assertion.** A sleeping laptop stretches every delegation; the
   bridge's deadline counts the sleep and reports `deadline_exceeded`, never a
   PASS. To keep a Mac awake during a long run, run `caffeinate -i` yourself.
-- **OpenCode Zeus cannot call `delegate()` yet.** OpenCode matches an MCP tool
-  as `<server>_<tool>`, and Zeus's persona denies every action it does not
-  allow, with no rule for `agentheon_delegate`. Zeus still delegates natively
-  to the deities OpenCode hosts.
+- **A Codex deity started by the bridge cannot write.** `codex exec` runs in
+  a read-only sandbox by default, and `agentheon.toml` passes no `--sandbox`
+  to the Codex `launch`. To let a Codex deity write its result file (and its
+  work) in the working folder, add `"--sandbox", "workspace-write",` after
+  `"exec",` in `[harness.codex] launch`; this applies to every Codex
+  specialist.
 - **Hermes takes no MCP server per launch** (`hermes mcp add` writes the
   profile's config). A Hermes Zeus delegates through its Hermes toolsets
   ([#98](https://github.com/nlamirault/agentheon/issues/98)).

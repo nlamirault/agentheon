@@ -137,6 +137,28 @@ seen by the heartbeat, `host_sleep` or `process_stalled`).
 
 A FAIL verdict is `done`: the delegation worked and the gate said no.
 
+## Who may delegate to whom
+
+| Caller (`AGENTHEON_CALLER`) | May delegate to                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Zeus (`tier: orchestrator`) | Every deity reachable through `handoffs`, transitively, itself left out: the set of `closure` in `hack/gen-plugin.sh`. |
+| An executive                | Its direct `handoffs`.                                                                                                 |
+| A specialist                | Nobody: it has no `delegate` capability (`caller_cannot_delegate`).                                                    |
+
+The caller is fixed for the server process, and an MCP `tools/call` names no
+subagent: in a Zeus session, an executive that runs as Zeus's native subagent
+calls as `zeus`. So the bridge cannot hold the two-tier rule of
+[ADR-0004](../decisions/0004-executive-tier.md) for a session's bridge calls:
+it is a prompt rule there, as it is for a Claude Zeus's native subagents
+([ADR-0007](../decisions/0007-harness-agnostic-pantheon.md), amendment of
+2026-12-04). Every other guardrail below applies to a transitive target as to
+a direct one.
+
+A deity pinned to a harness (`harness:`) is left out of the native subagent
+allowlists of every other harness, so a caller there reaches it through this
+bridge only ([Delegation allowlist](plugin.md#delegation-allowlist)). Artemis is
+pinned to `codex`.
+
 ## Refusals
 
 Checked in this order, before any process starts. The harness is the deity's
@@ -150,7 +172,7 @@ Checked in this order, before any process starts. The harness is the deity's
 | `caller_harness_unset`   | `AGENTHEON_HARNESS` is not set.                                                                                                                                                                                                 |
 | `caller_cannot_delegate` | The caller has no `delegate` capability: only Zeus and the executives delegate; a specialist's `handoffs` name its next hops.                                                                                                   |
 | `unknown_deity`          | `deity` is not a roster slug.                                                                                                                                                                                                   |
-| `not_in_handoffs`        | `deity` is not in the caller's `handoffs`.                                                                                                                                                                                      |
+| `not_in_handoffs`        | The caller may not reach `deity` ([Who may delegate to whom](#who-may-delegate-to-whom)): no chain of `handoffs` leads from Zeus to it, or it is not a direct handoff of another caller.                                        |
 | `unknown_harness`        | The resolved harness has no `[harness.<id>]` table.                                                                                                                                                                             |
 | `ineligible_tier`        | The resolved harness may not host the deity's tier (`eligible_tiers`).                                                                                                                                                          |
 | `no_model`               | The resolved harness has no model for the deity's `model:` tier.                                                                                                                                                                |
@@ -240,7 +262,7 @@ specialist with `model: standard` (`every_repository_harness_launches_a_speciali
 | Harness    | Launch argv                                                                                                                | Live result                                                                                                                                                                                                                                                                                                                   |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `claude`   | `env <id> claude --agent agentheon:artemis -p -- T`                                                                        | Not run. Needs the plugin installed in Claude Code; `agentheon.toml` passes no `--permission-mode`, which a headless run may need to write the result file.                                                                                                                                                                   |
-| `codex`    | `env <id> codex exec --ephemeral -m gpt-6.2-sol -c model_instructions_file=<root>/plugins/agentheon/codex/artemis.md -- T` | Not run. `agentheon.toml` passes no `--sandbox`, which decides whether the deity may write the result file.                                                                                                                                                                                                                   |
+| `codex`    | `env <id> codex exec --ephemeral -m gpt-6.2-sol -c model_instructions_file=<root>/plugins/agentheon/codex/artemis.md -- T` | Not run. `agentheon.toml` passes no `--sandbox`, and `codex exec` "runs in a read-only sandbox" by default (Codex docs, non-interactive mode): the deity cannot write its result file until the launch adds `--sandbox workspace-write`.                                                                                      |
 | `copilot`  | `env COPILOT_AUTO_UPDATE=false <id> copilot --no-auto-update --agent agentheon:artemis --prompt=T`                         | Not run. Needs the plugin installed in Copilot.                                                                                                                                                                                                                                                                               |
 | `grok`     | `env <id> grok --agent <root>/plugins/agentheon/grok/artemis.md --single=T`                                                | Not run.                                                                                                                                                                                                                                                                                                                      |
 | `hermes`   | `env <id> hermes -p artemis chat --oneshot --query=T`                                                                      | Not run. Needs the profile installed in the Hermes home (`agentheon.sh install`).                                                                                                                                                                                                                                             |

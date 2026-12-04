@@ -13,7 +13,9 @@ spdx-license: Apache-2.0
 > **Amended by [ADR-0007](0007-harness-agnostic-pantheon.md) (2026-12-02).**
 > Zeus still has no shell, but the `delegate` MCP tool lets it start a deity's
 > process through Herdr, limited to roster slugs, to the targets in the
-> caller's `handoffs` and to the harnesses in the launch table.
+> caller's `handoffs` and to the harnesses in the launch table. Since
+> 2026-12-04, Zeus's targets are its `handoffs` followed transitively
+> (ADR-0007, amendment of 2026-12-04).
 
 ## Context
 

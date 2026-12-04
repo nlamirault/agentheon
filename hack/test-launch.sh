@@ -89,7 +89,7 @@ has "--standalone"
 has "OPENCODE_CONFIG_DIR="
 has '"mcp":{"servers":{"agentheon":{"type":"local","command":["agentheon-bridge","serve","--root"'
 has '"AGENTHEON_HARNESS":"opencode"'
-has "gap: OpenCode permissions match an MCP tool"
+lacks "gap: OpenCode"
 lacks "t999"
 
 expect "up hermes" 0 -- "$LAUNCH" up --harness hermes --dry-run
@@ -142,6 +142,11 @@ has "space     feat/demo (new), tab artemis-codex (new)"
 has "Codex has not trusted ${repo}"
 lacks "--mcp-config"
 lacks "OPENCODE_CONFIG_CONTENT"
+
+# With no --harness, the deity's own `harness:` applies: Artemis is pinned to codex.
+expect "task, pinned harness" 0 -- "$LAUNCH" task feat/demo --agent artemis --dry-run
+has "harness   codex"
+has "tab artemis-codex (new)"
 
 mkdir -p "${tmp}/codex"
 printf '[projects."%s"]\ntrust_level = "trusted"\n' "$repo" >"${tmp}/codex/config.toml"
