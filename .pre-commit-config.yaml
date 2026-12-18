@@ -49,53 +49,11 @@ repos:
 - repo: local
   hooks:
   - id: agents-validate
-    name: "🏛️ agentheon / Validate agent profiles"
+    name: "🏛️ agentheon / Validate agents"
     entry: ./hack/validate-agents.sh
     language: script
     pass_filenames: false
-    files: ^(agents/[^/]+/README\.md|agentheon\.toml|hack/(validate-agents|lib-frontmatter)\.sh)$
-    stages: [pre-commit]
-  - id: agents-routing
-    name: "🏛️ agentheon / Routing matrix in sync"
-    entry: ./hack/gen-routing.sh --check
-    language: script
-    pass_filenames: false
-    files: ^(agents/[^/]+/README\.md|team/routing\.md|hack/(gen-routing|lib-frontmatter)\.sh)$
-    stages: [pre-commit]
-  - id: agents-plugin
-    name: "🏛️ agentheon / Plugin in sync"
-    entry: ./hack/gen-plugin.sh --check
-    language: script
-    pass_filenames: false
-    files: ^(agents/[^/]+/README\.md|agentheon\.toml|team/baseline-contract\.md|plugins/agentheon/.+|hack/(gen-plugin|lib-frontmatter)\.sh)$
-    stages: [pre-commit]
-  - id: agents-manifests
-    name: "🏛️ agentheon / Manifests in sync"
-    entry: ./hack/gen-manifests.sh --check
-    language: script
-    pass_filenames: false
-    files: ^(agents/[^/]+/README\.md|agentheon\.toml|team/baseline-contract\.md|plugins/agentheon/.+|\.claude-plugin/.+|\.agents/plugins/.+|\.github/plugin/.+|\.grok-plugin/.+|hack/(gen-manifests|lib-frontmatter)\.sh)$
-    stages: [pre-commit]
-  - id: agents-eval
-    name: "🏛️ agentheon / Routing evals (static)"
-    entry: ./hack/eval-routing.sh
-    language: script
-    pass_filenames: false
-    files: ^(agents/[^/]+/README\.md|hack/(eval-routing\.sh|evals/routing-cases\.tsv))$
-    stages: [pre-commit]
-  - id: crons-validate
-    name: "🏛️ agentheon / Validate crons"
-    entry: ./hack/validate-crons.sh
-    language: script
-    pass_filenames: false
-    files: ^(agents/[^/]+/(crons/[^/]+\.md|README\.md)|hack/(validate-crons|lib-frontmatter)\.sh)$
-    stages: [pre-commit]
-  - id: crons-matrix
-    name: "🏛️ agentheon / Cron schedule in sync"
-    entry: ./hack/gen-crons.sh --check
-    language: script
-    pass_filenames: false
-    files: ^(agents/[^/]+/crons/[^/]+\.md|team/crons\.md|hack/(gen-crons|lib-frontmatter)\.sh)$
+    files: ^(agents/.+|hack/validate-agents\.sh)$
     stages: [pre-commit]
 - repo: https://github.com/google/yamlfmt
   rev: v0.19.0

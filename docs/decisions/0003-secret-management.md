@@ -10,6 +10,11 @@ spdx-license: Apache-2.0
 
 # ADR-0003: Manage Provider API Keys with an External Secret Source
 
+> **Amended by [ADR-0008](0008-hermes-native-agents.md) (2026-12-18).** The
+> generator that rewrote every `config.yaml` is gone, so a `secrets.bitwarden`
+> block written with `hermes -p <agent> secrets bitwarden setup` now survives:
+> configure it once per agent. The choice of Bitwarden Secrets Manager stands.
+
 ## Context
 
 Agentheon derives one Hermes profile per deity from `agents/*/README.md` and

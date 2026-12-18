@@ -12,47 +12,21 @@ on: # yamllint disable-line rule:truthy
   pull_request:
     paths:
     - 'agents/**'
-    - 'team/**'
     - 'hack/**'
-    - 'plugins/**'
-    - '.claude-plugin/**'
-    - '.agents/plugins/**'
-    - '.github/plugin/**'
-    - '.grok-plugin/**'
-    - 'agentheon.toml'
-    - 'agentheon.sh'
     - '.github/workflows/agents.yml'
 
 permissions: read-all
 
 jobs:
   validate:
-    name: Validate profiles, routing, and evals
+    name: Validate agents
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Code
       uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
 
-    - name: Validate agent profiles
+    - name: Validate agents
       run: ./hack/validate-agents.sh
 
-    - name: Routing matrix in sync
-      run: ./hack/gen-routing.sh --check
-
-    - name: Routing evals (static)
-      run: ./hack/eval-routing.sh
-
-    - name: Plugin in sync
-      run: ./hack/gen-plugin.sh --check
-
-    - name: Manifests in sync
-      run: ./hack/gen-manifests.sh --check
-
-    - name: Launcher dry runs
-      run: ./hack/test-launch.sh
-
-    - name: Validate crons
-      run: ./hack/validate-crons.sh
-
-    - name: Cron schedule in sync
-      run: ./hack/gen-crons.sh --check
+    - name: Install dry run
+      run: ./hack/install.sh --dry-run

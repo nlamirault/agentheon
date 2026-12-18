@@ -3,81 +3,92 @@ SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Run Your First Task Through the Pantheon
+# Run your first task through the pantheon
 
-> **Tutorial** — learning-oriented. By the end you will have taken a single
-> small task from request to review by following it through Agentheon's
-> plan → build → test → review loop.
+In this tutorial you install the five Agentheon agents on a Hermes Agent host,
+find them in the Agents view, and send Zeus a small task that goes through the
+plan, build, test and review gates.
 
-## What you'll learn
+You need a host running **Hermes Agent 1.0.0 or later**, with a working model:
+`hermes chat` answers you. The Desktop app or the Webapp must be connected to
+that host.
 
-- Who the core agents are and what each one owns
-- How Zeus routes a request to the right specialist
-- How work advances through quality gates
-- How a handoff carries context from one agent to the next
+## 1. Get the agents
 
-## Prerequisites
+On the Hermes host, clone the repository:
 
-- The Agentheon repository cloned locally
-- Read [`team/company.md`](../../team/company.md) — the shared team context
-- Read [`team/workflow.md`](../../team/workflow.md) — the loop and gates
-
-## Step 1 — Meet the entrypoint
-
-Every request enters through **Zeus**, the orchestrator. Zeus never does
-specialist work — it reads the request and routes it. Open
-[`agents/zeus/README.md`](../../agents/zeus/README.md) and note its `domain` and `capabilities`.
-
-*You should see:* a routing-only agent with the `delegate` and `read` capabilities.
-
-## Step 2 — Follow the main loop
-
-Open [`team/workflow.md`](../../team/workflow.md) and find the main loop. A
-typical feature travels:
-
-```text
-Request → Zeus (route)
-  → Kairos      prioritize
-  → Athena      plan
-  → Hephaestus  build
-  → Artemis     test      GATE: PASS/FAIL
-  → Argus       review    GATE: PASS/FAIL
-  → Themis      comply    GATE: PASS/FAIL
+```bash
+git clone https://github.com/nlamirault/agentheon
+cd agentheon
 ```
 
-*You should see:* each step names an agent, and gates decide whether work
-advances.
+Look at what you are about to install:
 
-## Step 3 — Read a handoff
+```bash
+make install-dry-run
+```
 
-Open [`team/handoff-template.md`](../../team/handoff-template.md). Every
-transition between agents uses this format so context never gets lost.
+Each agent prints the `hermes` commands it would run, and the Agents view
+metadata it would write.
 
-*You should see:* From/To, phase, context, files, acceptance criteria, and
-evidence fields.
+## 2. Install them
 
-## Step 4 — Trace one task end to end
+```bash
+make install
+```
 
-Pick a tiny change (e.g. "fix a typo in the README"). Walk it through on paper:
+The installer checks your Hermes version, then creates and installs Zeus,
+Athena, Hephaestus, Artemis and Argus. It ends with:
 
-1. Zeus routes it — is it worth a full plan, or a direct build?
-2. Hephaestus makes the change.
-3. Artemis checks it against acceptance criteria.
-4. Argus reviews for correctness.
+```text
+🟢 Installed: argus artemis athena hephaestus zeus
+```
 
-*You should see:* even a one-line change has an owner at each step and evidence
-at each gate.
+Check them from the CLI:
+
+```bash
+hermes profile list
+```
+
+Each agent is listed with its distribution, for example `zeus@1.0.0`.
+
+## 3. Find them in the Agents view
+
+Open the Desktop app or the Webapp. The **Agents** section of the left sidebar
+lists the five agents, each with its title and its color. Click **Zeus**: its
+Bot Chat opens.
+
+## 4. Send Zeus a task
+
+In Zeus' Bot Chat, ask for a small change in a repository the host can reach:
+
+```text
+In ~/src/demo, add a --version flag to the CLI that prints the version from
+pyproject.toml.
+```
+
+Zeus does not write the code. Watch it route:
+
+1. It messages **Athena**, who returns a plan.
+2. It hands the plan to **Hephaestus**, who builds it and shows the run output.
+3. It asks **Artemis** for tests and a PASS or FAIL verdict.
+4. It asks **Argus** for a review and a verdict.
+
+Each teammate's reply arrives back in Zeus' chat. You can also open any agent's
+own chat to see its side of the exchange.
+
+## 5. Read the synthesis
+
+Zeus ends with one answer: what changed, the evidence from each gate, and what
+is left. If a gate failed twice, Zeus stops and tells you why instead of looping.
 
 ## What you learned
 
-- Zeus is the only entrypoint and routes all work
-- Specialists stay inside their domain and hand off along defined routes
-- Nothing advances past a gate it hasn't passed
-- Handoffs carry full context to prevent multi-agent failure
+- Each Agentheon agent is a Hermes agent (a profile), installed from
+  `agents/<slug>/`.
+- The Agents view shows them because the installer writes their title,
+  description and color into each `profile.yaml`.
+- Zeus routes with `message_agent`, and the specialists answer with verdicts.
 
-## Next steps
-
-- [Install the pantheon into Zeus Agent](../how-to/install-the-pantheon.md)
-- [Add a new agent to the pantheon](../how-to/add-a-new-agent.md)
-- [Pantheon architecture](../explanation/architecture.md)
-- [Agent catalog](../reference/agents.md)
+Next: [add a new agent](../how-to/add-a-new-agent.md), or read how the
+[pantheon works](../explanation/architecture.md).

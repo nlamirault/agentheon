@@ -15,7 +15,6 @@ Thumbs.db
 
 # Build artifacts
 target/
-bridge/target/
 dist/
 build/
 *.o

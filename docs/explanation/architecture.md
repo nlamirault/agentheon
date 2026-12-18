@@ -3,143 +3,88 @@ SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Pantheon Architecture: Orchestration, Handoffs, and Gates
+# Pantheon architecture
 
-> **Explanation** — understanding-oriented. This page discusses why Agentheon is
-> shaped the way it is. For the how, see the
-> [how-to guides](../how-to/); for the what, see the
-> [reference](../reference/agents.md).
+Agentheon is five software-engineering agents that run on one Hermes Agent
+host. Zeus routes; Athena, Hephaestus, Artemis and Argus each own one step of a
+change. This page explains how those pieces fit, and why there is so little code
+around them.
 
-## The core idea
+## An agent is a Hermes agent
 
-Agentheon is a **pantheon of single-domain agents**. Rather than one generalist
-agent that tries to do everything, each deity owns exactly one domain and does
-only that. Athena plans; she never writes implementation code. Hephaestus
-builds; he never skips the design step. The narrowness is the point — a small,
-sharp scope is easier to reason about, review, and trust.
+Hermes Agent 1.0 calls a **profile** an agent: an isolated home under
+`~/.hermes/profiles/<name>/` with its own `config.yaml`, `.env`, `SOUL.md`,
+memory, skills and sessions. Agentheon adds nothing to that model. Each
+directory under `agents/` becomes one Hermes agent, and `SOUL.md` is its system
+prompt.
 
-## Why a single orchestrator
+The persona comes from the repository; the model and the keys come from the
+host. `hermes profile create` gives a new agent the host's model and provider
+keys, and `hermes profile install` lays the persona over it. The distribution
+owns only `SOUL.md`, so `hermes profile update` can refresh a persona as often
+as you like without resetting an agent's model.
 
-**Zeus is the only entrypoint.** Every request is routed through one place,
-and Zeus itself does no specialist work. This keeps three concerns apart:
+## Why the agents appear in the Agents view
 
-- **Routing** — deciding *who* should do the work (Zeus).
-- **Strategy** — owning a domain's direction and delegating it (the executives).
-- **Execution** — actually doing it (the specialists).
+The Desktop app and the Webapp list every agent of the host in their Agents
+view. Each agent gets a canonical, persistent chat titled "Bot Chat", created
+the first time you click it. The view reads its presentation from
+`ui_meta.hermes-bots` in the agent's `profile.yaml`: the installer writes a
+title, a description and a color there once, and the Agents view owns them from
+then on.
 
-Centralizing routing means the map of "who does what" lives in exactly one
-model of the system — the `handoffs` edges declared across the agent profiles,
-compiled into `team/routing.md`. There is no implicit, tribal knowledge of how
-work flows; it is machine-readable. The same frontmatter also compiles into
-[`team/roster.md`](../../team/roster.md), the human-facing companion that groups
-agents by tier with a "good fit" column for picking one by hand.
+That block also marks the host as Agents-managed, which is one of the two
+conditions for the next part.
 
-## Why a strategy tier
+## How Zeus delegates
 
-The pantheon is **two-tier**. Zeus routes to an **executive** (CEO, CTO, COO,
-CFO, CMO, CRO) who owns a domain; the executive sets direction and delegates
-**down** to the specialists who execute. This mirrors a real org: a C-level owns
-the *why* and the *what*, specialists own the *how*. Executives carry the same
-least-privilege stance as Zeus — delegation plus read-only inspection, no shell —
-so strategy stays structurally separate from execution. Cross-executive concerns
-return to Zeus; executives never route to each other, keeping delegation to two
-levels. See [ADR 0004](../decisions/0004-executive-tier.md).
+In a Bot Chat, Hermes gives an agent the `message_agent` tool and injects the
+roster of teammates — names and roles — into its system prompt. Zeus messages a
+teammate with a handoff; the teammate works in its own Bot Chat, and its final
+reply comes back to Zeus as the outcome of the delivery.
 
-## Why gates instead of trust
+Zeus uses that to run the gates in order:
 
-Work moves through the loop **plan → build → test → review → comply**, and each
-transition is a **gate** with a PASS/FAIL verdict:
-
-```text
-Kairos → Athena → Hephaestus → Artemis(GATE) → Argus(GATE) → Themis(GATE)
+```mermaid
+flowchart LR
+  U[User] --> Z[Zeus]
+  Z -->|plan| A[Athena]
+  Z -->|build| H[Hephaestus]
+  Z -->|test| T[Artemis]
+  Z -->|review| R[Argus]
+  T -.FAIL.-> H
+  R -.FAIL.-> H
 ```
 
-A gate is not a formality. Artemis returns PASS/FAIL against the acceptance
-criteria; Argus returns PASS/FAIL on correctness and security; Themis on
-licensing, DCO, and policy. Nothing advances past a gate it has not passed.
-This is what lets a chain of autonomous agents stay honest: the guiding
-principle is **evidence over claims** — "done" requires proof (test output, a
-passing build, a diff), never an agent's say-so.
+The specialists answer Zeus rather than calling each other, so the whole
+exchange stays readable in one place, and a FAIL goes back to Hephaestus with
+its findings. When you talk to a specialist directly, it does its job and names
+the next hop instead of messaging a teammate on its own.
 
-## Why handoffs carry full context
+`message_agent` exists only in Bot Chats. A terminal session opened with
+`hermes -p zeus chat` has no teammates to call.
 
-The project names context loss between agents as **the number-one cause of
-multi-agent failure**. When Athena hands a plan to Hephaestus, the plan alone is
-not enough — Hephaestus needs the goal, the constrained files, the acceptance
-criteria, and the risks Athena already identified.
+## One gateway for every agent
 
-That is why every transition uses the [handoff template](../../team/handoff-template.md):
-a structured From/To document carrying phase, context, files, acceptance
-criteria, and evidence. Context travels *with* the work, so each agent starts
-where the previous one left off instead of re-deriving it.
+The host runs one multiplexing gateway, the Hermes 1.0 default. It serves every
+agent that is not parked, including the ones the installer just created, so
+there is no gateway to start per agent.
 
-## Why persona and config are separate
+## The boundaries every agent shares
 
-Each agent is defined by exactly one file — `agents/<name>/README.md` and its
-frontmatter — but the installer derives **three** artifacts from it, each with a
-single concern:
+Every `SOUL.md` ends with the same **Non-Negotiable Boundaries** section: scope,
+confirmation before irreversible actions, least privilege, evidence over claims.
+The section is copied into each persona because a distribution owns whole files;
+`hack/validate-agents.sh` fails when one copy drifts from the others.
 
-- **`SOUL.md` — who the agent is.** Identity, voice, and behavioral stance. The
-  persona traits (`archetype`, `big_five`, `comm_style`) are translated into
-  prose, and from `big_five` the generator derives how the agent behaves at the
-  moments that matter in a multi-agent team: **Under Pressure** (a failing gate,
-  a short clock), **Disagreement** (how it disputes another agent's output), and
-  **Blind Spots** (its own failure modes, each with a compensating correction).
-  The point is *behavioral differentiation* — agents that reason and fail
-  differently, not merely sound different.
-- **`config.yaml` — how the agent runs.** Model, reasoning effort, toolsets,
-  skills. Purely operational; carries no identity.
-- **`AGENTS.md` — what the agent does.** Project mechanics: scope (`does` /
-  `does_not`), handoff routes, shared-context pointers, and the finalization
-  gate.
+## What is deliberately not here
 
-Keeping identity apart from runtime config is deliberate. A SOUL file that mixes
-in file paths, tool lists, or workflow steps reads as weaker identity, and the
-persona stays portable and model-agnostic — the same SOUL can run on a different
-model by changing only `config.yaml`. For the same reason, credentials, memory,
-cron schedules, and MCP servers are **never** part of the persona; they live in
-runtime config and secret stores (see [ADR 0003](../decisions/0003-secret-management.md)).
+- **Other harnesses.** Claude Code, Codex and the rest no longer get persona
+  adapters: Agentheon runs on Hermes alone.
+- **Least-privilege toolsets.** Zeus is told not to write code; nothing prevents
+  it yet.
+- **Crons and vendored skills.** Each agent starts with Hermes' bundled skills.
+  Scheduled work and extra skills come back in Hermes' own formats
+  (`cron/jobs.json`, `skills/`) when a concrete need calls for them.
 
-Underneath every persona sits one shared floor. The
-[baseline contract](../../team/baseline-contract.md) — authorization scope,
-least privilege, destructive-action confirmation, bounded security work, and
-evidence over claims — is injected verbatim into every `SOUL.md` as
-**Non-Negotiable Boundaries**. It is written once and identical everywhere, and
-it **outranks persona**: when a deity's character and the contract conflict, the
-contract wins.
-
-## How the pieces fit
-
-```text
-             ┌─────────┐
-   Request ─▶│  Zeus   │  routes only
-             └────┬────┘
-                  │  (reads team/routing.md)
-     ┌────────────┼────────────┬───────────┐
-     ▼            ▼            ▼           ▼
-  Kairos ─▶ Athena ─▶ Hephaestus ─▶ Artemis ─▶ Argus ─▶ Themis
- prioritize  plan       build      test⛩     review⛩  comply⛩
-                                    (each ⛩ = PASS/FAIL gate)
-```
-
-Supporting specialists (Asclepius for debugging, Prometheus for AI/ML, Helios
-for observability, and the rest) plug into the same loop along their own
-declared handoff routes.
-
-## Design trade-offs
-
-- **Many narrow agents vs. one generalist.** More coordination overhead, but
-  each agent is auditable and its boundaries are explicit (`does` / `does_not`).
-- **Central orchestrator vs. peer-to-peer.** A single routing point is a
-  potential bottleneck, but it makes the flow of work legible and testable.
-- **Hard gates vs. speed.** Gates cost round-trips, but they prevent unverified
-  or non-compliant work from shipping — the project treats them as
-  non-negotiable.
-
-## See also
-
-- [`team/company.md`](../../team/company.md) — the working principles in full
-- [`team/workflow.md`](../../team/workflow.md) — the loop and every gate
-- [`team/baseline-contract.md`](../../team/baseline-contract.md) — the shared safety floor
-- [`team/roster.md`](../../team/roster.md) — who's who, grouped by tier
-- [Agent catalog](../reference/agents.md) — every agent and its domain
+The decision record is [ADR-0008](../decisions/0008-hermes-native-agents.md).

@@ -3,7 +3,29 @@
   "packages": {
     ".": {
       "changelog-path": "CHANGELOG.md",
-      "release-type": "simple"
+      "release-type": "simple",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "agents/zeus/distribution.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "agents/athena/distribution.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "agents/hephaestus/distribution.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "agents/artemis/distribution.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "agents/argus/distribution.yaml"
+        }
+      ]
     }
   },
   "changelog-sections": [

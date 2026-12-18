@@ -11,7 +11,7 @@ the orchestration model.
 
 ## Available Explanations
 
-- [Pantheon architecture: orchestration, handoffs, and gates](architecture.md)
+- [Pantheon architecture: Hermes agents, the Agents view, and delegation](architecture.md)
 
 ## What's Explanation Documentation?
 

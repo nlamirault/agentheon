@@ -10,12 +10,11 @@ spdx-license: Apache-2.0
 
 # ADR-0001: Zeus as the Sole Orchestrator
 
-> **Amended by [ADR-0007](0007-harness-agnostic-pantheon.md) (2026-12-02).**
-> Zeus still has no shell, but the `delegate` MCP tool lets it start a deity's
-> process through Herdr, limited to roster slugs, to the targets in the
-> caller's `handoffs` and to the harnesses in the launch table. Since
-> 2026-12-04, Zeus's targets are its `handoffs` followed transitively
-> (ADR-0007, amendment of 2026-12-04).
+> **Amended by [ADR-0008](0008-hermes-native-agents.md) (2026-12-18).** Zeus
+> still routes and never does specialist work, over a team of four specialists.
+> It delegates with Hermes' native `message_agent` tool from its Bot Chat, and
+> its routing table lives in its `SOUL.md`. The generated `team/routing.md`, the
+> executive tier and the Herdr `delegate` tool are gone.
 
 ## Context
 
@@ -127,6 +126,4 @@ tribal routing knowledge that peer-to-peer would require.
 ## References
 
 - [`docs/explanation/architecture.md`](../explanation/architecture.md) — orchestration, handoffs, and gates
-- [`team/company.md`](../../team/company.md) — shared team principles
-- [`team/workflow.md`](../../team/workflow.md) — the plan → build → test → review → comply loop
-- [`agents/zeus/README.md`](../../agents/zeus/README.md) — the orchestrator profile
+- [`agents/zeus/SOUL.md`](../../agents/zeus/SOUL.md) — the orchestrator's persona and routing table
