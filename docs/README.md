@@ -5,9 +5,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # Agentheon Documentation
 
-Welcome to the Agentheon documentation. Agentheon is a pantheon of
-Greek-deity software-engineering agents — Zeus orchestrates, specialists do
-the work and hand off to each other along defined routes through quality gates.
+Welcome to the Agentheon documentation. Agentheon is five Greek-deity
+software-engineering agents for Hermes Agent: Zeus routes, and Athena,
+Hephaestus, Artemis and Argus plan, build, test and review through PASS/FAIL
+gates.
 
 Content is organized following the [Diátaxis framework](https://diataxis.fr/),
 which structures documentation by user need.
@@ -34,23 +35,20 @@ Task-oriented guides for specific goals.
 - [Install the pantheon into Hermes Agent](how-to/install-the-pantheon.md)
 - [Add a new agent to the pantheon](how-to/add-a-new-agent.md)
 - [Manage provider API keys with Bitwarden](how-to/manage-secrets.md)
-- [Connect a knowledge vault (Obsidian, or any Markdown editor)](how-to/connect-a-knowledge-vault.md)
-- [Smoke-test the plugin in each harness](how-to/smoke-test-each-harness.md)
-- [Start the pantheon from Herdr](how-to/start-the-pantheon-from-herdr.md)
 
 ## Reference
 
-Complete technical specifications: agent profiles, routing, conventions.
+Complete technical specifications: the agent directory and the scripts.
 
-- [Agent catalog and profile schema](reference/agents.md)
-- [Scripts reference: agentheon.sh, launch.sh, set-model.sh, gateway.sh, gen-plugin.sh](reference/scripts.md)
-- [Canonical Agent Plugin: plugins/agentheon/](reference/plugin.md)
+- [Agent catalog and file reference](reference/agents.md)
+- [Scripts and make targets](reference/scripts.md)
 
 ## Explanation
 
 Concepts, architecture, and design decisions.
 
-- [Pantheon architecture: orchestration, handoffs, and gates](explanation/architecture.md)
+- [Pantheon architecture: Hermes agents, the Agents view, and delegation](explanation/architecture.md)
+- [Decision records (ADRs)](decisions/)
 
 ---
 

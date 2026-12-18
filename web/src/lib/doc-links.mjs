@@ -2,7 +2,7 @@
 // so they resolve on the built site instead of 404-ing:
 //   - doc -> doc            ->  /docs/<slug>/       (matches the docs collection ids)
 //   - agents/<x>/README.md  ->  /agents/<x>/        (the existing agent pages)
-//   - anything else in-repo ->  GitHub blob URL     (team/*, CONTRIBUTING, ...)
+//   - anything else in-repo ->  GitHub blob URL     (agents/*/SOUL.md, CONTRIBUTING, ...)
 // Only markdown sourced from ../docs is touched; agent profiles are left alone.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

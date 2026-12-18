@@ -1,11 +1,11 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// Agent profiles live at the repo root in ../agents, OUTSIDE the Astro app,
-// so they stay copy-pasteable and act as the single source of truth. Each agent
-// is a directory (agents/<name>/README.md) with its vendored skills alongside in
-// agents/<name>/skills/; the loader matches only the README and strips the
-// suffix so the collection id stays the bare agent name (e.g. `zeus`).
+// Agents live at the repo root in ../agents, OUTSIDE the Astro app, as the
+// single source of truth. Each agent is a directory: README.md (the card read
+// here), SOUL.md (its persona) and distribution.yaml (its Hermes manifest). The
+// loader matches only the README and strips the suffix so the collection id
+// stays the bare agent name (e.g. `zeus`).
 const agents = defineCollection({
   loader: glob({
     pattern: '*/README.md',
@@ -14,25 +14,16 @@ const agents = defineCollection({
   }),
   schema: z.object({
     name: z.string(),
-    aliases: z.array(z.string()).default([]),
     title: z.string(),
     domain: z.string(),
     emoji: z.string(),
     color: z.string(),
-    // Abstract fields of schema v2 (ADR-0007): a model tier, capabilities and
-    // an optional harness. hack/validate-agents.sh checks their values against
-    // agentheon.toml, which maps them to each harness.
-    model: z.string(),
-    capabilities: z.array(z.string()),
-    harness: z.string().optional(),
     tagline: z.string(),
     order: z.number().default(99),
-    reasoning: z.enum(['low', 'medium', 'high']).optional(),
     tone: z.string().optional(),
     handoffs: z.array(z.string()).default([]),
     does: z.array(z.string()).default([]),
     does_not: z.array(z.string()).default([]),
-    skills: z.array(z.string()).default([]),
   }),
 });
 

@@ -7,39 +7,56 @@
   <a href="https://scorecard.dev/viewer/?uri=github.com/nlamirault/agentheon"><img src="https://api.scorecard.dev/projects/github.com/nlamirault/agentheon/badge" alt="OpenSSF Scorecard" /></a>
 </p>
 
-Agentheon is a pantheon of Greek-deity software-engineering agents. **Zeus**
-orchestrates; **executives** own domains and delegate down to **specialists**,
-who each own one domain and hand off along defined routes, advancing only through
-PASS/FAIL quality gates.
+Agentheon is five Greek-deity software-engineering agents for
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) 1.0 and later.
+**Zeus** routes every request; **Athena** plans, **Hephaestus** builds,
+**Artemis** tests and **Argus** reviews, advancing only through PASS/FAIL gates.
 
 ## Features
 
-- **Single entrypoint** — Zeus routes every request; it never does specialist work.
-- **Two-tier pantheon** — 28 deities: Zeus (orchestrator), six executives
-  (CEO/CTO/COO/CFO/CMO/CRO), and specialists who own one domain each (planning,
-  build, test, review, security, data, observability, docs, cost, networking,
-  performance, supply chain, developer tooling, and more).
-- **Quality gates** — plan → build → test → review → comply, each with a
-  PASS/FAIL verdict. Nothing ships unverified.
-- **Context-preserving handoffs** — every transition carries full context via a
-  structured handoff template.
-- **Generated routing matrix** — `team/routing.md` is compiled from each agent's
-  frontmatter, giving Zeus a machine-readable map.
-- **Human roster** — `team/roster.md` is compiled from the same frontmatter,
-  grouped by tier with a "good fit" column for picking the right agent.
+- **Native Hermes agents** — each agent is a Hermes agent (profile), installed
+  from a [distribution](https://hermes-agent.nousresearch.com/docs/user-guide/profile-distributions)
+  under `agents/<slug>/` and refreshed with `hermes profile update`.
+- **In the Agents view** — the five agents appear in the Agents view of the
+  Hermes Desktop app and Webapp, each with its title, color and Bot Chat.
+- **Native delegation** — Zeus hands work to its teammates with Hermes'
+  `message_agent` tool, and their verdicts come back to it.
+- **Quality gates** — plan → build → test → review, each with a PASS/FAIL
+  verdict. Nothing ships unverified.
+- **Shared boundaries** — every persona ends with the same non-negotiable safety
+  contract, checked in CI.
+
+## Quick start
+
+On a Hermes Agent host (1.0.0 or later):
+
+```bash
+git clone https://github.com/nlamirault/agentheon
+cd agentheon
+make install
+```
+
+Then open the Agents view in the Desktop app or the Webapp, and talk to Zeus.
+
+| Agent         | Domain                  |
+| ------------- | ----------------------- |
+| ⚡ Zeus       | Routing & Coordination  |
+| 🦉 Athena     | Architecture & Planning |
+| 🔨 Hephaestus | Implementation          |
+| 🏹 Artemis    | Testing & QA            |
+| 👁 Argus      | Security & Review       |
 
 ## Documentation
 
 Full docs live in [`docs/`](docs/README.md), organized with the
 [Diátaxis](https://diataxis.fr/) framework:
 
-| I want to...                       | Go to                                           |
-| ---------------------------------- | ----------------------------------------------- |
-| Learn Agentheon from scratch       | [Tutorials](docs/tutorials/)                    |
-| Accomplish a specific task         | [How-to Guides](docs/how-to/)                   |
-| See who's who and when to use them | [Roster](team/roster.md)                        |
-| Look up an agent or convention     | [Reference](docs/reference/agents.md)           |
-| Understand how the pantheon works  | [Explanation](docs/explanation/architecture.md) |
+| I want to...                      | Go to                                           |
+| --------------------------------- | ----------------------------------------------- |
+| Learn Agentheon from scratch      | [Tutorials](docs/tutorials/)                    |
+| Accomplish a specific task        | [How-to Guides](docs/how-to/)                   |
+| Look up an agent or a file format | [Reference](docs/reference/agents.md)           |
+| Understand how the pantheon works | [Explanation](docs/explanation/architecture.md) |
 
 ## Contributing
 
