@@ -4,7 +4,7 @@
 # Hermes Agent distribution of the Iris agent: hack/install.sh installs it with
 # `hermes profile install`, and `hermes profile update iris` refreshes it.
 name: iris
-version: 1.0.0 # x-release-please-version
+version: 2.0.0 # x-release-please-version
 description: "Morning Briefing — Messenger of the gods. One morning briefing across every domain."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"

@@ -4,7 +4,7 @@
 # Hermes Agent distribution of the Athéna agent: hack/install.sh installs it with
 # `hermes profile install`, and `hermes profile update athena` refreshes it.
 name: athena
-version: 1.0.0 # x-release-please-version
+version: 2.0.0 # x-release-please-version
 description: "Knowledge & Career — Goddess of wisdom. Turns what you learn into what you share."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"

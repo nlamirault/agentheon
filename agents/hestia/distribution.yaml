@@ -4,7 +4,7 @@
 # Hermes Agent distribution of the Hestia agent: hack/install.sh installs it with
 # `hermes profile install`, and `hermes profile update hestia` refreshes it.
 name: hestia
-version: 1.0.0 # x-release-please-version
+version: 2.0.0 # x-release-please-version
 description: "Family & Home — Keeper of the hearth. Keeps the household running."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"
