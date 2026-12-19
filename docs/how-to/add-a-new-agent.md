@@ -5,57 +5,67 @@ SPDX-License-Identifier: Apache-2.0
 
 # Add a new agent to the pantheon
 
-This guide adds a sixth agent, for example **Hestia** for DevOps and
-infrastructure. An agent is one directory under `agents/`.
+This guide adds an eighth agent, for example **Demeter** for the garden and the
+plants. An agent is one directory under `agents/`.
+
+Add an agent for a new life domain: one whose memory, credentials or scheduled
+jobs differ from every existing agent's. Work that shares context with an
+existing domain belongs in that agent instead
+([ADR-0009](../decisions/0009-life-domain-agents.md)).
 
 ## 1. Create the directory
 
 ```bash
-mkdir agents/hestia
-cp agents/athena/avatar.svg agents/hestia/avatar.svg
+mkdir agents/demeter
+cp agents/hestia/avatar.svg agents/demeter/avatar.svg
 ```
 
-Change the color in `avatar.svg` to the agent's accent.
+Change the color, the name and the title in `avatar.svg` to the agent's.
 
 ## 2. Write the card: `README.md`
 
 The website and the installer read its frontmatter. Every key below is required
-except `tone`, `handoffs`, `does` and `does_not`.
+except `tone`, `does` and `does_not`.
 
 ```markdown
 ---
-name: Hestia
-title: The Keeper
-domain: DevOps & Infrastructure
-emoji: "🔥"
-color: "#d9822b"
-tagline: Keeper of the hearth. Keeps the pipelines burning.
-order: 6
-tone: Calm and careful; reversible changes first.
-handoffs:
-  - argus
+name: Demeter
+title: The Grower
+domain: Garden & Plants
+emoji: "🌾"
+color: "#97a24e"
+tagline: Goddess of the harvest. Keeps the garden growing.
+order: 8
+tone: Patient and seasonal; plans by the calendar of the soil.
 does:
-  - Manage CI/CD, infrastructure as code, and deployments.
+  - Plan sowing, planting and harvests by season.
+  - Keep the watering and care reminders.
 does_not:
-  - Deploy to production without confirmation.
+  - Buy plants or tools without confirmation.
 ---
 
-Hestia keeps the build, the infrastructure and the deployments running.
+Demeter keeps the garden and the house plants growing through the seasons.
 ```
 
 ## 3. Write the persona: `SOUL.md`
 
 The first line is `# <name> — <domain>`. Copy the structure of an existing
-specialist: who the agent is, how it works, its deliverable, and how it works
-with the team. End the file with the **Non-Negotiable Boundaries** section,
-copied verbatim from another agent's `SOUL.md`.
+agent such as Apollon: who the agent is, how it works, a "When Iris asks"
+section that says what it shares with the morning briefing and what it keeps
+back, and its own boundaries if the domain needs them. Keep it generic: no
+names, and no health, financial or family facts. Those live in the agent's
+memory on the host.
+
+End the file with the **Non-Negotiable Boundaries** section, copied verbatim
+from another agent's `SOUL.md`. An agent's own boundaries go in a section
+above it, never after it.
 
 ## 4. Write the manifest: `distribution.yaml`
 
 ```yaml
-name: hestia
+name: demeter
 version: 1.0.0 # x-release-please-version
-description: "DevOps & Infrastructure — Keeper of the hearth. Keeps the pipelines burning."
+description: "Garden & Plants — Goddess of the harvest. Keeps the garden growing."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"
 license: "Apache-2.0"
@@ -67,18 +77,23 @@ distribution_owned:
 Add the file to `extra-files` in `.github/release-please-config.json`, so its
 version follows the releases.
 
-## 5. Tell Zeus
+## 5. Tell Iris
 
-Add the agent to the team table in `agents/zeus/SOUL.md`, and to Zeus'
-`handoffs` in `agents/zeus/README.md`. Zeus only routes to the agents its
+Add the agent to the table in `agents/iris/SOUL.md`, and its slug to the
+`target` list of Iris' `message_agent` call. Iris asks only the agents her
 persona names.
 
 ## 6. Validate and install
 
 ```bash
 make agents-validate
-make install AGENT=hestia
-make update            # pushes Zeus' new SOUL.md
+make install AGENT=demeter
+make update            # pushes Iris' new SOUL.md
 ```
 
 The new agent appears in the Agents view.
+
+## 7. Give it a Telegram bot
+
+Create its bot and write its token and your user ID into its `.env`: see
+[Set up one Telegram bot per agent](set-up-telegram-bots.md).

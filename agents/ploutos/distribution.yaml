@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+# Hermes Agent distribution of the Ploutos agent: hack/install.sh installs it with
+# `hermes profile install`, and `hermes profile update ploutos` refreshes it.
+name: ploutos
+version: 1.0.0 # x-release-please-version
+description: "Finances & Paperwork — God of wealth. Keeps the accounts and the paperwork in order."
+hermes_requires: ">=1.0.0"
+author: "Nicolas Lamirault"
+license: "Apache-2.0"
+# Only the persona belongs to the distribution. config.yaml (model, provider) and
+# .env (provider keys, Telegram bot token) stay with the installed agent, so an
+# update never resets them.
+distribution_owned:
+- SOUL.md
+- distribution.yaml

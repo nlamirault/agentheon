@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
 # SPDX-License-Identifier: Apache-2.0
 
-# Hermes Agent distribution of the Hephaestus agent: hack/install.sh installs it with
-# `hermes profile install`, and `hermes profile update hephaestus` refreshes it.
-name: hephaestus
+# Hermes Agent distribution of the Hestia agent: hack/install.sh installs it with
+# `hermes profile install`, and `hermes profile update hestia` refreshes it.
+name: hestia
 version: 1.0.0 # x-release-please-version
-description: "Implementation — Smith of the gods. Forges working code."
+description: "Family & Home — Keeper of the hearth. Keeps the household running."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"
 license: "Apache-2.0"
 # Only the persona belongs to the distribution. config.yaml (model, provider) and
-# .env stay with the installed agent, so an update never resets them.
+# .env (provider keys, Telegram bot token) stay with the installed agent, so an
+# update never resets them.
 distribution_owned:
 - SOUL.md
 - distribution.yaml

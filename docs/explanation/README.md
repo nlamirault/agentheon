@@ -7,11 +7,11 @@ SPDX-License-Identifier: Apache-2.0
 
 Explanation documentation provides **conceptual understanding** of Agentheon —
 the why behind design decisions, how the agents relate, and the reasoning behind
-the orchestration model.
+the split by life domain.
 
 ## Available Explanations
 
-- [Pantheon architecture: Hermes agents, the Agents view, and delegation](architecture.md)
+- [Pantheon architecture: life domains, Telegram bots, and the morning briefing](architecture.md)
 
 ## What's Explanation Documentation?
 

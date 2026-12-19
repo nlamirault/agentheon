@@ -1,7 +1,7 @@
 {
   "protocolVersion": "1.0.0",
   "name": "Agentheon",
-  "description": "Public read-only interface for agentheon.lamirault.xyz, an open-source pantheon of Greek-deity software-engineering agent profiles orchestrated by Zeus. Exposes each agent profile as HTML or, via Accept: text/markdown content negotiation, as clean Markdown. No authentication required. No write operations.",
+  "description": "Public read-only interface for agentheon.lamirault.xyz, an open-source pantheon of seven Greek-deity AI agents for Hermes Agent, one per area of life, each with its own memory and Telegram bot. Exposes each agent page as HTML or, via Accept: text/markdown content negotiation, as clean Markdown. No authentication required. No write operations.",
   "url": "https://agentheon.lamirault.xyz",
   "version": "1.0.0",
   "provider": {
@@ -41,7 +41,7 @@
     {
       "id": "agent-roster",
       "name": "Agent roster",
-      "description": "List and describe the Agentheon pantheon: 17 specialist agents, each owning one domain — Zeus (orchestration), Athena (architecture), Hephaestus (implementation), Apollo (documentation), Artemis (testing), Argus (security), Hestia (DevOps), Asclepius (debugging), Demeter (data), Prometheus (AI/ML), Aphrodite (frontend), Aglaea (design), Kairos (product), Themis (compliance), Helios (observability), Hygieia (refactoring), and Iris (community).",
+      "description": "List and describe the Agentheon pantheon: seven agents, one per life domain — Zeus (open source maintenance), Hestia (family and home), Ploutos (finances and paperwork), Asclépios (sport and health), Apollon (hobbies and culture), Athéna (knowledge and career), and Iris (morning briefing).",
       "tags": [
         "agents",
         "open-source",
@@ -50,40 +50,40 @@
       ],
       "examples": [
         "What agents does Agentheon provide?",
-        "Which agent handles testing?",
-        "Show me the Zeus profile as Markdown"
+        "Which agent handles finances and paperwork?",
+        "Show me the Zeus page as Markdown"
       ]
     },
     {
       "id": "agent-profile",
       "name": "Agent profile",
-      "description": "Fetch a single agent profile page at /agents/<name>/. Each profile documents the agent's role, domain, tools, model, handoff routes, and what it does / does not do. Send Accept: text/markdown to receive the profile as clean Markdown.",
+      "description": "Fetch a single agent page at /agents/<name>/. Each page documents the agent's title, domain, tone, and what it does / does not do. Send Accept: text/markdown to receive the page as clean Markdown.",
       "tags": [
         "profile",
         "markdown",
-        "handoffs",
+        "persona",
         "domain"
       ],
       "examples": [
-        "Get the Athena agent profile",
-        "What are Hephaestus's handoffs?",
-        "Return the Artemis page as Markdown"
+        "Get the Athéna agent page",
+        "What does Hestia not do?",
+        "Return the Asclépios page as Markdown"
       ]
     },
     {
-      "id": "orchestration-model",
-      "name": "Orchestration model",
-      "description": "Explain how Agentheon coordinates work: Zeus is the sole orchestrator (ADR-0001) that routes every request; specialists execute within one domain and hand off along declared routes through a plan → build → test → review → comply loop gated by PASS/FAIL checks.",
+      "id": "domain-model",
+      "name": "Domain model",
+      "description": "Explain how Agentheon splits work by life domain (ADR-0009): separate agents where memory, credentials or scheduled jobs differ, one agent where context must be shared. No agent routes work to another; each has its own Telegram bot, and Iris builds a morning briefing by asking the others, each sharing only what it chooses to.",
       "tags": [
-        "orchestration",
-        "routing",
-        "workflow",
-        "zeus"
+        "domains",
+        "briefing",
+        "telegram",
+        "iris"
       ],
       "examples": [
-        "How does Agentheon route work between agents?",
-        "What is the plan-build-test-review-comply loop?",
-        "Why is Zeus the only entrypoint?"
+        "How does Agentheon split work between agents?",
+        "How does Iris build the morning briefing?",
+        "Why does each agent have its own Telegram bot?"
       ]
     }
   ]

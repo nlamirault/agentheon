@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
 # SPDX-License-Identifier: Apache-2.0
 
-# Hermes Agent distribution of the Athena agent: hack/install.sh installs it with
+# Hermes Agent distribution of the Athéna agent: hack/install.sh installs it with
 # `hermes profile install`, and `hermes profile update athena` refreshes it.
 name: athena
 version: 1.0.0 # x-release-please-version
-description: "Architecture & Planning — Goddess of wisdom. Designs before a line is written."
+description: "Knowledge & Career — Goddess of wisdom. Turns what you learn into what you share."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"
 license: "Apache-2.0"
 # Only the persona belongs to the distribution. config.yaml (model, provider) and
-# .env stay with the installed agent, so an update never resets them.
+# .env (provider keys, Telegram bot token) stay with the installed agent, so an
+# update never resets them.
 distribution_owned:
 - SOUL.md
 - distribution.yaml

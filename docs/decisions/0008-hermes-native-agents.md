@@ -10,6 +10,12 @@ spdx-license: Apache-2.0
 
 # ADR-0008: Five Agents as Native Hermes Agent Profiles
 
+> **Partly superseded by [ADR-0009](0009-life-domain-agents.md) (2026-12-18).**
+> The five-agent roster and Zeus' routing through the plan, build, test and
+> review gates are replaced by seven independent life-domain agents. The rest
+> stands: native Hermes agents, one distribution per agent, the installer and
+> the Agents view metadata.
+>
 > **Supersedes** ADR-0004 (executive tier), ADR-0005 (multiplex cron gateway),
 > ADR-0006 (Zeus as sole messenger) and ADR-0007 (harness-agnostic pantheon on
 > Herdr). Those records were removed from the tree; read them in the git history.
@@ -122,6 +128,7 @@ Athena plans, Hephaestus builds, Artemis tests, Argus reviews.
 ## References
 
 - [ADR-0001](0001-zeus-as-sole-orchestrator.md) — Zeus as the sole orchestrator
+- [ADR-0009](0009-life-domain-agents.md) — Seven independent life-domain agents
 - [Pantheon architecture](../explanation/architecture.md)
 - Hermes Agent docs: Agents (Bot Mode), Profiles, Agent Distributions,
   Multi-profile gateways (v1.0.7)

@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
 # SPDX-License-Identifier: Apache-2.0
 
-# Hermes Agent distribution of the Argus agent: hack/install.sh installs it with
-# `hermes profile install`, and `hermes profile update argus` refreshes it.
-name: argus
+# Hermes Agent distribution of the Iris agent: hack/install.sh installs it with
+# `hermes profile install`, and `hermes profile update iris` refreshes it.
+name: iris
 version: 1.0.0 # x-release-please-version
-description: "Security & Review — The hundred-eyed. Nothing gets past review."
+description: "Morning Briefing — Messenger of the gods. One morning briefing across every domain."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"
 license: "Apache-2.0"
 # Only the persona belongs to the distribution. config.yaml (model, provider) and
-# .env stay with the installed agent, so an update never resets them.
+# .env (provider keys, Telegram bot token) stay with the installed agent, so an
+# update never resets them.
 distribution_owned:
 - SOUL.md
 - distribution.yaml

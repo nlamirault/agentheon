@@ -14,8 +14,9 @@ const agents = (await getCollection('agents')).sort(
     <div class="eyebrow">Open-source agentic agency</div>
     <h1>Summon a <em>pantheon</em><br />of AI agents.</h1>
     <p class="lede">
-      Agentheon is a curated roster of specialist agent profiles — each a god of
-      its domain — orchestrated by Zeus into a single working agency.
+      Agentheon is seven AI agents, one per area of your life — each a god of its
+      domain, with its own memory and its own Telegram bot. Iris gathers what
+      each one chooses to share into one morning briefing.
     </p>
     <div class="cta">
       <a class="btn btn-primary" href={withBase('#agents')}>Meet the agents</a>
@@ -29,7 +30,7 @@ const agents = (await getCollection('agents')).sort(
   <section class="wrap section" id="agents">
     <img class="section-mark" src={withBase('pantheon.svg')} alt="" aria-hidden="true" width="72" height="72" />
     <h2>The Pantheon</h2>
-    <p class="sub">Each agent is one Hermes Agent profile — a role, a domain, and a persona. Install them on your Hermes host and they join its Agents view.</p>
+    <p class="sub">Each agent is one Hermes Agent profile — a domain, a memory, and a persona. Install them on your Hermes host and they join its Agents view.</p>
     <div class="grid">
       {agents.map((a) => (
         <a class="card" href={withBase(`agents/${a.id}/`)} style={`--agent:${a.data.color}`}>

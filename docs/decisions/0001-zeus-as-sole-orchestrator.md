@@ -1,6 +1,6 @@
 ---
 adr: 0001
-status: ✅ Accepted
+status: ⌛️ Superseded
 deciders: Nicolas Lamirault
 consulted:
 informed:
@@ -10,6 +10,11 @@ spdx-license: Apache-2.0
 
 # ADR-0001: Zeus as the Sole Orchestrator
 
+> **Superseded by [ADR-0009](0009-life-domain-agents.md) (2026-12-18).** The
+> agents are split by life domain and no agent routes: each one has its own
+> Telegram bot, and the bot you write to is the routing. Zeus is now an open
+> source maintainer that plans, builds, tests and reviews its own changes.
+>
 > **Amended by [ADR-0008](0008-hermes-native-agents.md) (2026-12-18).** Zeus
 > still routes and never does specialist work, over a team of four specialists.
 > It delegates with Hermes' native `message_agent` tool from its Bot Chat, and

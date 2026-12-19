@@ -5,12 +5,13 @@
 # `hermes profile install`, and `hermes profile update zeus` refreshes it.
 name: zeus
 version: 1.0.0 # x-release-please-version
-description: "Routing & Coordination — King of the gods. Routes work to the right agent."
+description: "Open Source Maintenance — King of the gods. Maintains the open source projects end to end."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"
 license: "Apache-2.0"
 # Only the persona belongs to the distribution. config.yaml (model, provider) and
-# .env stay with the installed agent, so an update never resets them.
+# .env (provider keys, Telegram bot token) stay with the installed agent, so an
+# update never resets them.
 distribution_owned:
 - SOUL.md
 - distribution.yaml

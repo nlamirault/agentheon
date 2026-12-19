@@ -166,7 +166,7 @@
     <div class="section-title">Typography</div>
     <div class="type-row">
       <div class="spec">Display — Cormorant Garamond 500 / clamp 45–80px / -0.01em</div>
-      <div style="font-family:var(--font-display);font-weight:500;font-size:clamp(2.8rem,7vw,5rem);line-height:1.05;letter-spacing:-.01em;">Zeus routes the pantheon</div>
+      <div style="font-family:var(--font-display);font-weight:500;font-size:clamp(2.8rem,7vw,5rem);line-height:1.05;letter-spacing:-.01em;">One god per domain</div>
     </div>
     <div class="type-row">
       <div class="spec">H2 — Cormorant Garamond 500 / 38px</div>
@@ -178,19 +178,19 @@
     </div>
     <div class="type-row">
       <div class="spec">Lede — Inter 400 / 19px</div>
-      <div style="font-size:19px;color:var(--text-2);">A single entrypoint routes every request through PASS/FAIL quality gates.</div>
+      <div style="font-size:19px;color:var(--text-2);">Seven agents, one per area of your life, each with its own memory and Telegram bot.</div>
     </div>
     <div class="type-row">
       <div class="spec">Body — Inter 400 / 16px / 1.6</div>
-      <div style="font-size:16px;max-width:640px;">Each specialist owns one domain and hands off to the next along defined routes, advancing only through quality gates. Nothing ships unverified.</div>
+      <div style="font-size:16px;max-width:640px;">Each agent owns one domain and keeps its own memory. Iris asks the others what they choose to share and writes one morning briefing.</div>
     </div>
     <div class="type-row">
       <div class="spec">Eyebrow — JetBrains Mono 500 / 13px / 0.18em uppercase</div>
-      <div style="font-family:var(--font-mono);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);">Single Entrypoint</div>
+      <div style="font-family:var(--font-mono);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);">Morning Briefing</div>
     </div>
     <div class="type-row">
       <div class="spec">Code — JetBrains Mono 400 / 14px</div>
-      <div style="font-family:var(--font-mono);font-size:14px;">make hermes-profiles</div>
+      <div style="font-family:var(--font-mono);font-size:14px;">make install</div>
     </div>
   </section>
 
@@ -251,7 +251,7 @@
   <!-- Command block -->
   <section class="section">
     <div class="section-title">Command / Install Block</div>
-    <div class="code"><span><span class="sigil">$</span> curl -fsSL agentheon.sh | bash</span><span class="pill">copy</span></div>
+    <div class="code"><span><span class="sigil">$</span> make install</span><span class="pill">copy</span></div>
   </section>
 
   <!-- Do / Don't -->
@@ -298,15 +298,10 @@
       ["info", "Themis steel", "#5b7fa6"],
     ];
     const deities = [
-      ["Zeus","⚡","#d4a533","Routing"],["Athena","🦉","#8fb0c8","Architecture"],
-      ["Hephaestus","🔨","#c8734a","Implementation"],["Artemis","🏹","#6fae8e","Testing"],
-      ["Argus","👁","#a98fc8","Security"],["Demeter","🌾","#97a24e","Data"],
-      ["Helios","☀️","#f2c14e","Observability"],["Apollo","📜","#d9c25a","Documentation"],
-      ["Aphrodite","🪞","#d18aa6","Frontend"],["Aglaea","🎨","#c9a227","Design"],
-      ["Asclepius","⚕","#479aa6","Debugging"],["Hestia","🔥","#b8543d","DevOps"],
-      ["Hygieia","🧼","#6bbf8a","Refactoring"],["Iris","📬","#3fb0c9","Community"],
-      ["Kairos","⏳","#e07b39","Product"],["Prometheus","🧠","#7c6bc0","AI/ML"],
-      ["Themis","⚖️","#5b7fa6","Compliance"],
+      ["Zeus","⚡","#d4a533","Open Source"],["Hestia","🔥","#b8543d","Family & Home"],
+      ["Ploutos","💰","#4c9a5a","Finances"],["Asclépios","⚕️","#479aa6","Sport & Health"],
+      ["Apollon","🎭","#e07b39","Hobbies & Culture"],["Athéna","🦉","#8fb0c8","Knowledge & Career"],
+      ["Iris","🌈","#a98fc8","Morning Briefing"],
     ];
     const spacing = [["xs",4],["sm",8],["md",16],["lg",24],["xl",32],["2xl",48],["3xl",64],["4xl",96]];
     const radius = [["sm","5px"],["md","8px"],["lg","10px"],["xl","12px"],["2xl","14px"],["full","999px"]];
@@ -322,12 +317,12 @@
         <div class="name">${e} ${n}</div><div class="role">${d}</div><div class="hex">${h}</div></div>`;
     });
     const cd = document.getElementById("cards");
-    deities.slice(0,6).forEach(([n,e,h,d]) => {
+    deities.forEach(([n,e,h,d]) => {
       cd.innerHTML += `<div class="card" style="--agent:${h}">
         <div class="top"><div class="glyph">${e}</div>
           <div><div class="name">${n}</div><div class="role">${d}</div></div></div>
-        <div class="tagline">One domain, one deity. Hands off along defined routes.</div>
-        <div class="pills"><span class="pill">sonnet</span><span class="pill">reasoning: high</span></div></div>`;
+        <div class="tagline">One domain, one deity, one memory.</div>
+        <div class="pills"><span class="pill">telegram</span><span class="pill">hermes ≥ 1.0</span></div></div>`;
     });
     const sp = document.getElementById("spacing");
     spacing.forEach(([n,v]) => {

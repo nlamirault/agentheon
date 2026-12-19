@@ -32,30 +32,39 @@ hack/install.sh [--dry-run] [<slug>...]
 
 For each agent, in order:
 
-| Step | Command or file                                                    | When                                  |
-| ---- | ------------------------------------------------------------------ | ------------------------------------- |
-| 1    | `hermes profile create <slug>`                                     | the agent does not exist              |
-| 2    | `hermes profile install agents/<slug> --name <slug> --force --yes` | always                                |
-| 3    | `hermes profile describe <slug> --text "<domain> — <tagline>"`     | always                                |
-| 4    | append `ui_meta.hermes-bots` to `profiles/<slug>/profile.yaml`     | the file has no `ui_meta` yet         |
+| Step | Command or file                                                    | When                                                                     |
+| ---- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| 0    | skip the agent                                                     | it exists with another domain, or was not installed from this repository |
+| 1    | `hermes profile create <slug>`                                     | the agent does not exist                                                 |
+| 2    | `hermes profile install agents/<slug> --name <slug> --force --yes` | always                                                                   |
+| 3    | `hermes profile describe <slug> --text "<domain> — <tagline>"`     | always                                                                   |
+| 4    | append `ui_meta.hermes-bots` to `profiles/<slug>/profile.yaml`     | the file has no `ui_meta` yet                                            |
 
-When an agent exists but has no `distribution.yaml` in its profile (it was not
-installed from this repository), the script warns, names the cron jobs, MCP
-servers and toolset limits it finds there, and replaces only `SOUL.md`.
+An agent exists when its profile directory holds one of `config.yaml`, `.env`,
+`SOUL.md`, `profile.yaml`, `auth.json` or `state.db`. The script skips an
+existing agent when its profile has no `distribution.yaml` (it was not
+installed from this repository; the script names the cron jobs, MCP servers and
+toolset limits it finds there), or when the domain in that `distribution.yaml`
+differs from the one in `agents/<slug>/README.md`. Installing over either would
+keep the old memories under the new persona. The message gives the
+`hermes profile export` and `hermes profile delete` commands that start it
+clean.
 
-Exit status: `0` on success. Without `--dry-run`, the script stops before any
-change when `hermes` is missing or older than 1.0.0.
+The script never writes an agent's `.env`: Telegram bot tokens go there by hand.
+
+Exit status: `0` when every agent is installed; `1` when one was skipped. Without
+`--dry-run`, the script stops before any change when `hermes` is missing or
+older than 1.0.0.
 
 ## `hack/validate-agents.sh`
 
 Checks every `agents/<slug>/`, reports every error, and exits `1` if there is any. CI
 and the pre-commit hook run it.
 
-| Check                                                                  |
-| ---------------------------------------------------------------------- |
-| The slug is lowercase letters, digits and dashes.                      |
-| `README.md`, `SOUL.md`, `distribution.yaml` and `avatar.svg` exist.    |
-| The frontmatter has every required key; `color` is `#rrggbb`; `order` is a number. |
-| Every `handoffs` entry names another existing agent.                   |
-| `distribution.yaml` has `name: <slug>`, a semver `version` and `hermes_requires: ">=1.0.0"`. |
-| `SOUL.md` starts with `# <name> — ` and ends with a boundaries section identical to every other agent's. |
+| Check                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------- |
+| The slug is lowercase letters, digits and dashes.                                                                |
+| `README.md`, `SOUL.md`, `distribution.yaml` and `avatar.svg` exist.                                              |
+| The frontmatter has every required key; `color` is `#rrggbb`; `order` is a number.                               |
+| `distribution.yaml` has `name: <slug>`, a semver `version` and `hermes_requires: ">=1.0.0"`.                     |
+| `SOUL.md` starts with `# <name> — <domain>` and ends with a boundaries section identical to every other agent's. |
