@@ -17,7 +17,7 @@ export const DOC_CATEGORIES: DocCategory[] = [
   {
     key: 'tutorials',
     label: 'Tutorials',
-    blurb: 'Learning-oriented. Take a first task through the pantheon, step by step.',
+    blurb: 'Learning-oriented. Meet the seven agents and get a first briefing, step by step.',
   },
   {
     key: 'how-to',

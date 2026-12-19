@@ -6,7 +6,6 @@ set -euo pipefail
 
 # validate-agents.sh — check every agents/<slug>/ before it reaches a Hermes host:
 #   - README.md frontmatter carries what the website and the installer read;
-#   - handoffs name agents that exist;
 #   - distribution.yaml is named after its directory and requires Hermes >= 1.0.0;
 #   - SOUL.md opens with the agent's heading and ends with the shared
 #     "Non-Negotiable Boundaries" section, identical in every agent.
@@ -36,14 +35,6 @@ scalar() {
     v = substr($0, length(key) + 3); gsub(/^"|"$/, "", v); print v; exit }'
 }
 
-# list <file> <key> — the items of a top-level frontmatter list.
-list() {
-  frontmatter "$1" | awk -v key="$2" '
-    $0 == key ":" { f = 1; next }
-    f && /^  - / { sub(/^  - /, ""); print; next }
-    f { exit }'
-}
-
 # contract <soul> — the shared boundaries section, from its heading to the end.
 contract() {
   awk -v h="${CONTRACT_HEADING}" '$0 == h { f = 1 } f' "$1"
@@ -70,11 +61,6 @@ for dir in "${AGENTS_DIR}"/*/; do
     done
     [[ "$(scalar "${readme}" color)" =~ ^#[0-9a-fA-F]{6}$ ]] || err "${slug}/README.md: color must be #rrggbb"
     [[ "$(scalar "${readme}" order)" =~ ^[0-9]+$ ]] || err "${slug}/README.md: order must be a number"
-    while IFS= read -r target; do
-      [[ -z "${target}" ]] && continue
-      [[ "${target}" == "${slug}" ]] && err "${slug}/README.md: hands off to itself"
-      [[ -d "${AGENTS_DIR}/${target}" ]] || err "${slug}/README.md: handoff to unknown agent '${target}'"
-    done < <(list "${readme}" handoffs)
   fi
 
   if [[ -f "${dist}" ]]; then

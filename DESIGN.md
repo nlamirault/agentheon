@@ -220,29 +220,19 @@ Semantic roles (drawn from the deity palette so they never clash):
 
 ### Deity accent colors
 
-Each of the 17 deities carries one accent, applied as a per-card `--agent` CSS variable
+Each of the 7 deities carries one accent, applied as a per-card `--agent` CSS variable
 (card border warms to it on hover, role text uses it). These are **content colors**, never
 chrome — do not repurpose them for UI.
 
-| Deity      | Accent    | Emoji | Domain                        |
-| ---------- | --------- | ----- | ----------------------------- |
-| Zeus       | `#d4a533` | ⚡    | Routing & Coordination        |
-| Athena     | `#8fb0c8` | 🦉    | Architecture & Planning       |
-| Hephaestus | `#c8734a` | 🔨    | Implementation                |
-| Artemis    | `#6fae8e` | 🏹    | Testing & QA                  |
-| Argus      | `#a98fc8` | 👁     | Security & Review             |
-| Demeter    | `#97a24e` | 🌾    | Data & Database Engineering   |
-| Helios     | `#f2c14e` | ☀️    | Observability & SRE           |
-| Apollo     | `#d9c25a` | 📜    | Documentation & Knowledge     |
-| Aphrodite  | `#d18aa6` | 🪞    | Frontend & UX                 |
-| Aglaea     | `#c9a227` | 🎨    | Design & Design Systems       |
-| Asclepius  | `#479aa6` | ⚕     | Debugging & Incident Response |
-| Hestia     | `#b8543d` | 🔥    | DevOps & Infrastructure       |
-| Hygieia    | `#6bbf8a` | 🧼    | Code Health & Refactoring     |
-| Iris       | `#3fb0c9` | 📬    | Open Source & Community       |
-| Kairos     | `#e07b39` | ⏳    | Product & Prioritization      |
-| Prometheus | `#7c6bc0` | 🧠    | AI & ML Engineering           |
-| Themis     | `#5b7fa6` | ⚖️    | Compliance & Governance       |
+| Deity     | Accent    | Emoji | Domain                  |
+| --------- | --------- | ----- | ----------------------- |
+| Zeus      | `#d4a533` | ⚡    | Open Source Maintenance |
+| Hestia    | `#b8543d` | 🔥    | Family & Home           |
+| Ploutos   | `#4c9a5a` | 💰    | Finances & Paperwork    |
+| Asclépios | `#479aa6` | ⚕️    | Sport & Health          |
+| Apollon   | `#e07b39` | 🎭    | Hobbies & Culture       |
+| Athéna    | `#8fb0c8` | 🦉    | Knowledge & Career      |
+| Iris      | `#a98fc8` | 🌈    | Morning Briefing        |
 
 ## Typography
 

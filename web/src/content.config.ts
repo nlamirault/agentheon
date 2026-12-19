@@ -21,7 +21,6 @@ const agents = defineCollection({
     tagline: z.string(),
     order: z.number().default(99),
     tone: z.string().optional(),
-    handoffs: z.array(z.string()).default([]),
     does: z.array(z.string()).default([]),
     does_not: z.array(z.string()).default([]),
   }),

@@ -3,7 +3,7 @@ import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const {
   title = 'Agentheon — a pantheon of AI agents',
-  description = 'An open-source agentic agency. A pantheon of specialist AI agent profiles, orchestrated by Zeus.',
+  description = 'An open-source pantheon of seven AI agents for Hermes Agent, one per area of life, each with its own memory and Telegram bot.',
 } = Astro.props;
 import { withBase } from '../lib/url';
 import manifest from '../../../.release-please-manifest.json';
@@ -51,7 +51,7 @@ const version = manifest['.'];
       <footer>
         <div class="row">
           <span>Agentheon — open source under Apache-2.0.</span>
-          <span>Built with Astro. Guided by Zeus.</span>
+          <span>Built with Astro. Briefed by Iris.</span>
           <a class="version" href={`https://github.com/nlamirault/agentheon/releases/tag/v${version}`}>v{version}</a>
         </div>
       </footer>

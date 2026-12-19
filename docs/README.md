@@ -5,10 +5,12 @@ SPDX-License-Identifier: Apache-2.0
 
 # Agentheon Documentation
 
-Welcome to the Agentheon documentation. Agentheon is five Greek-deity
-software-engineering agents for Hermes Agent: Zeus routes, and Athena,
-Hephaestus, Artemis and Argus plan, build, test and review through PASS/FAIL
-gates.
+Welcome to the Agentheon documentation. Agentheon is seven Greek-deity agents
+for Hermes Agent, one per area of a life, each with its own memory and its own
+Telegram bot: Zeus maintains open source projects, Hestia runs the home,
+Ploutos keeps the finances, Asclépios looks after sport and health, Apollon
+after hobbies, Athéna after knowledge and career, and Iris writes the morning
+briefing.
 
 Content is organized following the [Diátaxis framework](https://diataxis.fr/),
 which structures documentation by user need.
@@ -26,13 +28,14 @@ which structures documentation by user need.
 
 Step-by-step lessons for learning Agentheon.
 
-- [Run your first task through the pantheon](tutorials/getting-started.md) ← start here
+- [Meet the pantheon](tutorials/getting-started.md) ← start here
 
 ## How-to Guides
 
 Task-oriented guides for specific goals.
 
 - [Install the pantheon into Hermes Agent](how-to/install-the-pantheon.md)
+- [Set up one Telegram bot per agent](how-to/set-up-telegram-bots.md)
 - [Add a new agent to the pantheon](how-to/add-a-new-agent.md)
 - [Manage provider API keys with Bitwarden](how-to/manage-secrets.md)
 
@@ -47,7 +50,7 @@ Complete technical specifications: the agent directory and the scripts.
 
 Concepts, architecture, and design decisions.
 
-- [Pantheon architecture: Hermes agents, the Agents view, and delegation](explanation/architecture.md)
+- [Pantheon architecture: life domains, Telegram bots, and the morning briefing](explanation/architecture.md)
 - [Decision records (ADRs)](decisions/)
 
 ---

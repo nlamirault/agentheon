@@ -3,11 +3,11 @@ SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Run your first task through the pantheon
+# Meet the pantheon
 
-In this tutorial you install the five Agentheon agents on a Hermes Agent host,
-find them in the Agents view, and send Zeus a small task that goes through the
-plan, build, test and review gates.
+In this tutorial you install the seven Agentheon agents on a Hermes Agent host,
+find them in the Agents view, give Zeus a small open source task, tell Hestia
+about your week, and ask Iris for your first morning briefing.
 
 You need a host running **Hermes Agent 1.0.0 or later**, with a working model:
 `hermes chat` answers you. The Desktop app or the Webapp must be connected to
@@ -38,11 +38,15 @@ make install
 ```
 
 The installer checks your Hermes version, then creates and installs Zeus,
-Athena, Hephaestus, Artemis and Argus. It ends with:
+Hestia, Ploutos, Asclépios, Apollon, Athéna and Iris. It ends with:
 
 ```text
-🟢 Installed: argus artemis athena hephaestus zeus
+🟢 Installed: apollon asclepios athena hestia iris ploutos zeus
 ```
+
+If it skipped an agent instead, a host already had an agent of that name: follow
+[Upgrade from the five role agents](../how-to/install-the-pantheon.md#upgrade-from-the-five-role-agents),
+then run `make install` again.
 
 Check them from the CLI:
 
@@ -55,40 +59,57 @@ Each agent is listed with its distribution, for example `zeus@1.0.0`.
 ## 3. Find them in the Agents view
 
 Open the Desktop app or the Webapp. The **Agents** section of the left sidebar
-lists the five agents, each with its title and its color. Click **Zeus**: its
-Bot Chat opens.
+lists the seven agents, each with its title and its color.
 
-## 4. Send Zeus a task
+## 4. Give Zeus a task
 
-In Zeus' Bot Chat, ask for a small change in a repository the host can reach:
+Click **Zeus**: its Bot Chat opens. Ask for a small change in a repository the
+host can reach:
 
 ```text
 In ~/src/demo, add a --version flag to the CLI that prints the version from
 pyproject.toml.
 ```
 
-Zeus does not write the code. Watch it route:
+Zeus does the whole change himself: a short plan, the code, the tests, and a
+review of his own diff. He ends with what changed, the build and test output
+that proves it, his review findings, and anything left undone. He works on a
+branch and asks before he pushes.
 
-1. It messages **Athena**, who returns a plan.
-2. It hands the plan to **Hephaestus**, who builds it and shows the run output.
-3. It asks **Artemis** for tests and a PASS or FAIL verdict.
-4. It asks **Argus** for a review and a verdict.
+## 5. Tell Hestia about your week
 
-Each teammate's reply arrives back in Zeus' chat. You can also open any agent's
-own chat to see its side of the exchange.
+Click **Hestia** and tell her one fact about your week, for example:
 
-## 5. Read the synthesis
+```text
+The school is closed next Friday.
+```
 
-Zeus ends with one answer: what changed, the evidence from each gate, and what
-is left. If a gate failed twice, Zeus stops and tells you why instead of looping.
+Hestia keeps it in her own memory. Ask Zeus about the school: he knows nothing
+about it. Each agent remembers only its own domain.
+
+## 6. Ask Iris for your briefing
+
+Click **Iris** and ask:
+
+```text
+What's my briefing for today?
+```
+
+Iris sends one message to the six other agents and tells you the briefing is on
+its way. When their answers arrive, she writes one short briefing: today, this
+week, what needs a decision, and which agents did not answer. The school
+closure shows up under this week if Hestia chose to share it.
+
+Open Hestia's chat: you see Iris' question and Hestia's answer there.
 
 ## What you learned
 
 - Each Agentheon agent is a Hermes agent (a profile), installed from
-  `agents/<slug>/`.
+  `agents/<slug>/`, with its own memory.
 - The Agents view shows them because the installer writes their title,
   description and color into each `profile.yaml`.
-- Zeus routes with `message_agent`, and the specialists answer with verdicts.
+- No agent routes work to another. Iris only asks, and each agent decides what
+  to share with her.
 
-Next: [add a new agent](../how-to/add-a-new-agent.md), or read how the
-[pantheon works](../explanation/architecture.md).
+Next: [give each agent its Telegram bot](../how-to/set-up-telegram-bots.md),
+or read how the [pantheon works](../explanation/architecture.md).

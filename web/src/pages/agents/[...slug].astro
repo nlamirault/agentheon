@@ -26,12 +26,6 @@ const d = agent.data;
         <div class="role" style={`color:${d.color}`}>{d.title} · {d.domain}</div>
       </div>
     </div>
-    {d.handoffs.length > 0 && (
-      <div class="meta">
-        <span class="alias-label">hands off to</span>
-        {d.handoffs.map((h) => <a class="pill" href={withBase(`agents/${h}/`)}>{h}</a>)}
-      </div>
-    )}
     <div class="prose">
       <Content />
     </div>

@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (C) Nicolas Lamirault <nicolas.lamirault@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+# Hermes Agent distribution of the Asclépios agent: hack/install.sh installs it with
+# `hermes profile install`, and `hermes profile update asclepios` refreshes it.
+name: asclepios
+version: 1.0.0 # x-release-please-version
+description: "Sport & Health — God of medicine. Keeps you training, resting and on schedule."
+hermes_requires: ">=1.0.0"
+author: "Nicolas Lamirault"
+license: "Apache-2.0"
+# Only the persona belongs to the distribution. config.yaml (model, provider) and
+# .env (provider keys, Telegram bot token) stay with the installed agent, so an
+# update never resets them.
+distribution_owned:
+- SOUL.md
+- distribution.yaml

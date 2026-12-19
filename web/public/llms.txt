@@ -1,12 +1,12 @@
 # Agentheon
 
-> A pantheon of Greek-deity software-engineering agents. Zeus orchestrates;
-> each specialist owns exactly one domain and hands off along defined routes,
-> advancing only through PASS/FAIL quality gates.
+> Seven Greek-deity AI agents for Hermes Agent, one per area of a life. Each
+> agent keeps its own memory and has its own Telegram bot; Iris gathers what
+> each one chooses to share into one morning briefing.
 
-Agentheon is an open-source agentic agency: a curated roster of specialist AI
-agent profiles — each a god of its domain — that drop into your agent runtime.
-Every agent is a single Markdown profile (role, domain, tools, system prompt).
+Agentheon is an open-source pantheon of AI agents for Hermes Agent 1.0 and
+later. Every agent is a directory: a README card, a SOUL.md persona and a Hermes
+distribution manifest, installed as one Hermes agent (profile).
 
 License: Apache 2.0
 Source: https://github.com/nlamirault/agentheon
@@ -22,31 +22,25 @@ for example the home page or any agent page below.
 
 Each agent page lives at `/agents/<name>/`.
 
-- Zeus — The King — Routing & Coordination (the sole entrypoint)
-- Athena — The Strategist — Architecture & Planning
-- Hephaestus — The Builder — Implementation
-- Apollo — The Chronicler — Documentation & Knowledge
-- Artemis — The Hunter — Testing & QA
-- Argus — The Watcher — Security & Review
-- Hestia — The Keeper — DevOps & Infrastructure
-- Asclepius — The Healer — Debugging & Incident Response
-- Demeter — The Cultivator — Data & Database Engineering
-- Prometheus — The Forethinker — AI & ML Engineering
-- Aphrodite — The Aesthete — Frontend & UX
-- Aglaea — The Adornment — Design & Design Systems
-- Kairos — The Opportune — Product & Prioritization
-- Themis — The Arbiter — Compliance & Governance
-- Helios — The All-Seeing — Observability & SRE
-- Hygieia — The Purifier — Code Health & Refactoring
-- Iris — The Messenger — Open Source & Community
+- Zeus — The King — Open Source Maintenance (`/agents/zeus/`)
+- Hestia — The Keeper — Family & Home (`/agents/hestia/`)
+- Ploutos — The Provider — Finances & Paperwork (`/agents/ploutos/`)
+- Asclépios — The Healer — Sport & Health (`/agents/asclepios/`)
+- Apollon — The Patron — Hobbies & Culture (`/agents/apollon/`)
+- Athéna — The Strategist — Knowledge & Career (`/agents/athena/`)
+- Iris — The Messenger — Morning Briefing (`/agents/iris/`)
 
 ## How it works
 
-- Zeus is the single orchestrator (see ADR-0001): it routes every request and
-  never does specialist work; specialists execute and hand off along their
-  declared `handoffs` edges.
-- Work advances through a plan → build → test → review → comply loop, gated by
-  explicit PASS/FAIL checks.
+- One agent per life domain (see ADR-0009): separate agents where memory,
+  credentials or scheduled jobs differ, one agent where context must be shared.
+- No agent routes work to another. Each one has its own Telegram bot: the bot
+  you write to is the agent you talk to.
+- Iris builds the morning briefing by asking the other agents with Hermes'
+  `message_agent` tool; each one shares only what it chooses to.
+- Every persona ends with the same Non-Negotiable Boundaries section. Hestia,
+  Ploutos and Asclépios add their own: no medical, legal or tax verdict, and
+  confirmation before any outbound message, booking or payment.
 
 ## Pages
 

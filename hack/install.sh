@@ -9,9 +9,12 @@ set -euo pipefail
 # Agents view of the Desktop app and the Webapp.
 #
 # For each agent, and safe to run again:
+#   0. Skips an agent that exists but was not installed from Agentheon, or was
+#      installed for another domain (ADR-0009 changed Zeus' and Athena's): its
+#      memories would carry over to the new persona. Export and delete it first.
 #   1. `hermes profile create <slug>` when the agent does not exist yet. The new
-#      agent gets the current agent's model and provider keys, and shares its
-#      logins (Hermes' default for a blank agent).
+#      agent gets the current agent's model and provider keys, without bot tokens
+#      or allowlists, and shares its logins (Hermes' default for a blank agent).
 #   2. `hermes profile install agents/<slug> --force` lays the distribution over
 #      it: SOUL.md and distribution.yaml only. Later, `hermes profile update
 #      <slug>` refreshes it from this checkout.
@@ -22,7 +25,11 @@ set -euo pipefail
 #      Agents view owns it: an edit made there is never overwritten.
 #
 # The host's multiplexing gateway serves new agents on its own. Each agent's
-# canonical "Bot Chat" is created by the Agents view on the first click.
+# canonical "Bot Chat" is created by the Agents view on the first click. Its
+# Telegram bot token goes in its own .env, by hand: see
+# docs/how-to/set-up-telegram-bots.md.
+#
+# Exit: 0 when every agent is installed, 1 when one was skipped.
 #
 # Usage: hack/install.sh [--dry-run] [<slug>...]
 #   No slug installs every agent under agents/.
@@ -40,6 +47,7 @@ HERMES_ROOT="${HERMES_ROOT:-${HOME}/.hermes}"
 
 DRY_RUN=0
 SLUGS=()
+SKIPPED=()
 
 usage() {
   sed -n '/^# Usage:/,/^#   HERMES_ROOT/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
@@ -120,27 +128,64 @@ write_roster_meta() {
   fi
 }
 
-# warn_foreign_profile <slug> <profile_dir> — an agent of that name exists but was
-# not installed from this repository (an earlier Agentheon, or a hand-made agent).
-# Only SOUL.md is replaced: its config.yaml, skills, cron jobs and MCP servers stay.
-warn_foreign_profile() {
-  local slug="$1" profile_dir="$2" leftovers=()
-  if [[ -f "${profile_dir}/cron/jobs.json" ]] && grep -q '"id"' "${profile_dir}/cron/jobs.json"; then
-    leftovers+=("cron jobs (cron/jobs.json)")
-  fi
-  [[ -f "${profile_dir}/mcp.json" ]] && leftovers+=("MCP servers (mcp.json)")
-  grep -qE '^(platform_toolsets|toolsets):' "${profile_dir}/config.yaml" 2>/dev/null &&
-    leftovers+=("toolset limits (config.yaml)")
+# profile_exists <profile_dir> — a live Hermes agent lives there. A directory
+# without any of these files is an empty shell that `hermes profile create`
+# replaces.
+profile_exists() {
+  local f
+  for f in config.yaml .env SOUL.md profile.yaml auth.json state.db; do
+    [[ -e "$1/${f}" ]] && return 0
+  done
+  return 1
+}
 
-  echo "🟠 ${slug}: this agent was not installed from Agentheon. Only its SOUL.md is replaced;"
-  echo "   its config.yaml, skills, cron jobs and MCP servers stay as they are."
-  if [[ ${#leftovers[@]} -gt 0 ]]; then
-    local found
-    printf -v found '%s, ' "${leftovers[@]}"
-    echo "   Found: ${found%, }."
+# installed_domain <distribution.yaml> — the domain an installed agent was
+# installed for: the description up to " — ".
+installed_domain() {
+  local description
+  description="$(awk -F': ' '$1 == "description" { sub(/^[^:]*: /, ""); gsub(/^"|"$/, ""); print; exit }' "$1")"
+  echo "${description%% — *}"
+}
+
+# skip_profile <slug> <reason...> — leave an existing agent alone, and say how
+# to start it clean.
+skip_profile() {
+  local slug="$1"
+  shift
+  echo "🟠 ${slug}: $*"
+  echo "   Installing over it would keep its memories and sessions under the new persona,"
+  echo "   so it is skipped. Back it up and delete it, then run the installer again:"
+  echo "   hermes profile export ${slug} && hermes profile delete ${slug}"
+  SKIPPED+=("${slug}")
+}
+
+# check_existing <slug> <profile_dir> <domain> — 0 when the agent can be
+# installed over, 1 when it is skipped.
+check_existing() {
+  local slug="$1" profile_dir="$2" domain="$3"
+  if [[ ! -f "${profile_dir}/distribution.yaml" ]]; then
+    # An earlier Agentheon, or a hand-made agent of the same name.
+    local leftovers=() found
+    if [[ -f "${profile_dir}/cron/jobs.json" ]] && grep -q '"id"' "${profile_dir}/cron/jobs.json"; then
+      leftovers+=("cron jobs (cron/jobs.json)")
+    fi
+    [[ -f "${profile_dir}/mcp.json" ]] && leftovers+=("MCP servers (mcp.json)")
+    grep -qE '^(platform_toolsets|toolsets):' "${profile_dir}/config.yaml" 2>/dev/null &&
+      leftovers+=("toolset limits (config.yaml)")
+    skip_profile "${slug}" "this agent was not installed from Agentheon."
+    if [[ ${#leftovers[@]} -gt 0 ]]; then
+      printf -v found '%s, ' "${leftovers[@]}"
+      echo "   Found: ${found%, }."
+    fi
+    return 1
   fi
-  echo "   To start clean: hermes profile export ${slug} && hermes profile delete ${slug},"
-  echo "   then run the installer again."
+  local installed
+  installed="$(installed_domain "${profile_dir}/distribution.yaml")"
+  if [[ "${installed}" != "${domain}" ]]; then
+    skip_profile "${slug}" "this agent was installed for another domain (${installed}, now ${domain})."
+    return 1
+  fi
+  return 0
 }
 
 install_agent() {
@@ -158,11 +203,9 @@ install_agent() {
 
   log "${name} (${slug})"
   local profile_dir="${HERMES_ROOT}/profiles/${slug}"
-  if [[ -d "${profile_dir}" ]]; then
-    log "${slug}: agent exists, keeping its model and keys"
-    if [[ ! -f "${profile_dir}/distribution.yaml" ]]; then
-      warn_foreign_profile "${slug}" "${profile_dir}"
-    fi
+  if profile_exists "${profile_dir}"; then
+    check_existing "${slug}" "${profile_dir}" "${domain}" || return 0
+    log "${slug}: agent exists, keeping its model, keys and memories"
   else
     run "${HERMES_BIN}" profile create "${slug}"
   fi
@@ -203,11 +246,20 @@ main() {
     install_agent "${slug}"
   done
 
+  local done_slugs=() skipped
+  for slug in "${SLUGS[@]}"; do
+    [[ " ${SKIPPED[*]-} " == *" ${slug} "* ]] || done_slugs+=("${slug}")
+  done
+
   if [[ "${DRY_RUN}" -eq 1 ]]; then
-    ok "Dry run done: ${SLUGS[*]}"
+    ok "Dry run done: ${done_slugs[*]-}"
   else
-    ok "Installed: ${SLUGS[*]}"
+    ok "Installed: ${done_slugs[*]-}"
     log "Open the Agents view in the Desktop app or the Webapp: each agent is listed with its title and color."
+  fi
+  if [[ ${#SKIPPED[@]} -gt 0 ]]; then
+    printf -v skipped '%s ' "${SKIPPED[@]}"
+    die "Skipped: ${skipped% }. See docs/how-to/install-the-pantheon.md."
   fi
 }
 

@@ -11,19 +11,27 @@
         },
         {
           "type": "generic",
+          "path": "agents/hestia/distribution.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "agents/ploutos/distribution.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "agents/asclepios/distribution.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "agents/apollon/distribution.yaml"
+        },
+        {
+          "type": "generic",
           "path": "agents/athena/distribution.yaml"
         },
         {
           "type": "generic",
-          "path": "agents/hephaestus/distribution.yaml"
-        },
-        {
-          "type": "generic",
-          "path": "agents/artemis/distribution.yaml"
-        },
-        {
-          "type": "generic",
-          "path": "agents/argus/distribution.yaml"
+          "path": "agents/iris/distribution.yaml"
         }
       ]
     }

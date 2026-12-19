@@ -10,7 +10,7 @@ hands-on practice. If you're new to the pantheon, start here.
 
 ## Available Tutorials
 
-- [Run your first task through the pantheon](getting-started.md)
+- [Meet the pantheon](getting-started.md)
 
 ## What's a Tutorial?
 
