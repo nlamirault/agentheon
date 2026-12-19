@@ -4,7 +4,7 @@
 # Hermes Agent distribution of the Ploutos agent: hack/install.sh installs it with
 # `hermes profile install`, and `hermes profile update ploutos` refreshes it.
 name: ploutos
-version: 1.0.0 # x-release-please-version
+version: 2.0.0 # x-release-please-version
 description: "Finances & Paperwork — God of wealth. Keeps the accounts and the paperwork in order."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"

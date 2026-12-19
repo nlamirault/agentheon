@@ -4,7 +4,7 @@
 # Hermes Agent distribution of the Zeus agent: hack/install.sh installs it with
 # `hermes profile install`, and `hermes profile update zeus` refreshes it.
 name: zeus
-version: 1.0.0 # x-release-please-version
+version: 2.0.0 # x-release-please-version
 description: "Open Source Maintenance — King of the gods. Maintains the open source projects end to end."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"

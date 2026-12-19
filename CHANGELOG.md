@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0](https://github.com/nlamirault/agentheon/compare/v1.1.0...v2.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **agents:** the agents are Zeus, Hestia, Ploutos, Asclépios, Apollon, Athéna and Iris. Zeus and Athena changed domain, and Hephaestus, Artemis and Argus are gone: export and delete those agents, then run make install again. hack/install.sh exits 1 when it skips an agent.
+* **agents:** Agentheon runs on Hermes Agent 1.0 or later only. The other harnesses, the bridge, the crons and every deity but Zeus, Athena, Hephaestus, Artemis and Argus are gone; reinstall with make install.
+
+### 🚀 Features
+
+* **agents:** rebuild the pantheon as five native Hermes agents ([#113](https://github.com/nlamirault/agentheon/issues/113)) ([0dc4da9](https://github.com/nlamirault/agentheon/commit/0dc4da9e41616ff805a6500bc8eba82e1287b834))
+* **agents:** rebuild the pantheon as seven life-domain agents ([#116](https://github.com/nlamirault/agentheon/issues/116)) ([3bd0f37](https://github.com/nlamirault/agentheon/commit/3bd0f376d2fd1f3f2fd1a2039e0e975b96cd3419)), closes [#115](https://github.com/nlamirault/agentheon/issues/115)
+
 ## [1.1.0](https://github.com/nlamirault/agentheon/compare/v1.0.0...v1.1.0) (2026-12-04)
 
 

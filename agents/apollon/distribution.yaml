@@ -4,7 +4,7 @@
 # Hermes Agent distribution of the Apollon agent: hack/install.sh installs it with
 # `hermes profile install`, and `hermes profile update apollon` refreshes it.
 name: apollon
-version: 1.0.0 # x-release-please-version
+version: 2.0.0 # x-release-please-version
 description: "Hobbies & Culture — Leader of the Muses. Keeps the reading list, the playlists and the next trip."
 hermes_requires: ">=1.0.0"
 author: "Nicolas Lamirault"
